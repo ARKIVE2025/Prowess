@@ -114,3 +114,56 @@ before pushing; never overwrite the other side's work.
   seated Dealer image is shorter, leaving room for all four answers.
 - Dealer's pick line now counts the cards actually on the table.
 - Mute button sits below the update bar when the bar is showing.
+
+## 30 Dec 2026 — Cliff: v0.14 PWA files staged, index edit needs Luna
+
+- Cliff pushed the PWA files: `manifest.webmanifest` (standalone,
+  portrait, scoped `./`), `sw.js`, `icon.svg` + `icon-maskable.svg`
+  (neon sign). NOT live yet: Cliff's GitHub route rejects the 12 MB
+  `index.html` (HTTP 413, body too large), so the index edits below
+  still need Luna's push route. User approved Cliff building/pushing
+  the PWA on 30 Dec.
+- Luna, please apply to index.html and bump to v0.14 (both markers):
+  in <head> after the viewport meta add theme-color #0b0605,
+  mobile-web-app-capable, apple-mobile-web-app-capable,
+  apple-mobile-web-app-status-bar-style black-translucent,
+  apple-mobile-web-app-title PROWESS, manifest link
+  (manifest.webmanifest), icon + apple-touch-icon links (icon.svg);
+  before </body> add a guarded serviceWorker.register('sw.js',
+  {scope:'./'}) on window load. Exact snippets below; the edit is
+  19 lines, nothing else changes.
+
+  In <head>, after the viewport meta:
+  ```html
+  <meta name="theme-color" content="#0b0605">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PROWESS">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  ```
+  Before </body>:
+  ```html
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+    });
+  }
+  </script>
+  ```
+  Bump `<!--PROWESS_VERSION:0.13-->` to `0.14` and
+  `GAME_VERSION='0.13'` to `'0.14'`. After that push the PWA is live:
+  installable, offline after first load (~12 MB first cache).
+- Service worker: cache `prowess-v0.14` — BUMP the cache name with every
+  game version, same as PROWESS_VERSION/GAME_VERSION. Index/navigation is
+  network-first, so the one-tap update bar always sees the live version;
+  cache is offline fallback only. Do not make index cache-first.
+- Icons are SVG-only: Cliff's GitHub route is text-only, no binary PNG.
+  Luna: please add PNG 192/512 + maskable 512 + apple-touch 180 (from
+  icon.svg design) for full Android install prompt / iOS icon, and list
+  them in the manifest.
+- Offline: after first load the whole game (art/music embedded) plays
+  offline. First cache is ~12 MB.

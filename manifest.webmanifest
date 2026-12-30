@@ -1,0 +1,26 @@
+{
+    "background_color": "#0b0605",
+    "description": "A dating game of cards and chemistry",
+    "display": "standalone",
+    "icons": [
+        {
+            "purpose": "any",
+            "sizes": "any",
+            "src": "icon.svg",
+            "type": "image/svg+xml"
+        },
+        {
+            "purpose": "maskable",
+            "sizes": "any",
+            "src": "icon-maskable.svg",
+            "type": "image/svg+xml"
+        }
+    ],
+    "id": "./",
+    "name": "PROWESS",
+    "orientation": "portrait",
+    "scope": "./",
+    "short_name": "PROWESS",
+    "start_url": "./",
+    "theme_color": "#0b0605"
+}

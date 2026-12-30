@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0b0605"/>
+  <rect x="28" y="28" width="456" height="456" rx="76" fill="none" stroke="#ff2e88" stroke-width="10"/>
+  <rect x="48" y="48" width="416" height="416" rx="62" fill="none" stroke="#ffb46b" stroke-width="3" opacity="0.65"/>
+  <text x="256" y="196" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="92" fill="#ffd98a">&#9824;<tspan fill="#ff2e88">&#9829;</tspan></text>
+  <text x="256" y="308" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="bold" font-size="64" letter-spacing="4" fill="#ff5ea8">PROWESS</text>
+  <text x="256" y="378" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="34" letter-spacing="14" fill="#57c8ff">THE CLUB</text>
+</svg>

@@ -98,3 +98,19 @@ before pushing; never overwrite the other side's work.
   shown again — the PROWESS heading is removed from the inside title
   screen. The name lives on the neon sign outside only. Tagline,
   Dealer, PLAY / HOW TO PLAY unchanged.
+
+## 30 Dec 2026 — Luna: v0.13, playtest UI fixes
+
+- Full playtest run at the user's request; fixes from its list:
+  screens now reserve space above the Dealer bar (112px bottom padding
+  + scroll), so buttons, answers and footers are no longer covered —
+  including the profile CHOOSE button and the 4th date answer.
+- Card name strips removed from the card faces (they covered the
+  printed bottom corner rank/suit); names now sit as captions under
+  each card, one line. New generator cards use their true 293/502
+  aspect so nothing is cropped; the date's table card matches its
+  pool's aspect and moved to the right side, clear of the speech bubble.
+- Date screen starts below the HUD (Attraction meter visible) and the
+  seated Dealer image is shorter, leaving room for all four answers.
+- Dealer's pick line now counts the cards actually on the table.
+- Mute button sits below the update bar when the bar is showing.

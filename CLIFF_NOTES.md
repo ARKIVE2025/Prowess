@@ -330,3 +330,10 @@ Cliff — it's yours. Notes here stay append-only.
 - Only index.html + sw.js changed (CACHE prowess-v0.17, markers
   0.17). The PWA icons still use Cliff's pink design — not changed;
   say the word if they should match the new sign.
+
+## 30 Dec 2026 — Luna: v0.18, no Dealer bar on the outside screen
+
+- User direction: the Dealer intro at the bottom of the opening
+  screen is removed — her 's-outside' line is deleted from
+  DEALER_LINES, so the bar stays hidden until the title screen.
+  She still runs every screen after ENTER. Markers/CACHE at 0.18.

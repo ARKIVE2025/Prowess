@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.17-->
+<!--PROWESS_VERSION:0.18-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -133,7 +133,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <button class="btn" onclick="enterClub()">ENTER</button>
   <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
   <div id="iosHint">To download PROWESS: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button onclick="dismissIosHint()" aria-label="Dismiss">✕</button></div>
-  <p class="note">MVP v0.17 — the night starts outside, like the original</p>
+  <p class="note">MVP v0.18 — the night starts outside, like the original</p>
 </section>
 
 <!-- TITLE -->
@@ -144,7 +144,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <button class="btn" onclick="go('s-age')">PLAY</button>
   <button class="btn" onclick="go('s-how')">HOW TO PLAY</button>
   <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
-  <p class="note">MVP v0.17 — full deck: 20 cards, shuffled every run · the Dealer runs the table</p>
+  <p class="note">MVP v0.18 — full deck: 20 cards, shuffled every run · the Dealer runs the table</p>
 </section>
 
 <!-- HOW TO PLAY -->
@@ -272,7 +272,6 @@ let pool=[], dealt=[], eliminated=new Set(), lifeIdx=0, pendingOut=[], myGender=
 let date=null, attraction=0, glasses=3, bartenderUsed=false, qOrder=[], qIdx=0, correctCount=0;
 
 const DEALER_LINES={
- 's-outside':"Evening. Come in — I'll be running your table tonight.",
  's-title':"Welcome to my table. The deck decides who you meet tonight.",
  's-age':"House rules first. Over 18, or the night ends here.",
  's-gender':"Queens or Kings — tell me which deck to deal from.",
@@ -396,7 +395,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.17';
+const GAME_VERSION='0.18';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{

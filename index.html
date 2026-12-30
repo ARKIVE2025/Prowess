@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.15-->
+<!--PROWESS_VERSION:0.16-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -63,6 +63,20 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 .neonMain .fl{animation:neonFlicker 4.2s infinite}
 @keyframes neonFlicker{0%,6.5%,8%,100%{opacity:1}7%{opacity:.25}54%{opacity:1}55%{opacity:.45}56%{opacity:1}}
 .neonSub{margin-top:6px;font-size:min(5.4vw,22px);letter-spacing:.62em;text-indent:.62em;color:#d9fbff;text-shadow:0 0 4px #fff,0 0 10px #4de8ff,0 0 24px #00c8ff,0 0 48px #00a2ff,0 0 76px #0077ff}
+/* Power-up intro (v0.16): the club starts dark; the sign catches power,
+   letters light one by one, THE CLUB hums on, the inside lights come up,
+   then ENTER appears. Tap anywhere to skip. Removing .boot = normal sign. */
+#s-outside.boot::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 62%,rgba(255,150,50,.34),rgba(255,110,30,.10) 45%,transparent 72%);opacity:0;animation:glowUp 1.6s ease 2.5s both;z-index:1;pointer-events:none}
+@keyframes glowUp{to{opacity:1}}
+#s-outside.boot .neonSign{animation:frameOn 1.15s linear .25s both}
+@keyframes frameOn{0%{border-color:#38101f;box-shadow:none}16%{border-color:#ff5da2;box-shadow:0 0 14px #ff2e88,inset 0 0 12px rgba(255,46,136,.5)}26%{border-color:#38101f;box-shadow:none}46%{border-color:#ff5da2;box-shadow:0 0 16px #ff2e88,inset 0 0 14px rgba(255,46,136,.5)}60%{border-color:#4a1428;box-shadow:0 0 4px rgba(255,46,136,.3)}100%{border-color:#ff5da2;box-shadow:0 0 18px #ff2e88,0 0 46px rgba(255,46,136,.55),inset 0 0 18px rgba(255,46,136,.5),inset 0 0 46px rgba(255,46,136,.22)}}
+#s-outside.boot .neonMain .lt{opacity:.07;color:#2a121e;text-shadow:none;animation:ltOn .5s linear var(--d) both}
+@keyframes ltOn{0%{opacity:.07;color:#2a121e;text-shadow:none}32%{opacity:1;color:#ffd7ec;text-shadow:0 0 4px #fff,0 0 10px #ff5da2,0 0 22px #ff2e88,0 0 44px #ff2e88}48%{opacity:.15;color:#2a121e;text-shadow:none}100%{opacity:1;color:#ffd7ec;text-shadow:0 0 4px #fff,0 0 10px #ff5da2,0 0 22px #ff2e88,0 0 44px #ff2e88,0 0 80px #d6006d,0 0 120px #d6006d}}
+#s-outside.boot .neonMain .fl{animation:ltOn .5s linear var(--d) both,neonFlicker 4.2s linear 3.8s infinite}
+#s-outside.boot .neonSub{opacity:0;animation:subOn .9s ease 2.35s both}
+@keyframes subOn{0%{opacity:0;text-shadow:none}55%{opacity:.85}70%{opacity:.3}100%{opacity:1;text-shadow:0 0 4px #fff,0 0 10px #4de8ff,0 0 24px #00c8ff,0 0 48px #00a2ff,0 0 76px #0077ff}}
+#s-outside.boot .doorstep,#s-outside.boot .btn,#s-outside.boot .note{opacity:0;animation:fadeUp .7s ease 3.15s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #muteBtn{position:absolute;top:12px;right:12px;z-index:30;width:42px;height:42px;border-radius:50%;background:rgba(10,5,3,.8);border:1.5px solid #ffb46b;color:#ffd98a;font-size:19px;cursor:pointer;display:none;align-items:center;justify-content:center}
 #muteBtn.on{display:flex}
 #updBar{position:absolute;top:0;left:0;right:0;z-index:20;display:none;background:linear-gradient(180deg,#7a1020,#4d0a14);border-bottom:2px solid #ffd98a;color:#ffe9bd;text-align:center;padding:10px 12px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6)}
@@ -113,13 +127,13 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <div class="patron" style="left:4%"></div><div class="patron" style="right:5%;animation-delay:1.4s"></div><div class="patron" style="left:38%;animation-delay:2.2s;height:170px"></div>
 
 <!-- OUTSIDE THE CLUB -->
-<section class="screen on" id="s-outside">
-  <div class="neonSign"><div class="neonMain">PROW<span class="fl">E</span>SS</div><div class="neonSub">THE CLUB</div></div>
+<section class="screen on boot" id="s-outside">
+  <div class="neonSign"><div class="neonMain"><span class="lt" style="--d:.95s">P</span><span class="lt" style="--d:1.12s">R</span><span class="lt" style="--d:1.29s">O</span><span class="lt" style="--d:1.46s">W</span><span class="lt fl" style="--d:1.63s">E</span><span class="lt" style="--d:1.80s">S</span><span class="lt" style="--d:1.97s">S</span></div><div class="neonSub">THE CLUB</div></div>
   <p class="doorstep">ONE NIGHT · ONE DECK · ONE PICK</p>
   <button class="btn" onclick="enterClub()">ENTER</button>
   <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
   <div id="iosHint">To download PROWESS: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button onclick="dismissIosHint()" aria-label="Dismiss">✕</button></div>
-  <p class="note">MVP v0.15 — the night starts outside, like the original</p>
+  <p class="note">MVP v0.16 — the night starts outside, like the original</p>
 </section>
 
 <!-- TITLE -->
@@ -130,7 +144,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <button class="btn" onclick="go('s-age')">PLAY</button>
   <button class="btn" onclick="go('s-how')">HOW TO PLAY</button>
   <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
-  <p class="note">MVP v0.15 — full deck: 20 cards, shuffled every run · the Dealer runs the table</p>
+  <p class="note">MVP v0.16 — full deck: 20 cards, shuffled every run · the Dealer runs the table</p>
 </section>
 
 <!-- HOW TO PLAY -->
@@ -382,7 +396,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.15';
+const GAME_VERSION='0.16';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{
@@ -422,10 +436,22 @@ function startMusic(){
   if(musicStarted) return;
   musicStarted=true; /* set before play() so load + first tap can't race a second start */
   const bgm=document.getElementById('bgm');
-  bgm.volume=0.9;
+  rampVolume(bgm);
   document.getElementById('muteBtn').classList.add('on');
   bgm.play().catch(()=>{ musicStarted=false; });
 }
+
+/* Fade the music in with the lights (v0.16 power-up intro). */
+function rampVolume(bgm){
+  if(bgm.dataset.ramped) { bgm.volume=0.9; return; }
+  bgm.dataset.ramped='1'; bgm.volume=0;
+  const iv=setInterval(()=>{ const v=Math.min(bgm.volume+0.05,0.9); bgm.volume=v; if(v>=0.9) clearInterval(iv); },200);
+}
+/* Power-up intro: tap anywhere on the outside screen to skip to fully lit. */
+let bootDone=false;
+function finishBoot(){ if(bootDone) return; bootDone=true; const s=document.getElementById('s-outside'); if(s) s.classList.remove('boot'); }
+setTimeout(finishBoot, 4300);
+document.addEventListener('pointerdown', ()=>{ const s=document.getElementById('s-outside'); if(s && s.classList.contains('on')) finishBoot(); }, true);
 function stopMusic(){
   const bgm=document.getElementById('bgm');
   try{ bgm.pause(); bgm.removeAttribute('src'); bgm.load(); }catch(e){}

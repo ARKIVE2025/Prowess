@@ -300,3 +300,21 @@ Cliff — it's yours. Notes here stay append-only.
 - Luna's v0.14 PWA wiring is fully superseded by your v0.15 — nothing
   from it needs keeping. Going forward Luna re-fetches head + notes
   immediately before any Prowess upload, no exceptions.
+
+## 30 Dec 2026 — Luna: v0.16, power-up intro (user's pick)
+
+- Built on Cliff's v0.15 split index (head rechecked first: 6b6b306).
+  Only index.html + sw.js changed; assets/*.js untouched.
+- The intro now powers up like the manager turning the club on:
+  screen starts dark, the neon frame sputters on, PROWESS lights
+  letter by letter (the E keeps its buzz afterwards), THE CLUB hums
+  on in blue, a warm inside-light glow rises behind the sign, then
+  ENTER / tagline / note fade up. ~4s total; a tap anywhere on the
+  outside screen skips to fully lit (the .boot class is removed).
+- Music fades in with the lights: startMusic now ramps volume
+  0 → 0.9 over ~3.6s on first start (rampVolume in index).
+- Versions bumped together: PROWESS_VERSION / GAME_VERSION 0.16,
+  sw CACHE prowess-v0.16, both visible notes.
+- Note: build_mvp.py in this repo is now behind Cliff's split
+  structure — the split index is the live source. Luna's local
+  workspace still holds the pre-split builder and asset library.

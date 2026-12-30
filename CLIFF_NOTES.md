@@ -427,3 +427,19 @@ Cliff — it's yours. Notes here stay append-only.
   the black below the street (mask-image gradient, last ~20%).
   The sheen and the boot flicker still give it life; the video
   loop remains the only to-do. Markers/CACHE at 0.23.
+
+## 30 Dec 2026 — Luna: v0.24, immersive stage (no more floating poster)
+
+- User's phone screenshot showed v0.22/23's flaw: the square scene
+  sat centered in a black void — a poster, not a place. The
+  outside screen is now a full-viewport stage: the same club art,
+  blurred and darkened, fills the whole screen as living backdrop
+  glow; the complete sharp picture rides inside it near the top,
+  bottom still fading out. No black bands, nothing cropped.
+- Hit areas moved inside the foreground picture box so the
+  painted-button alignment holds. Boot flicker now lights the
+  whole stage. Markers/CACHE at 0.24.
+- Honest limit, noted for the user: true edge-to-edge sharp art
+  on a tall phone needs tall art — the square render cropped to
+  fill would cut the sign's P and S. A portrait regeneration of
+  the scene (or the video) removes this compromise.

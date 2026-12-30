@@ -458,3 +458,13 @@ Cliff — it's yours. Notes here stay append-only.
   lands the "right age to enter" concept before the age gate.
 - Same baked-footer note: the art's painted line still reads
   v0.19; markers say 0.25. Markers/CACHE at 0.25.
+
+## 30 Dec 2026 — Luna: v0.26, fix black intro (CSS specificity bug, Luna's)
+
+- v0.25 shipped a black intro: .sceneWrap{position:absolute} lost
+  to the older #s-outside>*{position:relative} rule (ID beats
+  class), so the wrap collapsed to zero height and the absolute
+  full-bleed image had nothing to fill. The asset and markup were
+  fine — verified live. Rule is now #s-outside .sceneWrap.
+  Lesson logged: positioning on screen children must outrank the
+  #s-outside>* base rule. Markers/CACHE at 0.26.

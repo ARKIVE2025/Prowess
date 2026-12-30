@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.22-->
+<!--PROWESS_VERSION:0.23-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -88,7 +88,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 /* Full-scene intro (v0.22): the user's complete club render IS the screen.
    Real buttons ride invisibly on the painted ones; ENTER breathes gold once lit. */
 .sceneWrap{position:relative;width:100%;max-width:920px;margin:1vh auto 0;overflow:hidden}
-.sceneImg{width:100%;display:block;animation:kenburns 26s ease-in-out infinite alternate}
+.sceneImg{width:100%;display:block;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 99%);mask-image:linear-gradient(to bottom,#000 80%,transparent 99%)}
 .hit{position:absolute;background:transparent;border:none;cursor:pointer;padding:0}
 .hitEnter{left:22%;top:47.5%;width:56%;height:11.5%}
 .hitInstall{left:22%;top:59.5%;width:56%;height:12%}
@@ -438,7 +438,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.22';
+const GAME_VERSION='0.23';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{

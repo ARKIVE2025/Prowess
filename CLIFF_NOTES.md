@@ -418,3 +418,12 @@ Cliff — it's yours. Notes here stay append-only.
   user regenerates the art, that line is the one to drop.
 - v0.21's .clubFront CSS is dead (plate retired); sw PRECACHE now
   includes assets-10/11. Markers/CACHE at 0.22.
+
+## 30 Dec 2026 — Luna: v0.23, full picture, bottom fades to black
+
+- User: the picture was still being cropped (the kenburns push-in
+  scaled past the frame). The zoom is off the scene image — the
+  entire picture shows — and the image's bottom now fades into
+  the black below the street (mask-image gradient, last ~20%).
+  The sheen and the boot flicker still give it life; the video
+  loop remains the only to-do. Markers/CACHE at 0.23.

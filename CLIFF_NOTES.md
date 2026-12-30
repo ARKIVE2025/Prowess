@@ -337,3 +337,25 @@ Cliff — it's yours. Notes here stay append-only.
   screen is removed — her 's-outside' line is deleted from
   DEALER_LINES, so the bar stays hidden until the title screen.
   She still runs every screen after ENTER. Markers/CACHE at 0.18.
+
+## 30 Dec 2026 — Luna: v0.19, Agency-style sign font, ENTER goes to the door question, no seated figure
+
+- Three user directions, built on head d6977b3 (rechecked):
+- FONT: the deck's PROWESS is Agency FB (found in the PPTX XML).
+  The sign now uses an embedded condensed sans in that family
+  ('ProwessSign', subset woff2 ~3.5KB per weight, offline-safe):
+  ExtraBold for PROWESS, ExtraLight for THE CLUB (the deck's
+  sub-font was Abadi Extra Light). Georgia is gone from the sign.
+- FLOW: the title menu screen (PLAY / HOW TO PLAY / INSTALL) is
+  deleted. ENTER now goes straight to the intro question — the
+  over-18 gate, the "right age to enter" door check — then gender,
+  then the lifestyle questions, Dealer guiding via her bar.
+  HOW TO PLAY is a small link on the outside screen; its BACK and
+  the exit screen's BACK return outside. INSTALL lives only on the
+  outside screen (no second mention).
+- DATE SCENE: the seated Dealer figure is out of the club scene.
+  Nobody sits there answering questions — the date speaks through
+  the speech bubble beside their card (bubble hidden until the
+  date speaks, tail now points toward the card). The Dealer's
+  guidance stays in her bottom bar.
+- Markers/CACHE at 0.19.

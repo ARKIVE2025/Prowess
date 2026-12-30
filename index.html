@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.18-->
+<!--PROWESS_VERSION:0.19-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -59,10 +59,10 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-outside>*{position:relative;z-index:2}
 .doorstep{color:#ffb46b;letter-spacing:.3em;font-size:11px;margin:18px 0 4px}
 .neonSign{margin-top:6vh;display:inline-block;padding:22px 30px 16px;border:3px solid #ff9d2e;border-radius:18px;box-shadow:0 0 18px #ff9d2e,0 0 46px rgba(255,157,46,.55),inset 0 0 18px rgba(255,157,46,.5),inset 0 0 46px rgba(255,157,46,.22);background:rgba(10,0,8,.38)}
-.neonMain{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:min(14vw,68px);letter-spacing:.12em;color:#fff3c4;text-shadow:0 0 4px #fff,0 0 10px #ffd23e,0 0 22px #ffb02e,0 0 44px #ff9d2e,0 0 80px #ff7b00,0 0 120px #ff7b00}
+.neonMain{font-family:'ProwessSign','Arial Narrow',sans-serif;font-weight:800;font-size:min(17vw,80px);letter-spacing:.1em;color:#fff3c4;text-shadow:0 0 4px #fff,0 0 10px #ffd23e,0 0 22px #ffb02e,0 0 44px #ff9d2e,0 0 80px #ff7b00,0 0 120px #ff7b00}
 .neonMain .fl{animation:neonFlicker 4.2s infinite}
 @keyframes neonFlicker{0%,6.5%,8%,100%{opacity:1}7%{opacity:.25}54%{opacity:1}55%{opacity:.45}56%{opacity:1}}
-.neonSub{margin-top:6px;font-size:min(5.4vw,22px);letter-spacing:.62em;text-indent:.62em;color:#ffe3b3;text-shadow:0 0 4px #fff,0 0 10px #ffb02e,0 0 24px #ff9d2e,0 0 48px #ff7b00,0 0 76px #e65c00}
+.neonSub{font-family:'ProwessSign','Arial Narrow',sans-serif;font-weight:300;margin-top:6px;font-size:min(6vw,24px);letter-spacing:.62em;text-indent:.62em;color:#ffe3b3;text-shadow:0 0 4px #fff,0 0 10px #ffb02e,0 0 24px #ff9d2e,0 0 48px #ff7b00,0 0 76px #e65c00}
 /* Power-up intro (v0.16): the club starts dark; the sign catches power,
    letters light one by one, THE CLUB hums on, the inside lights come up,
    then ENTER appears. Tap anywhere to skip. Removing .boot = normal sign. */
@@ -75,7 +75,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-outside.boot .neonMain .fl{animation:ltOn .5s linear var(--d) both,neonFlicker 4.2s linear 3.8s infinite}
 #s-outside.boot .neonSub{opacity:0;animation:subOn .9s ease 2.35s both}
 @keyframes subOn{0%{opacity:0;text-shadow:none}55%{opacity:.85}70%{opacity:.3}100%{opacity:1;text-shadow:0 0 4px #fff,0 0 10px #ffb02e,0 0 24px #ff9d2e,0 0 48px #ff7b00,0 0 76px #e65c00}}
-#s-outside.boot .doorstep,#s-outside.boot .btn,#s-outside.boot .note{opacity:0;animation:fadeUp .7s ease 3.15s both}
+#s-outside.boot .doorstep,#s-outside.boot .btn,#s-outside.boot .note,#s-outside.boot .howLink{opacity:0;animation:fadeUp .7s ease 3.15s both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #muteBtn{position:absolute;top:12px;right:12px;z-index:30;width:42px;height:42px;border-radius:50%;background:rgba(10,5,3,.8);border:1.5px solid #ffb46b;color:#ffd98a;font-size:19px;cursor:pointer;display:none;align-items:center;justify-content:center}
 #muteBtn.on{display:flex}
@@ -90,7 +90,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #tableCard{position:absolute;right:6%;bottom:32vh;width:min(21vw,86px);aspect-ratio:2/3;object-fit:cover;border-radius:7px;border:2px solid #e8c37a;transform:rotate(5deg);box-shadow:0 12px 24px rgba(0,0,0,.6);z-index:3}
 #pmShield{position:absolute;left:12px;bottom:84px;width:64px;z-index:3;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
 #s-date .speech{background:#fdfdf8;color:#191007;border:none;border-radius:18px;font-style:normal;position:relative;z-index:4;box-shadow:0 12px 26px rgba(0,0,0,.5)}
-#s-date .speech::after{content:'';position:absolute;left:-13px;top:32px;border:8px solid transparent;border-right:14px solid #fdfdf8}
+#s-date .speech::after{content:'';position:absolute;right:-13px;top:32px;border:8px solid transparent;border-left:14px solid #fdfdf8}
 #dateBody{z-index:4;position:relative}
 .speech{background:rgba(12,6,4,.82);border:1px solid #ffb46b;border-radius:14px;padding:13px 16px;max-width:600px;font-style:italic;line-height:1.45;margin:13px 0;font-size:16.5px}
 .ans{display:block;width:min(88vw,560px);margin:7px auto;padding:12px 14px;background:rgba(20,9,5,.88);border:1.5px solid #a4763a;border-radius:11px;color:#f3e6cf;font-family:inherit;font-size:15.5px;text-align:left;cursor:pointer;line-height:1.35}
@@ -117,7 +117,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 .installBtn span{display:block;font-size:12px;letter-spacing:.05em;color:#ffb46b;margin-top:4px}
 #iosHint{display:none;max-width:min(84vw,340px);margin:10px auto 0;padding:10px 14px;background:rgba(12,6,4,.88);border:1.5px solid #ff9d2e;border-radius:12px;color:#f3e6cf;font-size:14px;line-height:1.4}
 #iosHint button{background:none;border:none;color:#ffd98a;font-size:16px;cursor:pointer;margin-left:8px;padding:2px 6px}
-</style></head>
+@font-face{font-family:'ProwessSign';src:url(data:font/woff2;base64,d09GMgABAAAAAA4cABEAAAAAHdgAAA2+AAIAxQAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbgSAcNgZgAEwIgg4JnAwRCAqFfIUvATYCJAMcCxAABCAFjjoHIAyBehtSHCMRwsYBBAU+SPGXCdwc2DpYxoSwoOCtqk7lEK0ygHZI9f5btAPReh0HUccqrJ6xTlrEebhthCSzPPz/2v/2OXNn3nPM7X9Es4iFSPUoIRJFQ6FCttUpjZ//Tr9z7iDTCStPpSR16kkKKqjjB0C725X/91copkj/297Pe9nSGjMsiMdx6+uBrTXpkNqMjDERPjrCxSZCd732N8A/Pkx4/rX1OmsoKiAZnvzMezQmGpOWHF7/kF5Q8o43RfuLekJFm6LL1Zj76rfSlzo8/7+1z+y7VRWCTtTEUYdAOBQmQseYntdTSb2u/4eoQ0PcP7RAAQS7RMcnvARkzDq0cq1fbfYxnHYxzH8ZOntl+z7ENsYUUwg0nv+mBPqAFEJjvim61ipEjxysaYGgq7MdExB002Eah6B7g64pCELDBeRed687poDDVaTIGUNbWnpPNipDq5DBv4Bt86ctJfTaSsNlLRW7INVlnMxy2fUydLSOHhK9xfylS46nBKDIp6QDOGb903FBWlSB7HWaUpfMglC+o0On6stRVKq9pPz3rUBZhTHAolxM3vi5XvPJPJiIYiugbfVdOe6ZRjVo1s4tQsbVa/o/0clpfetNY/9DmcsXSfOY3xVNaJqWyvxo3ZDFCG4BKMbdI/9WmJ80n5H/Ki1I9snSdb53cFAyM3nR3CEeW7RnZadb4lsQDxcjm2YURf6gxD0mzd4CfdFE1rey59a3hBb0nPu+6yHyy4xOlpp/yX/d3q0z1skM8p97SZIFaE0LE/niIyhOv4A9/ymRMUf87byVofUWxJdPnHTL442+ct4DnUCxzkdAYY4BBELZBgjUqw9QkP4NNX6kiTO8KTnHSsZnsca0EcLvdgWZg3BWeuiT3ZEYwxyJeHrKQzgbFROTzVMCocbRW8dmOSrQkF7b6KdmWKILqIgvk4geyc/2e79OeuHRGjr8NMbrABebBWxOHsrbzs/pptANHZaGk4mIvhKd3au7bVLLptITz60rOlLaRAunRxnZyrCmfhAvGU8EQMLbKouy6rPZxQtAPDJugKYEVBvxqHNcha0ftl8+qmQDe5mPjDwy64uB0SwMsi8RP2q0AANZCLQvvSDhOiFxEc5F572BJcBGPRIUu6vkUZQ+POqcGwWv1sMV2wTT+J0vhjIIny9prNoODx1eprx2ZceSmjdBPE9gdOLYA7pRQAI8OB2BJJu4rIeLKkBYoEAebcHHd0PSBDwgnO+m4OYjLY+EphmxWM+qPK9ux2P0GBQu4lU/fUi69XTKyaheHqMCxdA+y2KIqtLHvBKC0zKAMIcYt3oof5abD3Qg8r1UEP0K2G5DCh5X5o28X9ryzhfqnXq76gNKVGIyxjoPqAAWEZT8HGhIgtJFQ+VCE1RNAU/AODbPKR9peTxEVTyZZRiwIdojfU4vfPFdqvSTuZ1H/lR3cfJufZm++Pazwnmrvaf3QQWv2ffOq39hsEY8owHFEB+rsoHqucFJFSi/ThWFGZo1Dmvs4JurGq9gdeQciEhxF/9kDSVXqGjxahsp25FEvmgFGNM5SKBwRNXvL8wXTQWSv0t4uSgLFC4id3AlSv4QMD2RkeZQE2OUgXxeM1irT3dkbZw7ZwE/VPCdBvyBQgpQhAIVRUGKpmDFUIhiKVRJKExxFK481iRBs3BN2PLFd0mlBe+fMmcGkvsM8TMfF04ZEms+PWsCGpQx2FawvvvkcqsgEQEBkbCIgkU0LGJgEQuLOFjEwyIBFomwLWpIN21JU5gJKDLTTz9LbDMW1Mr9w2iBJqJpAqkQWUlOm7Xc1/P7jsMSJwGllXw0V0Vn1t31SG0qoxOLdN1CzaVHaceBLRmQO/xXZ6Ip95M9p2BktN3OFwS/twAikp7o/ZqhEwE/K1mQTlZB1APF+ncUyEZ7rAvodmgCubn6UXNQiUxekFZWQFSE+M+GNdtupUXSK+cNdHHUqU4cvhrIBeCHv4vQHtr3fu4qk02knL4e1E6kG3RkMXlV0pp+gXUR86GFgZMkiKfpDW0PWveGDgdnLUYVeMoQhavXZdbnIiQEvuSV3JquQjP3CsPSuyaaxSFJ/tsmsqGovLx40GW57xSeS4iHp6/jZmkSLUXXksHThvEFhroJOhSZ+EMRqreX0y08tlsgX5A5RAQm1Gt3f2NIQRU8yC0pD825LC0ExGMqkfu2QEtqpVPvINvWCkxCGmA9ttdnDzAlqdyu5m3OEjfx9yziU8qkPWxGKNuRr0h0twiVVsqoe25/prXbsSSdtVWr49OTRfXL7rj1/g0EO4x71MUgNw6bLQF5cRA8K+0EB90OBbBs0b5RaRX4qTQX5O8tyFyMAE/TTVU6afW+l3VlqPyDxMtdPrH/FSstc2B8MXtwp/edV02NN7ZUvgZyp9JIBRb5Gq/tMfR+JFCZ8z36K0c4zd2h5dCsZmmqOqtRAb8qyBZNNSBnoNpbgd9CpZXlEFUlq6zDtK6g9qOgHiPAlkKDQmocjoImpdQcAGyjRSG1DkdBm9LCdrwBEEp0aKTOESjo0krd4wAUPRqpdwQK+rQm/Z6R1QCyGkRWQ8jJMBA7ysg1mYajwKzUW9gh6REkPYqkx5D0OJKeQNKTSHoKacCKCvlp9DZXBaIxdugTR+zjCgbnnOcRSK5BqN2DkGbUQQE1ZpoCzDIFudkbYKA5QIhmLvRmHgw0vw4KSbHAFGKhKcQiU4jFZhVLzCqWmlUsG1KE5aYIK0wRVpoirDJrWG3WsMastazFV+njbQZ2bqQNfOWk3nmzOIV7CrW83r1m/xgBAyj+/08JWmCIDl4L+AkACtFFyAWF9MW1t3ByLsHLZYwceJB+Ppdz0Wf8mi9w8ZfStZ8PLPpcuy+Rzi/4NZ+NWwcbkczywDOtPGj3dFnRv3byJBWdfBdPjBumTNOQi7d/QQ/79jzIvTO93/eY0/IFv+YcLDp9O+fzz+f28F0Hvgjb9dlnAR18n7RzN+8MPPpleDds2v956EHxWe3pftO97PaWc8vOnbmd0GI6t/Lp+nWrn527uObB2vUrHy85Z89063QZziIZ4DPNnBEue22zOSdKLahmyljUGPfbkTdPl0a+8w8/5z9I++f1zfRmWl/YgeyrM5URqo3f5t3FQfcCEy5ltOddnxbTh026ioxmrxt7b3eHxkb7hPr8333y1wh5/c5JS1pX4I6UZVWJecKjwCnFRyf1MSU96vTpNxte39XlNyqMuwIkho54KCf/Dv4e9uX3VniUdMpWiZ5jQyWDq/UDRtV4Xa5qYix8MXEA7F0MlFJX5SaScRHG2RPA1C4C59SNm19VxcpmJokhQFVxeY8uF5F0ma64hXRdJC2bHq6kAVpkidsNHq/vYo2cbb/0c1k3kIWxQ9kEuTfv0W70otfqT04SdQxmHccxMuq82cJSXGzQr4PCiHNRN5SHcWPkExU+Uu1ackI/+u1sUghSOYtjrlKvLqrjqCovI3n5BGAc4PjkmKirRYd4s5SM4zV93JNnTyCOcR0wtw6d5ins9k8IiPR9pnnx+35l/q+cpPoHwC/rkj8B+Cs9599r/83lp2lAI0Hw5qm8N+Vk6L9XzgFo/nytXAeN8RSKcqHElIGfNx6KYhqEyoARaPkBAf7hi3gj/1gvEE8UMm1tjDMNlCgdXACOMBzVF6aht2HljBt7FmBYe6eqsDESj8KWkaTDtuVZEXYsTUfYtT/3hD2787uwb2cVFA7yFdUWDm2sfwnHimyEz2ec2MagmJXNbA6jLEa4CNJopcokKD8R6zKYYJqx0pRhatHjmChrwnqnS0zgw5g4zGBipFbHysVK0GzQFDQoMXpPmwmDZhN49EwxMoEYPVFQapY4ohh4OsHoIbVwYxsc0qho64zp8pSrl3Jofa6YbWu2hJTtzdAmjhM/ithbqEWgkYbZu70FI0ZZtiDejOg80FEjwaeI5HU2HGkmrUE5pVmDWWmqjBIlzDd1mXLC7Ke4eFOJwR47J/sMHZc9UmTgW+aKCRLBn4Ux2k/K/uyNE1iZleFrvTGZm81tN+O9RagDt8DTEibZtUVaMBn8w5ZdVht+SDXbIVnUOMjl1eoU12FDLk3VM89UswTRpTbM+jBRw8KU19A7K9wRir0mOWxNI06Vuhn141qCFXR1GatSpBnC7GeKSiYLkwmw9/ApkHfnzTtCkhHNFIWVagjqKSO2ot+7hgbJ29QyUnnl0An8vNEKXBx+SPkxS0vsB1cXjKTXTFDZE0lgcPIMydIOC1tUqNequF5Qr0kTvbq0UimB1McuQbH6FZVwNzvsL8oY1dVJUM0ZyB5Wm4xK5B2udBZbCN4589auYNQkyxxflOKAxVR3ubgPFZhZM+OdyJ5ho8zw+CSONZ+49W8zom2YLHPmJe8UMW9UAUMe7DLIZVitfgZB2dSJJLOjdzPJu5lFSpl3MrfbPilSp+H8etsl3KsZphPUgaYWGvkPsuYyvitmVZT5cv/vgzQ3PvYNXjV1XEZ82XkJX/Hv/ugySPbv5Ze5LlM9ucs5WL757XjN5kbbne3mLG+KaA0XIeG62190MWtvBps2taU4s9l4pnjdyv37+LBFQYv8FvmCFxWZ9mPg9DT8jwV7F1y+4G2gGHkfjasaOy6JqzqcdE3Fp7c4aNdn5HTw5TiTucMtAizHtcMt23n+HkWvuex40920RmXRZyobxXDD5bfw/+WX6PWXye76HxljAyMjAAAA) format('woff2');font-weight:800}@font-face{font-family:'ProwessSign';src:url(data:font/woff2;base64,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) format('woff2');font-weight:300}.howLink{display:block;margin:10px auto 0;background:none;border:none;color:#c9a06a;font-family:inherit;font-size:12.5px;letter-spacing:.28em;cursor:pointer;text-decoration:underline;text-underline-offset:4px}</style></head>
 <body>
 <div id="app">
 <div id="updBar" onclick="applyUpdate()"><b id="updTxt">NEW UPDATE — TAP TO UPDATE</b><div class="track" id="updTrack"><div class="prog" id="updProg"></div></div></div>
@@ -133,18 +133,8 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <button class="btn" onclick="enterClub()">ENTER</button>
   <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
   <div id="iosHint">To download PROWESS: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button onclick="dismissIosHint()" aria-label="Dismiss">✕</button></div>
-  <p class="note">MVP v0.18 — the night starts outside, like the original</p>
-</section>
-
-<!-- TITLE -->
-<section class="screen" id="s-title">
-  <div class="badges"><span>♛ PLAY MINDFULLY</span><span>KLEARA STUDIOS</span></div>
-  <div class="sub">A GAME OF CARDS &amp; CHEMISTRY</div>
-  <img class="dealerPose" data-asset="a3" alt="The Dealer">
-  <button class="btn" onclick="go('s-age')">PLAY</button>
-  <button class="btn" onclick="go('s-how')">HOW TO PLAY</button>
-  <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
-  <p class="note">MVP v0.18 — full deck: 20 cards, shuffled every run · the Dealer runs the table</p>
+  <button class="howLink" onclick="go('s-how')">HOW TO PLAY</button>
+  <p class="note">MVP v0.19 — the night starts outside, like the original</p>
 </section>
 
 <!-- HOW TO PLAY -->
@@ -157,7 +147,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <p>4. On the date, draw question cards and answer well. Good answers raise the Attraction Meter. Bad ones cost you a champagne glass — you have 3.</p>
     <p>5. Lose all 3 and the bartender gives you one more shot. Once. Win your date over before they opt out.</p>
   </div>
-  <button class="btn" onclick="go('s-title')">BACK</button>
+  <button class="btn" onclick="go('s-outside')">BACK</button>
 </section>
 
 <!-- AGE GATE -->
@@ -169,7 +159,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <section class="screen" id="s-exit">
   <img data-asset="a4" style="width:110px;margin-bottom:14px">
   <p class="card-q">Please Exit</p>
-  <button class="btn" onclick="go('s-title')">BACK</button>
+  <button class="btn" onclick="go('s-outside')">BACK</button>
 </section>
 
 <!-- GENDER -->
@@ -210,11 +200,10 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <div class="glasses" id="glasses"></div>
   </div>
   <img id="dateFace" src="">
-  <img id="seatedDate" data-asset="a6">
   <img id="tableCard" src="">
   <div id="tableArc"></div>
   <img id="pmShield" data-asset="a4">
-  <div class="speech"><b id="spkName">THE DEALER</b><br><span id="dateSpeech"></span></div>
+  <div class="speech" id="dateSpeechBox" style="display:none"><b id="spkName"></b><br><span id="dateSpeech"></span></div>
   <div id="dateBody" style="width:100%"></div>
 </section>
 
@@ -272,7 +261,6 @@ let pool=[], dealt=[], eliminated=new Set(), lifeIdx=0, pendingOut=[], myGender=
 let date=null, attraction=0, glasses=3, bartenderUsed=false, qOrder=[], qIdx=0, correctCount=0;
 
 const DEALER_LINES={
- 's-title':"Welcome to my table. The deck decides who you meet tonight.",
  's-age':"House rules first. Over 18, or the night ends here.",
  's-gender':"Queens or Kings — tell me which deck to deal from.",
  's-life':"Answer honestly. Every answer can cost you a date.",
@@ -332,8 +320,7 @@ function startDate(id){
   const tc=document.getElementById('tableCard');
   tc.src=date.card; tc.style.aspectRatio = date.new? '293/502':'2/3';
   drawGlasses();
-  document.getElementById('spkName').textContent='THE DEALER';
-  document.getElementById('dateSpeech').textContent="Welcome. The first phase is communication. Choose a card, but beware; one could cost you a glass.";
+  document.getElementById('dateSpeechBox').style.display='none';
   drawQCards(); updateMeter(); go('s-date');
 }
 function drawGlasses(){
@@ -347,6 +334,7 @@ function drawQCards(){
 function ask(){
   if(qIdx>=qOrder.length){ finish(); return; }
   const Q=QUESTIONS[qOrder[qIdx]];
+  document.getElementById('dateSpeechBox').style.display='block';
   document.getElementById('spkName').textContent=date.name.toUpperCase();
   document.getElementById('dateSpeech').textContent='“'+Q.q+'”';
   document.getElementById('dateBody').innerHTML = shuffle(Q.a.map((t,i)=>[t,i])).map(x=>
@@ -375,6 +363,7 @@ function answer(i){
   }
 }
 function say(txt, next, who){
+  document.getElementById('dateSpeechBox').style.display='block';
   document.getElementById('spkName').textContent=who||'THE DEALER';
   document.getElementById('dateSpeech').textContent=txt;
   document.getElementById('dateBody').innerHTML=`<button class="btn small" onclick='(${next.toString()})()'>CONTINUE</button>`;
@@ -395,7 +384,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.18';
+const GAME_VERSION='0.19';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{
@@ -466,7 +455,7 @@ window.addEventListener('beforeunload', ()=>{ const b=document.getElementById('b
 
 function enterClub(){
   startMusic();
-  go('s-title');
+  go('s-age');
 }
 function toggleMute(){
   const bgm=document.getElementById('bgm'); bgm.muted=!bgm.muted;

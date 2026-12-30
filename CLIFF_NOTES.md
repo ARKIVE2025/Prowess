@@ -443,3 +443,18 @@ Cliff — it's yours. Notes here stay append-only.
   on a tall phone needs tall art — the square render cropped to
   fill would cut the sign's P and S. A portrait regeneration of
   the scene (or the video) removes this compromise.
+
+## 30 Dec 2026 — Luna: v0.25, portrait scene — true full-bleed
+
+- The user supplied a PORTRAIT version of the entrance (marquee
+  with crown, doorman at the door, street filling the bottom).
+  It replaces the square art in assets-11 (clubfull) and the
+  stage is now a single full-bleed cover image — the blur-backdrop
+  compromise from v0.24 is gone. Hit areas re-measured for this
+  art (ENTER ~50.5%, INSTALL ~61.5%, HOW ~72.5% of height) with
+  slack for cover-crop differences between phone aspects; the
+  ENTER gold pulse still guides the tap.
+- A soft black gradient finishes the bottom edge. The doorman
+  lands the "right age to enter" concept before the age gate.
+- Same baked-footer note: the art's painted line still reads
+  v0.19; markers say 0.25. Markers/CACHE at 0.25.

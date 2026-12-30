@@ -51,3 +51,14 @@ before pushing; never overwrite the other side's work.
 - User said 30 Dec: after this upload, "we will start making bigger
   changes." Hold larger redesigns until his direction lands here or in
   chat with Luna.
+
+## 30 Dec 2026 — Luna: v0.8, the night starts outside
+
+- User's first big change: the game now opens OUTSIDE the club (brick
+  exterior, neon sign, club door) like the original setup. ENTER takes the
+  player inside to the title.
+- The deck's music is in: Nina Simone "I Put A Spell On You" (the MP3
+  extracted from slide 1) starts on the ENTER tap (browser autoplay rules)
+  and loops in the background, with a ♪ mute toggle top-right. Rights call
+  for public use is still the user's to make — flagged before, unchanged.
+- Flow doc updated (step 0). Everything else from v0.7 stands.

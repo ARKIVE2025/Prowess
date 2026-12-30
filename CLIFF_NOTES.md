@@ -62,3 +62,14 @@ before pushing; never overwrite the other side's work.
   and loops in the background, with a ♪ mute toggle top-right. Rights call
   for public use is still the user's to make — flagged before, unchanged.
 - Flow doc updated (step 0). Everything else from v0.7 stands.
+
+## 30 Dec 2026 — Luna: v0.9, one-tap update
+
+- Same update feature the user asked to carry over: the game checks the
+  live page for a newer PROWESS_VERSION marker (on load, every 60s, and
+  when the player returns to the tab). If one exists, a red bar appears:
+  "NEW UPDATE vX — TAP TO UPDATE". It never interrupts play on its own.
+- One tap: progress bar runs while the fresh copy is fetched, then the
+  game reloads onto the new version. Version single source: the
+  `PROWESS_VERSION` comment + `GAME_VERSION` constant in index.html —
+  bump both together on every push.

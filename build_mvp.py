@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""Build PROWESS MVP single-file HTML from extracted deck assets."""
-import base64, pathlib
+"""Build PROWESS MVP split HTML + assets/*.js from extracted deck assets.
+
+Output: dist/index.html + dist/assets/assets-N.js (copy dist/ contents
+to the repo root). Do NOT revert to a single-file index.html: the
+12 MB embedded file cannot be pushed through Cliff's GitHub route
+(HTTP 413) and players get no PWA install prompt from it (v0.14).
+"""
+import base64, pathlib, re
 
 ROOT = pathlib.Path(__file__).parent
-OUT = ROOT / "mvp" / "prowess-mvp.html"
+OUT = ROOT / "dist" / "index.html"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 def b64(p):
@@ -63,10 +69,16 @@ html = r"""<!DOCTYPE html>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PROWESS">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+/* Capture the install prompt early so the game can offer its own
+   INSTALL APP button instead of relying on the browser to ask. */
+window.__installPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__installPrompt=e;if(window.__showInstall)window.__showInstall();});
+</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.14-->
+<!--PROWESS_VERSION:0.15-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -148,6 +160,11 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 .dealerPose{width:min(34vw,128px);aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:12px;border:2px solid #e8c37a;box-shadow:0 12px 26px rgba(0,0,0,.6);margin-bottom:12px}
 #dealer p{font-size:13.5px;font-style:italic;color:#f3e6cf;text-align:left;line-height:1.3}
 #dealer b{color:#ffb46b;font-style:normal;letter-spacing:.12em;font-size:11px;display:block}
+
+.installBtn{display:none;border-color:#ff5da2;box-shadow:0 0 14px rgba(255,46,136,.45),0 6px 22px rgba(0,0,0,.55)}
+.installBtn span{display:block;font-size:12px;letter-spacing:.05em;color:#ffb46b;margin-top:4px}
+#iosHint{display:none;max-width:min(84vw,340px);margin:10px auto 0;padding:10px 14px;background:rgba(12,6,4,.88);border:1.5px solid #ff5da2;border-radius:12px;color:#f3e6cf;font-size:14px;line-height:1.4}
+#iosHint button{background:none;border:none;color:#ffd98a;font-size:16px;cursor:pointer;margin-left:8px;padding:2px 6px}
 </style></head>
 <body>
 <div id="app">
@@ -162,7 +179,9 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <div class="neonSign"><div class="neonMain">PROW<span class="fl">E</span>SS</div><div class="neonSub">THE CLUB</div></div>
   <p class="doorstep">ONE NIGHT · ONE DECK · ONE PICK</p>
   <button class="btn" onclick="enterClub()">ENTER</button>
-  <p class="note">MVP v0.14 — the night starts outside, like the original</p>
+  <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
+  <div id="iosHint">To download PROWESS: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button onclick="dismissIosHint()" aria-label="Dismiss">✕</button></div>
+  <p class="note">MVP v0.15 — the night starts outside, like the original</p>
 </section>
 
 <!-- TITLE -->
@@ -172,7 +191,8 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <img class="dealerPose" src="__D_HOST__" alt="The Dealer">
   <button class="btn" onclick="go('s-age')">PLAY</button>
   <button class="btn" onclick="go('s-how')">HOW TO PLAY</button>
-  <p class="note">MVP v0.14 — full deck: 20 cards, shuffled every run · the Dealer runs the table</p>
+  <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
+  <p class="note">MVP v0.15 — full deck: 20 cards, shuffled every run · the Dealer runs the table</p>
 </section>
 
 <!-- HOW TO PLAY -->
@@ -257,6 +277,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 
 <script>
 const CARDS = __CARDS_JSON__;
+CARDS.forEach(c=>{c.card=asset(c.card);c.face=asset(c.face);});
 const QUESTIONS = [
  {q:"What would you say is your best quality when it comes to dating?",
   a:["I'm a great conversationalist and can keep the chat flowing effortlessly.","I'm very attentive and always make sure my partner feels valued and heard.","I love planning fun and adventurous dates that keep things exciting.","I prioritize honesty and loyalty in all my relationships."], good:1,
@@ -406,7 +427,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.14';
+const GAME_VERSION='0.15';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{
@@ -481,8 +502,91 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script>
+/* In-game install prompt. The button only shows when the browser says
+   install is actually available; it never shows once installed, and
+   dismissing it hides it for the session (no nagging). */
+var installDismissed=false;
+function isStandalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}
+window.__showInstall=function(){
+  var show=!!window.__installPrompt&&!isStandalone()&&!installDismissed;
+  document.querySelectorAll('.installBtn').forEach(function(b){b.style.display=show?'block':'none';});
+};
+function installApp(){
+  var p=window.__installPrompt;
+  if(!p)return;
+  window.__installPrompt=null;
+  p.prompt();
+  if(p.userChoice)p.userChoice.then(function(){installDismissed=true;window.__showInstall();}).catch(function(){installDismissed=true;window.__showInstall();});
+}
+function dismissIosHint(){var h=document.getElementById('iosHint');if(h)h.style.display='none';try{sessionStorage.setItem('prowessIosHint','1');}catch(e){}}
+window.addEventListener('appinstalled',function(){window.__installPrompt=null;installDismissed=true;window.__showInstall();dismissIosHint();});
+window.addEventListener('load',function(){
+  window.__showInstall();
+  var ua=navigator.userAgent||'';
+  var iOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var hintSeen=false;try{hintSeen=sessionStorage.getItem('prowessIosHint')==='1';}catch(e){}
+  if(iOS&&!isStandalone()&&!hintSeen){var h=document.getElementById('iosHint');if(h)h.style.display='block';}
+});
+</script>
 </body></html>
 """
+
+def split_assets(html):
+    """Replace embedded data URIs with tokens; return (index_html, {path: text}).
+    Asset JS files assign window.PROWESS_ASSETS.aN data strings, chunked so
+    each file stays small enough for text-only push routes."""
+    uris = []
+    seen = {}
+    def token(m):
+        uri = m.group(0)
+        if uri not in seen:
+            seen[uri] = "a%d" % len(uris)
+            uris.append(uri)
+        return "@@%s@@" % seen[uri]
+    html = re.sub(r"data:(?:image/(?:jpeg|png)|audio/mpeg);base64,[A-Za-z0-9+/=]+", token, html)
+    # CSS backgrounds -> CSS variables set by the apply script
+    html = re.sub(r"background:url\(@@(a\d+)@@\) center/cover",
+                  r"background-image:var(--asset-\1);background-position:center;background-size:cover", html)
+    # JS: backgroundImage="url(@@aN@@)"
+    html = re.sub(r'backgroundImage="url\(@@(a\d+)@@\)"',
+                  r'backgroundImage="url("+window.PROWESS_ASSETS.\1+")"', html)
+    main = html.index("<script>\nconst CARDS")
+    head_part, tail_part = html[:main], html[main:]
+    # HTML img/audio src -> data-asset (apply script sets src before game code)
+    head_part = re.sub(r' src="@@(a\d+)@@"', r' data-asset="\1"', head_part)
+    # JS template literals src="@@aN@@" -> live asset lookup
+    tail_part = re.sub(r'src="@@(a\d+)@@"', r'src="${window.PROWESS_ASSETS.\1}"', tail_part)
+    html = head_part + tail_part
+    # Pack asset chunks: pieces <=1.4MB, files <=1.7MB
+    files, cur, cur_len = {}, [], 0
+    def flush():
+        nonlocal cur, cur_len
+        if cur:
+            files["assets/assets-%d.js" % (len(files) + 1)] = "".join(cur)
+            cur, cur_len = [], 0
+    for i, uri in enumerate(uris):
+        key = "a%d" % i
+        pieces = [uri[j:j+1400000] for j in range(0, len(uri), 1400000)]
+        for piece in pieces:
+            stmt = ('window.PROWESS_ASSETS=window.PROWESS_ASSETS||{};'
+                    'window.PROWESS_ASSETS.%s=(window.PROWESS_ASSETS.%s||"")+"%s";\n' % (key, key, piece))
+            if cur_len + len(stmt) > 1700000:
+                flush()
+            cur.append(stmt); cur_len += len(stmt)
+    flush()
+    tags = "".join('<script src="%s"></script>\n' % p for p in files)
+    apply_js = """<script>
+/* Resolve split assets (assets/assets-N.js) before the game code runs. */
+window.PROWESS_ASSETS=window.PROWESS_ASSETS||{};
+function asset(v){return (typeof v==='string'&&v.indexOf('@@')===0)?window.PROWESS_ASSETS[v.slice(2,-2)]:v;}
+(function(){var A=window.PROWESS_ASSETS;
+Object.keys(A).forEach(function(k){document.documentElement.style.setProperty('--asset-'+k,'url('+A[k]+')');});
+document.querySelectorAll('[data-asset]').forEach(function(el){el.src=A[el.getAttribute('data-asset')];});})();
+</script>
+"""
+    html = html.replace("<script>\nconst CARDS", tags + apply_js + "<script>\nconst CARDS", 1)
+    return html, files
 
 import json
 cards_data = [
@@ -532,5 +636,10 @@ html = (html.replace("__CARDS_JSON__", json.dumps(data))
             .replace("__CARDBACK__", IMG["cardback"]).replace("__SEATED__", IMG["seated"])
             .replace("__EXTERIOR__", IMG["exterior"]).replace("__THEME__", IMG["theme"])
             .replace("__GLASS__", IMG["glass"]))
-OUT.write_text(html)
-print("wrote", OUT, len(html)//1024, "KB")
+index_html, asset_files = split_assets(html)
+OUT.write_text(index_html)
+for _path, _text in asset_files.items():
+    _f = OUT.parent / _path
+    _f.parent.mkdir(parents=True, exist_ok=True)
+    _f.write_text(_text)
+print("wrote", OUT, len(index_html)//1024, "KB +", len(asset_files), "asset files")

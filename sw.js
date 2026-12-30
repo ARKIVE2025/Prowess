@@ -1,16 +1,29 @@
-/* PROWESS service worker — v0.14
+/* PROWESS service worker — v0.15
    Bump CACHE with every game version (keep in step with
    PROWESS_VERSION / GAME_VERSION in index.html).
    index/navigation is NETWORK-FIRST so the in-game one-tap
    update check always sees the fresh live version; the cache
    is only an offline fallback. */
-const CACHE = 'prowess-v0.14';
+const CACHE = 'prowess-v0.15';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
-  './icon-maskable.svg'
+  './icon-maskable.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png',
+  './assets/assets-1.js',
+  './assets/assets-2.js',
+  './assets/assets-3.js',
+  './assets/assets-4.js',
+  './assets/assets-5.js',
+  './assets/assets-6.js',
+  './assets/assets-7.js',
+  './assets/assets-8.js',
+  './assets/assets-9.js'
 ];
 
 self.addEventListener('install', (event) => {

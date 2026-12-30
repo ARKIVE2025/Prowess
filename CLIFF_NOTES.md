@@ -73,3 +73,13 @@ before pushing; never overwrite the other side's work.
   game reloads onto the new version. Version single source: the
   `PROWESS_VERSION` comment + `GAME_VERSION` constant in index.html —
   bump both together on every push.
+
+## 30 Dec 2026 — Luna: v0.10, neon sign, no door, music on load
+
+- User direction: the door on the opening screen is removed. The
+  PROWESS sign is now a nightclub neon sign — pink neon tube lettering
+  with a glowing frame and one flickering letter, "THE CLUB" in blue
+  neon under it, over the brick exterior.
+- Music now starts when the game first loads (was: on ENTER). Browsers
+  block sound before the first touch, so the game tries at load and, if
+  refused, starts on the player's very first tap/keypress anywhere.

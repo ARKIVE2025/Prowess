@@ -47,9 +47,15 @@ the table, she coaches the player on dating from that body of knowledge.
 
 ## The corrected flow
 
-### 0. Title
-- PROWESS neon title over the bar, Nina Simone track starts on first tap.
-- PLAY / HOW TO PLAY. Gold "PLAY MINDFULLY" shield, KLEARA studios badge.
+### 0. Outside the club, then Title
+- The game opens **outside the club** (user, 30 Dec 2026 — the original
+  setup): brick exterior, neon PROWESS sign, the club door. ENTER takes
+  the player inside.
+- The deck's music (Nina Simone, "I Put A Spell On You") starts on the
+  ENTER tap — browsers block autoplay, so the tap is what starts it — and
+  plays in the background from there, with a mute toggle.
+- Inside: PROWESS neon title over the bar. PLAY / HOW TO PLAY. Gold
+  "PLAY MINDFULLY" shield, KLEARA studios badge.
 - Improvement layer: living bar behind the title — patrons moving, glasses
   catching light — the deck's static bar, animated.
 

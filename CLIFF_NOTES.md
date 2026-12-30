@@ -468,3 +468,15 @@ Cliff — it's yours. Notes here stay append-only.
   fine — verified live. Rule is now #s-outside .sceneWrap.
   Lesson logged: positioning on screen children must outrank the
   #s-outside>* base rule. Markers/CACHE at 0.26.
+
+## 30 Dec 2026 — Luna: v0.27, scene paints first (cold-load black fix)
+
+- v0.26 verification: warm reload rendered perfectly, but a COLD
+  load sat black 24s+ — the scene img gets its src from the
+  resolver, which runs only after ~15MB of synchronous asset
+  scripts. Fix: assets-11 (club scene) now loads FIRST and a tiny
+  inline script paints [data-asset="clubfull"] immediately; the
+  main resolver later re-sets the same src (harmless). The rest
+  of the bundle streams in behind the lit club front.
+  Markers/CACHE at 0.27 (the cache-name bump also flushes stale
+  phone caches).

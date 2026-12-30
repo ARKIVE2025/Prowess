@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.26-->
+<!--PROWESS_VERSION:0.27-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -250,6 +250,9 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 </section>
 </div>
 
+<script src="assets/assets-11.js"></script>
+<script>/* Paint the club scene the moment its file lands — do not wait for the full asset bundle. */
+if(window.PROWESS_ASSETS&&window.PROWESS_ASSETS.clubfull){document.querySelectorAll('[data-asset="clubfull"]').forEach(function(el){el.src=window.PROWESS_ASSETS.clubfull;});}</script>
 <script src="assets/assets-1.js"></script>
 <script src="assets/assets-2.js"></script>
 <script src="assets/assets-3.js"></script>
@@ -260,7 +263,6 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <script src="assets/assets-8.js"></script>
 <script src="assets/assets-9.js"></script>
 <script src="assets/assets-10.js"></script>
-<script src="assets/assets-11.js"></script>
 <script>
 /* Resolve split assets (assets/assets-N.js) before the game code runs. */
 window.PROWESS_ASSETS=window.PROWESS_ASSETS||{};
@@ -441,7 +443,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.26';
+const GAME_VERSION='0.27';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{

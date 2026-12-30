@@ -359,3 +359,22 @@ Cliff — it's yours. Notes here stay append-only.
   date speaks, tail now points toward the card). The Dealer's
   guidance stays in her bottom bar.
 - Markers/CACHE at 0.19.
+
+## 30 Dec 2026 — Luna: v0.20, the missed-mate save (smoke/drink; kids parked)
+
+- User's concept, hidden from the player: someone who opted out
+  over ONE habit answer can be your missed mate. When a smoke or
+  drink answer flips cards out, one of them is silently marked
+  (missedMate). Nothing on screen hints at it.
+- If the date then fails (optOut — glasses gone or low meter),
+  before the ending the missed mate steps in: new screen s-mate,
+  their card, the Dealer's "not everyone left," and the story —
+  they watched you all night and thought it over. MEET {NAME}
+  starts a fresh date with them; END THE NIGHT takes the normal
+  ending. Once per run. The end report names it: "The one that
+  almost got away."
+- KIDS IS DELIBERATELY NOT WIRED: per the user, a kids
+  reconsideration depends on how many kids and on systems not yet
+  in the game (income discussions, getting-to-know phases). When
+  those land, kidsYes joins smokeYes/drinkYes in answerLife.
+- Markers/CACHE at 0.20.

@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.19-->
+<!--PROWESS_VERSION:0.20-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -134,7 +134,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
   <div id="iosHint">To download PROWESS: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button onclick="dismissIosHint()" aria-label="Dismiss">✕</button></div>
   <button class="howLink" onclick="go('s-how')">HOW TO PLAY</button>
-  <p class="note">MVP v0.19 — the night starts outside, like the original</p>
+  <p class="note">MVP v0.20 — the night starts outside, like the original</p>
 </section>
 
 <!-- HOW TO PLAY -->
@@ -207,6 +207,16 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <div id="dateBody" style="width:100%"></div>
 </section>
 
+
+<!-- MISSED MATE SAVE -->
+<section class="screen" id="s-mate">
+  <p class="big">SOMEONE'S STILL HERE</p>
+  <div class="cwrap"><div class="dcard" style="cursor:default"><div class="face"><img id="mateCard" src=""></div></div><div class="cap" id="mateName"></div></div>
+  <div class="speech" style="margin-top:16px"><span id="mateText"></span></div>
+  <button class="btn" id="mateBtn" onclick="meetMate()">MEET</button>
+  <button class="btn" onclick="endNight()">END THE NIGHT</button>
+</section>
+
 <!-- END -->
 <section class="screen" id="s-end">
   <p class="big" id="endTitle"></p>
@@ -259,6 +269,7 @@ const OUT_QUOTES = {
 };
 let pool=[], dealt=[], eliminated=new Set(), lifeIdx=0, pendingOut=[], myGender='F';
 let date=null, attraction=0, glasses=3, bartenderUsed=false, qOrder=[], qIdx=0, correctCount=0;
+let missedMate=null, mateUsed=false, mateReason='';
 
 const DEALER_LINES={
  's-age':"House rules first. Over 18, or the night ends here.",
@@ -267,6 +278,7 @@ const DEALER_LINES={
  's-out':"They flipped their own cards. Nothing personal — that's the game.",
  's-pick':"Shuffled and dealt. Five cards, one pick. Choose wisely.",
  's-date':"Your date is seated. Draw a card — mind your glasses.",
+ 's-mate':"Hold on — not everyone left.",
  's-end':"That's the hand. Shuffle up and play again whenever you're ready."};
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');
  const d=document.getElementById('dealer');
@@ -274,7 +286,7 @@ function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remo
  else if(DEALER_LINES[id]){document.getElementById('dealerLine').textContent=DEALER_LINES[id];d.classList.add('on');}
  else d.classList.remove('on');}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function setPool(g){ myGender=g; const want = g==='M' ? 'F' : 'M'; pool = CARDS.filter(c=>c.dates===want && c.art); lifeIdx=0; eliminated=new Set(); showLife(); }
+function setPool(g){ myGender=g; const want = g==='M' ? 'F' : 'M'; pool = CARDS.filter(c=>c.dates===want && c.art); lifeIdx=0; eliminated=new Set(); missedMate=null; mateUsed=false; mateReason=''; showLife(); }
 function showLife(){
   if(lifeIdx>=LIFE.length){ dealPick(); return; }
   const L=LIFE[lifeIdx];
@@ -286,6 +298,10 @@ function showLife(){
 function answerLife(tag){
   pendingOut=[];
   if(tag){ pool.forEach(c=>{ if(c.out && c.out===tag && !eliminated.has(c.id)){ eliminated.add(c.id); pendingOut.push(c);} }); }
+  if(!missedMate && (tag==='smokeYes'||tag==='drinkYes') && pendingOut.length){
+    missedMate = pendingOut[Math.floor(Math.random()*pendingOut.length)];
+    mateReason = tag==='smokeYes' ? 'smoking' : 'drinking';
+  }
   if(pendingOut.length){
     document.getElementById('outTitle').textContent = pendingOut.length+" date(s) opted out!";
     document.getElementById('outDeck').innerHTML = pendingOut.map((c,i)=>`
@@ -369,8 +385,23 @@ function say(txt, next, who){
   document.getElementById('dateBody').innerHTML=`<button class="btn small" onclick='(${next.toString()})()'>CONTINUE</button>`;
 }
 function optOut(){
+  if(missedMate && !mateUsed && date && date.id!==missedMate.id){ showMateSave(); return; }
   say(`“It's been nice talking to you, but I don't feel this is going anywhere.”`, ()=> end("OPTED OUT", `${date.name} has opted to no longer continue conversation.`), date.name.toUpperCase());
 }
+function showMateSave(){
+  const m=missedMate;
+  document.getElementById('mateCard').src=m.card;
+  document.getElementById('mateCard').style.aspectRatio = m.new? '293/502':'2/3';
+  document.getElementById('mateName').innerHTML = `${m.name} — “${m.nick}”`;
+  document.getElementById('mateText').textContent =
+    `${m.name} walked away earlier — over your ${mateReason}. One answer, and the door nearly closed on your mate. `
+    + `But they've been at the bar all night, watching how you carried yourself — and they've thought it over. `
+    + `They'd like that meeting after all. The question is whether you'll take it.`;
+  document.getElementById('mateBtn').textContent = 'MEET ' + m.name.toUpperCase();
+  go('s-mate');
+}
+function meetMate(){ mateUsed=true; startDate(missedMate.id); }
+function endNight(){ end("OPTED OUT", `${date.name} has opted to no longer continue conversation.`); }
 function finish(){
   if(attraction>=50) end("SECOND DATE!", `${date.name} is smiling as the night winds down. “I had a really good time. Call me.” You won your date.`);
   else optOut();
@@ -379,12 +410,12 @@ function end(title, txt){
   document.getElementById('endTitle').textContent=title;
   document.getElementById('endText').textContent=txt;
   document.getElementById('endReport').innerHTML=
-    `<b>PROWESS REPORT</b><br>Attraction: ${attraction}% · Glasses left: ${Math.max(glasses,0)}/3<br>Right answers: ${correctCount}/${QUESTIONS.length} · Bartender save: ${bartenderUsed?'used':'unused'}`;
+    `<b>PROWESS REPORT</b><br>Attraction: ${attraction}% · Glasses left: ${Math.max(glasses,0)}/3<br>Right answers: ${correctCount}/${QUESTIONS.length} · Bartender save: ${bartenderUsed?'used':'unused'}` + (mateUsed&&missedMate ? `<br>The one that almost got away: ${missedMate.name} — first walked away over your ${mateReason}.` : '');
   go('s-end');
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.19';
+const GAME_VERSION='0.20';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{

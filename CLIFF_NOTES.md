@@ -91,3 +91,10 @@ before pushing; never overwrite the other side's work.
   play() (load + first tap could race two starts); the track is paused
   and unloaded on pagehide/beforeunload; and the one-tap update stops
   the music before it reloads.
+
+## 30 Dec 2026 — Luna: v0.12, no game name inside
+
+- User direction: once the player clicks ENTER, the game name is not
+  shown again — the PROWESS heading is removed from the inside title
+  screen. The name lives on the neon sign outside only. Tagline,
+  Dealer, PLAY / HOW TO PLAY unchanged.

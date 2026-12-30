@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.16-->
+<!--PROWESS_VERSION:0.17-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -58,23 +58,23 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-outside::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(0,0,0,.05),rgba(0,0,0,.72) 92%)}
 #s-outside>*{position:relative;z-index:2}
 .doorstep{color:#ffb46b;letter-spacing:.3em;font-size:11px;margin:18px 0 4px}
-.neonSign{margin-top:6vh;display:inline-block;padding:22px 30px 16px;border:3px solid #ff5da2;border-radius:18px;box-shadow:0 0 18px #ff2e88,0 0 46px rgba(255,46,136,.55),inset 0 0 18px rgba(255,46,136,.5),inset 0 0 46px rgba(255,46,136,.22);background:rgba(10,0,8,.38)}
-.neonMain{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:min(14vw,68px);letter-spacing:.12em;color:#ffd7ec;text-shadow:0 0 4px #fff,0 0 10px #ff5da2,0 0 22px #ff2e88,0 0 44px #ff2e88,0 0 80px #d6006d,0 0 120px #d6006d}
+.neonSign{margin-top:6vh;display:inline-block;padding:22px 30px 16px;border:3px solid #ff9d2e;border-radius:18px;box-shadow:0 0 18px #ff9d2e,0 0 46px rgba(255,157,46,.55),inset 0 0 18px rgba(255,157,46,.5),inset 0 0 46px rgba(255,157,46,.22);background:rgba(10,0,8,.38)}
+.neonMain{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:min(14vw,68px);letter-spacing:.12em;color:#fff3c4;text-shadow:0 0 4px #fff,0 0 10px #ffd23e,0 0 22px #ffb02e,0 0 44px #ff9d2e,0 0 80px #ff7b00,0 0 120px #ff7b00}
 .neonMain .fl{animation:neonFlicker 4.2s infinite}
 @keyframes neonFlicker{0%,6.5%,8%,100%{opacity:1}7%{opacity:.25}54%{opacity:1}55%{opacity:.45}56%{opacity:1}}
-.neonSub{margin-top:6px;font-size:min(5.4vw,22px);letter-spacing:.62em;text-indent:.62em;color:#d9fbff;text-shadow:0 0 4px #fff,0 0 10px #4de8ff,0 0 24px #00c8ff,0 0 48px #00a2ff,0 0 76px #0077ff}
+.neonSub{margin-top:6px;font-size:min(5.4vw,22px);letter-spacing:.62em;text-indent:.62em;color:#ffe3b3;text-shadow:0 0 4px #fff,0 0 10px #ffb02e,0 0 24px #ff9d2e,0 0 48px #ff7b00,0 0 76px #e65c00}
 /* Power-up intro (v0.16): the club starts dark; the sign catches power,
    letters light one by one, THE CLUB hums on, the inside lights come up,
    then ENTER appears. Tap anywhere to skip. Removing .boot = normal sign. */
 #s-outside.boot::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 62%,rgba(255,150,50,.34),rgba(255,110,30,.10) 45%,transparent 72%);opacity:0;animation:glowUp 1.6s ease 2.5s both;z-index:1;pointer-events:none}
 @keyframes glowUp{to{opacity:1}}
 #s-outside.boot .neonSign{animation:frameOn 1.15s linear .25s both}
-@keyframes frameOn{0%{border-color:#38101f;box-shadow:none}16%{border-color:#ff5da2;box-shadow:0 0 14px #ff2e88,inset 0 0 12px rgba(255,46,136,.5)}26%{border-color:#38101f;box-shadow:none}46%{border-color:#ff5da2;box-shadow:0 0 16px #ff2e88,inset 0 0 14px rgba(255,46,136,.5)}60%{border-color:#4a1428;box-shadow:0 0 4px rgba(255,46,136,.3)}100%{border-color:#ff5da2;box-shadow:0 0 18px #ff2e88,0 0 46px rgba(255,46,136,.55),inset 0 0 18px rgba(255,46,136,.5),inset 0 0 46px rgba(255,46,136,.22)}}
-#s-outside.boot .neonMain .lt{opacity:.07;color:#2a121e;text-shadow:none;animation:ltOn .5s linear var(--d) both}
-@keyframes ltOn{0%{opacity:.07;color:#2a121e;text-shadow:none}32%{opacity:1;color:#ffd7ec;text-shadow:0 0 4px #fff,0 0 10px #ff5da2,0 0 22px #ff2e88,0 0 44px #ff2e88}48%{opacity:.15;color:#2a121e;text-shadow:none}100%{opacity:1;color:#ffd7ec;text-shadow:0 0 4px #fff,0 0 10px #ff5da2,0 0 22px #ff2e88,0 0 44px #ff2e88,0 0 80px #d6006d,0 0 120px #d6006d}}
+@keyframes frameOn{0%{border-color:#38230a;box-shadow:none}16%{border-color:#ff9d2e;box-shadow:0 0 14px #ff9d2e,inset 0 0 12px rgba(255,157,46,.5)}26%{border-color:#38230a;box-shadow:none}46%{border-color:#ff9d2e;box-shadow:0 0 16px #ff9d2e,inset 0 0 14px rgba(255,157,46,.5)}60%{border-color:#4a2c08;box-shadow:0 0 4px rgba(255,157,46,.3)}100%{border-color:#ff9d2e;box-shadow:0 0 18px #ff9d2e,0 0 46px rgba(255,157,46,.55),inset 0 0 18px rgba(255,157,46,.5),inset 0 0 46px rgba(255,157,46,.22)}}
+#s-outside.boot .neonMain .lt{opacity:.07;color:#2a1c07;text-shadow:none;animation:ltOn .5s linear var(--d) both}
+@keyframes ltOn{0%{opacity:.07;color:#2a1c07;text-shadow:none}32%{opacity:1;color:#fff3c4;text-shadow:0 0 4px #fff,0 0 10px #ffd23e,0 0 22px #ffb02e,0 0 44px #ff9d2e}48%{opacity:.15;color:#2a1c07;text-shadow:none}100%{opacity:1;color:#fff3c4;text-shadow:0 0 4px #fff,0 0 10px #ffd23e,0 0 22px #ffb02e,0 0 44px #ff9d2e,0 0 80px #ff7b00,0 0 120px #ff7b00}}
 #s-outside.boot .neonMain .fl{animation:ltOn .5s linear var(--d) both,neonFlicker 4.2s linear 3.8s infinite}
 #s-outside.boot .neonSub{opacity:0;animation:subOn .9s ease 2.35s both}
-@keyframes subOn{0%{opacity:0;text-shadow:none}55%{opacity:.85}70%{opacity:.3}100%{opacity:1;text-shadow:0 0 4px #fff,0 0 10px #4de8ff,0 0 24px #00c8ff,0 0 48px #00a2ff,0 0 76px #0077ff}}
+@keyframes subOn{0%{opacity:0;text-shadow:none}55%{opacity:.85}70%{opacity:.3}100%{opacity:1;text-shadow:0 0 4px #fff,0 0 10px #ffb02e,0 0 24px #ff9d2e,0 0 48px #ff7b00,0 0 76px #e65c00}}
 #s-outside.boot .doorstep,#s-outside.boot .btn,#s-outside.boot .note{opacity:0;animation:fadeUp .7s ease 3.15s both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #muteBtn{position:absolute;top:12px;right:12px;z-index:30;width:42px;height:42px;border-radius:50%;background:rgba(10,5,3,.8);border:1.5px solid #ffb46b;color:#ffd98a;font-size:19px;cursor:pointer;display:none;align-items:center;justify-content:center}
@@ -113,9 +113,9 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #dealer p{font-size:13.5px;font-style:italic;color:#f3e6cf;text-align:left;line-height:1.3}
 #dealer b{color:#ffb46b;font-style:normal;letter-spacing:.12em;font-size:11px;display:block}
 
-.installBtn{display:none;border-color:#ff5da2;box-shadow:0 0 14px rgba(255,46,136,.45),0 6px 22px rgba(0,0,0,.55)}
+.installBtn{display:none;border-color:#ff9d2e;box-shadow:0 0 14px rgba(255,157,46,.45),0 6px 22px rgba(0,0,0,.55)}
 .installBtn span{display:block;font-size:12px;letter-spacing:.05em;color:#ffb46b;margin-top:4px}
-#iosHint{display:none;max-width:min(84vw,340px);margin:10px auto 0;padding:10px 14px;background:rgba(12,6,4,.88);border:1.5px solid #ff5da2;border-radius:12px;color:#f3e6cf;font-size:14px;line-height:1.4}
+#iosHint{display:none;max-width:min(84vw,340px);margin:10px auto 0;padding:10px 14px;background:rgba(12,6,4,.88);border:1.5px solid #ff9d2e;border-radius:12px;color:#f3e6cf;font-size:14px;line-height:1.4}
 #iosHint button{background:none;border:none;color:#ffd98a;font-size:16px;cursor:pointer;margin-left:8px;padding:2px 6px}
 </style></head>
 <body>
@@ -133,7 +133,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <button class="btn" onclick="enterClub()">ENTER</button>
   <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
   <div id="iosHint">To download PROWESS: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button onclick="dismissIosHint()" aria-label="Dismiss">✕</button></div>
-  <p class="note">MVP v0.16 — the night starts outside, like the original</p>
+  <p class="note">MVP v0.17 — the night starts outside, like the original</p>
 </section>
 
 <!-- TITLE -->
@@ -144,7 +144,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <button class="btn" onclick="go('s-age')">PLAY</button>
   <button class="btn" onclick="go('s-how')">HOW TO PLAY</button>
   <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
-  <p class="note">MVP v0.16 — full deck: 20 cards, shuffled every run · the Dealer runs the table</p>
+  <p class="note">MVP v0.17 — full deck: 20 cards, shuffled every run · the Dealer runs the table</p>
 </section>
 
 <!-- HOW TO PLAY -->
@@ -396,7 +396,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.16';
+const GAME_VERSION='0.17';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{

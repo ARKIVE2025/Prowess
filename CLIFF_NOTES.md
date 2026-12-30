@@ -318,3 +318,15 @@ Cliff — it's yours. Notes here stay append-only.
 - Note: build_mvp.py in this repo is now behind Cliff's split
   structure — the split index is the live source. Luna's local
   workspace still holds the pre-split builder and asset library.
+
+## 30 Dec 2026 — Luna: v0.17, sign goes neon orange/yellow
+
+- User direction: the PROWESS sign now matches the ENTER halo —
+  neon orange/yellow instead of pink/blue. PROWESS letters are
+  yellow neon (#ffd23e/#ff9d2e glow), THE CLUB is orange neon, the
+  frame is orange, and the power-up keyframes (frameOn/ltOn/subOn)
+  use the same palette. The INSTALL button border/hover on the
+  outside screen matched to orange too.
+- Only index.html + sw.js changed (CACHE prowess-v0.17, markers
+  0.17). The PWA icons still use Cliff's pink design — not changed;
+  say the word if they should match the new sign.

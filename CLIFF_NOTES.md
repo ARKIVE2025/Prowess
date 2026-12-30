@@ -398,3 +398,23 @@ Cliff — it's yours. Notes here stay append-only.
   inside .clubFront — when the user produces a looping video of
   this scene, swapping in a <video> there is a one-element change.
 - Markers/CACHE at 0.21.
+
+## 30 Dec 2026 — Luna: v0.22, FULL-SCENE intro (the stone wall is gone)
+
+- User correction: only the video belongs on the to-do list; the
+  full scene ships now. The outside screen is now his COMPLETE
+  club render (assets/assets-11.js, PROWESS_ASSETS.clubfull) —
+  no brick/stone wall anywhere (the section background is
+  near-black), no cropped plate, no CSS sign.
+- The picture's painted buttons are the real buttons: invisible
+  hit areas ride exactly on the painted ENTER / INSTALL APP /
+  HOW TO PLAY (percent-positioned over the art, so they track at
+  any size). ENTER breathes a soft gold pulse once the boot
+  finishes; presses flash gold. iosHint still works.
+- Power-up unchanged in spirit: the whole scene flickers up from
+  dark with the music ramp; tap skips; then it's lit.
+- The painted footer in the art reads "MVP v0.19" — it's part of
+  the picture, not the live version (markers say 0.22). If the
+  user regenerates the art, that line is the one to drop.
+- v0.21's .clubFront CSS is dead (plate retired); sw PRECACHE now
+  includes assets-10/11. Markers/CACHE at 0.22.

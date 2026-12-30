@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.21-->
+<!--PROWESS_VERSION:0.22-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -54,7 +54,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #dateFace{display:none}
 #seatedDate{height:33vh;max-width:62vw;object-fit:cover;object-position:top;border-radius:14px;border:2px solid #e8c37a;filter:drop-shadow(0 16px 22px rgba(0,0,0,.6));z-index:2;position:relative}
 #spkName{color:#8f0f18;letter-spacing:.14em;font-size:11px}
-#s-outside{background-image:var(--asset-a0);background-position:center;background-size:cover}
+#s-outside{background:radial-gradient(ellipse at 50% 28%,#17111d,#07080c 78%)}
 #s-outside::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(0,0,0,.05),rgba(0,0,0,.72) 92%)}
 #s-outside>*{position:relative;z-index:2}
 .doorstep{color:#ffb46b;letter-spacing:.3em;font-size:11px;margin:18px 0 4px}
@@ -85,7 +85,18 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 @keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.09) translateY(-1.5%)}}
 .clubFront::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,190,90,.14) 48%,transparent 62%);transform:translateX(-120%);animation:sheen 7.5s ease-in-out infinite;pointer-events:none}
 @keyframes sheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
-#s-outside.boot .clubFront{animation:frontOn 2.6s ease .2s both}
+/* Full-scene intro (v0.22): the user's complete club render IS the screen.
+   Real buttons ride invisibly on the painted ones; ENTER breathes gold once lit. */
+.sceneWrap{position:relative;width:100%;max-width:920px;margin:1vh auto 0;overflow:hidden}
+.sceneImg{width:100%;display:block;animation:kenburns 26s ease-in-out infinite alternate}
+.hit{position:absolute;background:transparent;border:none;cursor:pointer;padding:0}
+.hitEnter{left:22%;top:47.5%;width:56%;height:11.5%}
+.hitInstall{left:22%;top:59.5%;width:56%;height:12%}
+.hitHow{left:34%;top:73.5%;width:32%;height:6%}
+.hit:active{background:rgba(255,180,80,.14);border-radius:16px}
+#s-outside.lit .hitEnter{animation:hitPulse 2.8s ease-in-out infinite;border-radius:18px}
+@keyframes hitPulse{0%,100%{box-shadow:0 0 0 rgba(255,170,60,0)}50%{box-shadow:0 0 26px rgba(255,170,60,.35),inset 0 0 18px rgba(255,170,60,.18)}}
+#s-outside.boot .sceneWrap{animation:frontOn 2.6s ease .2s both}
 @keyframes frontOn{0%{filter:brightness(.12) saturate(.5)}12%{filter:brightness(.55) saturate(.8)}20%{filter:brightness(.2) saturate(.5)}38%{filter:brightness(.85)}52%{filter:brightness(.45)}100%{filter:brightness(1) saturate(1.05)}}
 #muteBtn{position:absolute;top:12px;right:12px;z-index:30;width:42px;height:42px;border-radius:50%;background:rgba(10,5,3,.8);border:1.5px solid #ffb46b;color:#ffd98a;font-size:19px;cursor:pointer;display:none;align-items:center;justify-content:center}
 #muteBtn.on{display:flex}
@@ -138,13 +149,13 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 
 <!-- OUTSIDE THE CLUB -->
 <section class="screen on boot" id="s-outside">
-  <div class="clubFront"><img data-asset="club" alt="PROWESS — The Club"></div>
-  <p class="doorstep">ONE NIGHT · ONE DECK · ONE PICK</p>
-  <button class="btn" onclick="enterClub()">ENTER</button>
-  <button class="btn installBtn" onclick="installApp()">INSTALL APP<span>Download PROWESS to your home screen</span></button>
+  <div class="sceneWrap">
+    <img class="sceneImg" data-asset="clubfull" alt="PROWESS — The Club">
+    <button class="hit hitEnter" onclick="enterClub()" aria-label="Enter the club"></button>
+    <button class="hit hitInstall" onclick="installApp()" aria-label="Install app"></button>
+    <button class="hit hitHow" onclick="go('s-how')" aria-label="How to play"></button>
+  </div>
   <div id="iosHint">To download PROWESS: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button onclick="dismissIosHint()" aria-label="Dismiss">✕</button></div>
-  <button class="howLink" onclick="go('s-how')">HOW TO PLAY</button>
-  <p class="note">MVP v0.21 — the night starts outside, like the original</p>
 </section>
 
 <!-- HOW TO PLAY -->
@@ -246,6 +257,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <script src="assets/assets-8.js"></script>
 <script src="assets/assets-9.js"></script>
 <script src="assets/assets-10.js"></script>
+<script src="assets/assets-11.js"></script>
 <script>
 /* Resolve split assets (assets/assets-N.js) before the game code runs. */
 window.PROWESS_ASSETS=window.PROWESS_ASSETS||{};
@@ -426,7 +438,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.21';
+const GAME_VERSION='0.22';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{
@@ -479,7 +491,7 @@ function rampVolume(bgm){
 }
 /* Power-up intro: tap anywhere on the outside screen to skip to fully lit. */
 let bootDone=false;
-function finishBoot(){ if(bootDone) return; bootDone=true; const s=document.getElementById('s-outside'); if(s) s.classList.remove('boot'); }
+function finishBoot(){ if(bootDone) return; bootDone=true; const s=document.getElementById('s-outside'); if(s){ s.classList.remove('boot'); s.classList.add('lit'); } }
 setTimeout(finishBoot, 3400);
 document.addEventListener('pointerdown', ()=>{ const s=document.getElementById('s-outside'); if(s && s.classList.contains('on')) finishBoot(); }, true);
 function stopMusic(){

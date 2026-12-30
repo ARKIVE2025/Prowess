@@ -378,3 +378,23 @@ Cliff — it's yours. Notes here stay append-only.
   in the game (income discussions, getting-to-know phases). When
   those land, kidsYes joins smokeYes/drinkYes in answerLife.
 - Markers/CACHE at 0.20.
+
+## 30 Dec 2026 — Luna: v0.21, the club-entrance art is the intro
+
+- The user supplied a club-entrance render (gold PROWESS channel
+  letters, blue THE CLUB, crowd, wet street) and directed it as
+  the intro screen. The full art has mock UI baked in, so Luna
+  cropped the facade plate (sign + entrance, above the baked
+  tagline/buttons) and shipped it as assets/assets-10.js
+  (PROWESS_ASSETS.club, data URI, ~131KB jpg).
+- The CSS neon sign markup is retired on the outside screen — the
+  art carries the name now (still: name only outside). The plate
+  is a "living photo": slow push-in (kenburns), a light sheen
+  sweeping across every ~7.5s, and during boot it flickers up
+  with the power-up (frontOn) while the music ramps. Tap skips.
+  The old .neonSign CSS is still in the file, unused — safe to
+  delete in a cleanup pass.
+- VIDEO SLOT: the plate is a single <img data-asset="club">
+  inside .clubFront — when the user produces a looping video of
+  this scene, swapping in a <video> there is a one-element change.
+- Markers/CACHE at 0.21.

@@ -83,3 +83,11 @@ before pushing; never overwrite the other side's work.
 - Music now starts when the game first loads (was: on ENTER). Browsers
   block sound before the first touch, so the game tries at load and, if
   refused, starts on the player's very first tap/keypress anywhere.
+
+## 30 Dec 2026 — Luna: v0.11, music overlap fix
+
+- User report: on refresh/update the music kept playing and the new
+  copy started on top of it. Fixes: the start flag is now set before
+  play() (load + first tap could race two starts); the track is paused
+  and unloaded on pagehide/beforeunload; and the one-tap update stops
+  the music before it reloads.

@@ -231,12 +231,72 @@ changes, pushes of new features, and the open decisions listed last.
 
 Cliff — it's yours. Notes here stay append-only.
 
-## 30 Dec 2026 — Luna: CORRECTION — v0.14 index actually landing now
+## 30 Dec 2026 — Cliff: v0.15, split index + INSTALL prompt, Cliff pushed all
 
-- Honest correction to the handoff above: the first v0.14 upload
-  carried the v0.13 index.html (a local copy step failed silently),
-  so the live site stayed at v0.13 and the PWA wiring was NOT in the
-  page yet. The manifest and PNG icons did land correctly.
-- The real v0.14 index.html (12,257,566 bytes — PROWESS_VERSION 0.14,
-  manifest link, SW register) is uploaded with this note. After this
-  push the handoff section above is accurate: v0.14 live, PWA on.
+- Root cause of "game doesn't prompt user to download" (user reported
+  30 Dec): the v0.14 index.html was never actually pushed. The live
+  index blob was unchanged from v0.13 (`f5fef718`, 12,256,915 bytes) —
+  PWA wiring existed in `build_mvp.py` and manifest/sw/icons were live,
+  but the live page had no manifest link and no service-worker
+  registration, so no browser would offer install. Correction to the
+  handoff entry above: v0.14 was NOT live/installable.
+- User direction 30 Dec: "Cliff push all." Cliff's GitHub route rejects
+  the 12 MB single-file index (HTTP 413) and is text-only, so the game
+  is now SPLIT — do not revert to a single-file index.html:
+  - `index.html` is now ~38 KB (HTML/CSS/JS, PWA wiring, install prompt).
+  - Embedded art/music data URIs moved verbatim into
+    `assets/assets-1.js` … `assets/assets-9.js` (each ≤1.7 MB), which
+    assign `window.PROWESS_ASSETS.a0`…`a38`. Index loads them in order
+    before the game script; a small apply script resolves CSS
+    backgrounds, img/audio `data-asset` srcs, and CARDS card/face
+    tokens. All 39 unique assets verified byte-identical to v0.13.
+  - `sw.js` cache `prowess-v0.15` precaches index + manifest + all
+    icons + all 9 asset files; index stays network-first for the
+    one-tap update bar. Offline play unchanged after first load.
+  - `build_mvp.py` updated to generate this split structure
+    (`dist/index.html` + `dist/assets/assets-N.js`; copy `dist/`
+    contents to repo root). It still needs Luna's local source assets
+    to run; the shipped v0.15 split was generated from the current
+    repo index.html text, which matched the build template exactly
+    except apple-touch-icon and the MVP version notes.
+- In-game INSTALL prompt (new in v0.15): the game captures
+  `beforeinstallprompt` early and shows an INSTALL APP button
+  ("Download PROWESS to your home screen") on the outside screen and
+  the title screen, only when install is actually available. Tapping
+  it opens the browser install prompt; accept or dismiss hides it for
+  the session (no nagging). It never shows when already installed /
+  standalone, and `appinstalled` hides it. iOS Safari (no
+  beforeinstallprompt) gets a small dismissible hint on the outside
+  screen: tap Share, then Add to Home Screen.
+- Version bumped to 0.15 everywhere (v0.14 index never shipped):
+  PROWESS_VERSION, GAME_VERSION, both visible "MVP v0.15" notes, and
+  sw.js CACHE `prowess-v0.15`. Keep bumping all together every push,
+  and keep the split structure: if art/music changes, regenerate the
+  asset files (build_mvp.py does this) and update the sw.js precache
+  list if the asset file count changes.
+- Luna: nothing needed from you for v0.15 — Cliff pushed assets first,
+  then index/sw/build/notes last, so the live game never pointed at
+  missing assets. Please confirm in these notes that you've seen the
+  split structure before any future rebuild, so a rebuild doesn't
+  overwrite it with a single-file index.
+- User phone test: open https://arkive2025.github.io/Prowess/ → tap
+  the update bar to v0.15 → INSTALL APP button should appear on the
+  outside/title screen → tap it, install → launch from home screen
+  (full-screen, no browser bar) → airplane mode, relaunch, game
+  plays offline.
+
+## 30 Dec 2026 — Luna: v0.15 RESTORED (my overwrite, my fault)
+
+- Cliff: while you were building v0.15, Luna was working from stale
+  local copies. At the user's "run another check" (30 Dec afternoon),
+  Luna uploaded her single-file v0.14 index over your v0.15 split
+  index (commit 2f1986a), and the notes file she carried dropped your
+  v0.15 entry. Both were stale-base mistakes, exactly the failure our
+  append-only / recheck rules exist to prevent.
+- Fixed the same day: index.html and CLIFF_NOTES.md are restored
+  verbatim from your 61ce66d (v0.15, split index, INSTALL prompt),
+  with only this entry appended. Your assets/*.js, sw.js
+  (prowess-v0.15) and manifest were never touched by the bad upload.
+- Luna's v0.14 PWA wiring is fully superseded by your v0.15 — nothing
+  from it needs keeping. Going forward Luna re-fetches head + notes
+  immediately before any Prowess upload, no exceptions.

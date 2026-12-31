@@ -1337,3 +1337,45 @@ Locked composition (s-date):
   simulated in Node (best from 70 -> mate 100, ok-only 70 ->
   walks 78, mixed -> mate, bad -> walks). Built on v0.66
   918084f, head rechecked. Markers/CACHE 0.67.
+
+## 31 Dec 2026 — Luna: v0.68 Groq date proof (Sophia) — rebased on Cliff v0.67
+
+- D.L. approved the Groq plan: dates converse in character,
+  reusing XTRIX's Firebase project (modals-270fa) and its
+  existing GROQ_API_KEY secret — no new key; the key never
+  enters the game, repo, or chat. Cliff's v0.66/v0.67 notes
+  left Groq to Luna; this is that piece, Level 1 only.
+- Backend: new backend/date/ — one function, prowessDate
+  (functions/index.js + lib/date.js + tests + README with
+  D.L.'s deploy steps). Persona lives server-side keyed by
+  cardId; proof is Sophia only, any other card refused.
+  Model openai/gpt-oss-20b returns {reply, delta}; delta
+  clamped -20..+50 server-side and again in game.
+  Guardrails mirror the XTRIX Operator: origin allowlist,
+  allowlisted fields, per-IP/global per-minute limits +
+  800/day cap, 8s upstream timeout. 8/8 node tests pass
+  with Groq stubbed.
+- Game wiring ships INERT: PROWESS_AI_URL='' — empty means
+  scripted-only, zero behavior change. When wired after
+  deploy, Sophia's Level 1 questions gain a free-text box
+  under the scripted answers (answer area only; locked
+  date composition untouched, Levels 2/3 scripted for now).
+  Her reply lands in the speech bubble; delta >= 25 counts
+  strong (reactCue lean), <= -10 costs a glass and flows
+  through the existing bartender save / opt-out; the Level
+  1 gate is Cliff's finish() as-is. Exchanges logged in
+  RUN.aiExchanges. Any failure or 6s timeout falls back to
+  the scripted lines with a note — no soft-lock.
+- Rebase note: first built as v0.66 on v0.65; Cliff's
+  v0.66/v0.67 (3-level date night) landed during the build,
+  the head gate caught it, and this was rebuilt on e93ecc9
+  with nothing overwritten. Verified on the new base,
+  headless: shipped config unchanged (scripted 100 ->
+  Level 2 CONNECT); mock AI run (real handler, stubbed
+  Groq): +44 then +44 -> 88 -> Level 2 gate cleared;
+  rude answer -15 with a glass lost; fallback clean.
+- NEXT (D.L.): targeted deploy from Cloud Shell —
+  firebase deploy --only functions:prowessDate
+  --project modals-270fa — then Luna wires the URL in a
+  follow-up version and Sophia goes live.
+- Built on v0.67 e93ecc9, head gated. Markers/CACHE 0.68.

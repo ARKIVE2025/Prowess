@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.67-->
+<!--PROWESS_VERSION:0.68-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -390,6 +390,11 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #app.level3 #s-date .speech{box-shadow:0 12px 30px rgba(0,0,0,.65),0 0 34px rgba(255,120,40,.5)}
 .qcard.commit{border-color:#ffb46b;box-shadow:0 16px 26px rgba(0,0,0,.8),0 0 26px rgba(255,60,40,.7),inset 0 0 0 2px rgba(255,180,107,.5)}
 @media (prefers-reduced-motion:reduce){.glasses.shake{animation:none}#tableCard{transition:none}}
+/* v0.68: free-text answer box on AI dates (Sophia proof, Level 1) —
+   lives in the answer area only; locked composition untouched. */
+.aiBox{margin-top:16px;width:100%;max-width:600px}
+.aiBox input{width:100%;box-sizing:border-box;background:rgba(12,6,4,.85);border:1px solid #ffb46b;border-radius:12px;color:#fdf6ec;padding:12px 14px;font-size:16px;margin:6px 0 10px}
+.aiBox input:disabled{opacity:.55}
 </style></head>
 <body>
 <div id="app">
@@ -583,6 +588,11 @@ if(iv&&A.introVideo&&!window.matchMedia('(prefers-reduced-motion: reduce)').matc
 <script>
 const CARDS = [{"id": "sophia", "name": "Sophia", "nick": "The Spark", "dates": "F", "out": null, "profile": "Sophia lights up a room the moment she walks in — infectious energy, bright smile, always up for a spontaneous adventure. A lover of good food, meaningful conversation and vibrant nightlife. Confident, and knows exactly what she wants.", "card": "@@a7@@", "face": "@@a8@@", "art": true, "new": false, "faith": "christian", "openness": "open"}, {"id": "emily", "name": "Emily", "nick": "The Flame", "dates": "F", "out": "nightOwl", "profile": "Emily has a fiery spirit that's hard to miss. Passionate, driven, always up for something exciting. Beneath the bold exterior she's warm and deeply loyal to those close to her.", "card": "@@a9@@", "face": "@@a10@@", "art": true, "new": false, "faith": "spiritual", "openness": "open"}, {"id": "jasmine", "name": "Jasmine", "nick": "Jazz", "dates": "F", "out": "drinkYes", "profile": "Jasmine, 'Jazz' to her friends, is the heartbeat of any party. Upbeat, loves music, first to suggest a night out. Her energy is infectious and everyone feels welcome around her.", "card": "@@a11@@", "face": "@@a12@@", "art": true, "new": false, "faith": "none", "openness": "secular"}, {"id": "mia", "name": "Mia", "nick": "Maverick", "dates": "F", "out": "smokeYes", "profile": "Mia, 'Maverick', is thoughtful and introspective — cozy nights over wild parties, books, art, and the subtle intricacies of life. Quiet charm and sincerity draw people in.", "card": "@@a13@@", "face": "@@a14@@", "art": true, "new": false, "faith": "buddhist", "openness": "open"}, {"id": "aaliyah", "name": "Aaliyah", "nick": "Ace", "dates": "F", "out": "kidsYes", "profile": "Aaliyah, 'Ace', is cool confidence — sharp wit, laid-back vibe, every conversation effortless. Loves fashion, music and a good laugh. Values authenticity above all.", "card": "@@a15@@", "face": "@@a16@@", "art": true, "new": false, "faith": "muslim", "openness": "same"}, {"id": "liam", "name": "Liam", "nick": "The Lion", "dates": "M", "out": "kidsYes", "profile": "Liam, 'The Lion', embodies confidence and charisma. Sharp intellect, business acumen, the finer things — luxury cars, upscale dining, exclusive events. Also values genuine connection and loyalty.", "card": "@@a17@@", "face": "@@a18@@", "art": true, "new": false, "faith": "christian", "openness": "open"}, {"id": "jaden", "name": "Jaden", "nick": "Jet", "dates": "M", "out": "drinkYes", "profile": "Jaden, 'Jet', is grounded and calm. Structured routine, early morning reflections, dedicated to community service and family. A strong sense of purpose.", "card": "@@a19@@", "face": "@@a20@@", "art": true, "new": false, "faith": "none", "openness": "secular"}, {"id": "ethan", "name": "Ethan", "nick": "Edge", "dates": "M", "out": "earlyRiser", "profile": "Ethan 'Edge' Novak — late 20s, sandy blonde, piercing blue eyes, denim jacket over a gray tee. Laid-back, adventurous, easygoing confidence.", "card": "@@a21@@", "face": "@@a22@@", "art": true, "new": false, "faith": "jewish", "openness": "open"}, {"id": "dante", "name": "Dante", "nick": "Daredevil", "dates": "M", "out": "smokeYes", "profile": "Dante 'Daredevil' Johnson — mid-30s, muscular, clean-shaven head, groomed beard, black tee and leather bracelet. Fearless, adventurous, powerful presence.", "card": "@@a23@@", "face": "@@a24@@", "art": true, "new": false, "faith": "christian", "openness": "open"}, {"id": "noah", "name": "Noah", "nick": "Navigator", "dates": "M", "out": "nightOwl", "profile": "Noah 'Navigator' Kim — early 30s, neatly styled black hair, light gray button-up. Observant, thoughtful, quiet confidence and intelligence.", "card": "@@a25@@", "face": "@@a26@@", "art": true, "new": false, "faith": "spiritual", "openness": "open"}, {"id": "valentina", "name": "Valentina", "nick": "Vixen", "dates": "F", "out": "drinkYes", "profile": "Valentina, 'Vixen', is a salsa dancer with long dark waves and a playful smirk — champagne in hand, first on the dance floor, and the night is always young.", "card": "@@a27@@", "face": "@@a27@@", "art": true, "new": true, "faith": "christian", "openness": "open"}, {"id": "grace", "name": "Grace", "nick": "Gigi", "dates": "F", "out": "nightOwl", "profile": "Grace, 'Gigi', is a lounge singer — short natural curls, gold hoops, a laugh that fills the room. Warm, soulful, and an early riser who protects her mornings.", "card": "@@a28@@", "face": "@@a28@@", "art": true, "new": true, "faith": "christian", "openness": "same"}, {"id": "chloe", "name": "Chloe", "nick": "Lucky", "dates": "F", "out": "earlyRiser", "profile": "Chloe, 'Lucky', is bright casino-host sparkle — blonde ponytail, big smile, up for anything spontaneous. A night owl who comes alive after dark.", "card": "@@a29@@", "face": "@@a29@@", "art": true, "new": true, "faith": "jewish", "openness": "open"}, {"id": "priya", "name": "Priya", "nick": "Pearl", "dates": "F", "out": "nightOwl", "profile": "Priya, 'Pearl', is calm elegance in deep blue — thoughtful eyes, meaningful conversation, early mornings and quiet confidence.", "card": "@@a30@@", "face": "@@a30@@", "art": true, "new": true, "faith": "hindu", "openness": "open"}, {"id": "raven", "name": "Raven", "nick": "Royale", "dates": "F", "out": "smokeYes", "profile": "Raven, 'Royale', is a poet with long braids and a mysterious half-smile — purple velvet, silver jewelry, and conversations that run deep into the night.", "card": "@@a31@@", "face": "@@a31@@", "art": true, "new": true, "faith": "spiritual", "openness": "open"}, {"id": "marcus", "name": "Marcus", "nick": "Midas", "dates": "M", "out": "kidsYes", "profile": "Marcus, 'Midas', is smooth business confidence — burgundy suit, gold watch, a man who has his life built and is looking for someone to share it with.", "card": "@@a32@@", "face": "@@a32@@", "art": true, "new": true, "faith": "christian", "openness": "same"}, {"id": "diego", "name": "Diego", "nick": "Diablo", "dates": "M", "out": "smokeYes", "profile": "Diego, 'Diablo', is the charming troublemaker — slicked hair, open collar, tattoo at the neck and a grin that says the night could go anywhere.", "card": "@@a33@@", "face": "@@a33@@", "art": true, "new": true, "faith": "christian", "openness": "open"}, {"id": "andre", "name": "Andre", "nick": "Ace of Hearts", "dates": "M", "out": "kidsYes", "profile": "Andre, 'Ace of Hearts', is the old-soul romantic — gray three-piece suit, calm gentleman smile, family-minded and steady.", "card": "@@a34@@", "face": "@@a34@@", "art": true, "new": true, "faith": "muslim", "openness": "open"}, {"id": "tyler", "name": "Tyler", "nick": "Tex", "dates": "M", "out": "nightOwl", "profile": "Tyler, 'Tex', is easy country warmth in a denim jacket — direct, funny, early-to-rise and happier outdoors than in a club.", "card": "@@a35@@", "face": "@@a35@@", "art": true, "new": true, "faith": "none", "openness": "open"}, {"id": "kenji", "name": "Kenji", "nick": "Kingpin", "dates": "M", "out": "earlyRiser", "profile": "Kenji, 'Kingpin', is quiet, sharp confidence — charcoal suit, observant eyes, a night owl who says little and misses nothing.", "card": "@@a36@@", "face": "@@a36@@", "art": true, "new": true, "faith": "buddhist", "openness": "open"}, {"id": "nia", "name": "Nia", "nick": "The Rhythm", "dates": "F", "out": null, "profile": "Nia, 'The Rhythm', reads a room like a playlist — braids, gap-tooth smile, headphones never far. She DJs weekends, laughs easy, and wants a man who can keep up on and off the dance floor.", "card": "@@a39@@", "face": "@@a39@@", "art": true, "new": true, "faith": "muslim", "openness": "open"}, {"id": "camille", "name": "Camille", "nick": "Velvet", "dates": "F", "out": null, "profile": "Camille, 'Velvet', is an old-soul lounge singer with a grey streak and laugh lines she's earned. Warm, unhurried, romantic — she believes chemistry should feel like a slow song, not a sprint.", "card": "@@a40@@", "face": "@@a40@@", "art": true, "new": true, "faith": "spiritual", "openness": "open"}, {"id": "sasha", "name": "Sasha", "nick": "The Strategist", "dates": "F", "out": null, "profile": "Sasha, 'The Strategist', thinks three moves ahead — chess mind, sharp eyes behind glasses, dry wit. She doesn't chase; she positions. Win her respect and the rest follows.", "card": "@@a41@@", "face": "@@a41@@", "art": true, "new": true, "faith": "jewish", "openness": "same"}, {"id": "destiny", "name": "Destiny", "nick": "The Hustle", "dates": "F", "out": "kidsYes", "profile": "Destiny, 'The Hustle', built her boutique from nothing and carries herself like it. Curvy, confident, faith-grounded — she's building an empire and wants a partner, not a project.", "card": "@@a42@@", "face": "@@a42@@", "art": true, "new": true, "faith": "christian", "openness": "same"}, {"id": "rosa", "name": "Rosa", "nick": "La Cocina", "dates": "F", "out": "kidsYes", "profile": "Rosa, 'La Cocina', is a chef whose love language is feeding people. Sturdy, warm, family-first — her table always has one more chair, and her heart works the same way.", "card": "@@a43@@", "face": "@@a43@@", "art": true, "new": true, "faith": "christian", "openness": "open"}, {"id": "imani", "name": "Imani", "nick": "The Anchor", "dates": "F", "out": "kidsYes", "profile": "Imani, 'The Anchor', is a nurse — calm in any storm, steady hands, steadier heart. Her faith and her family ground her; she's looking for a man with the same kind of peace.", "card": "@@a44@@", "face": "@@a44@@", "art": true, "new": true, "faith": "muslim", "openness": "open"}, {"id": "bianca", "name": "Bianca", "nick": "The Sparkler", "dates": "F", "out": "smokeYes", "profile": "Bianca, 'The Sparkler', is a tattoo artist — inked arms, nose ring, playful grin. She lives loud and honest, and wants someone who takes her exactly as she is.", "card": "@@a45@@", "face": "@@a45@@", "art": true, "new": true, "faith": "none", "openness": "secular"}, {"id": "tanya", "name": "Tanya", "nick": "Top Shelf", "dates": "F", "out": "drinkYes", "profile": "Tanya, 'Top Shelf', tends bar and remembers everybody's order — and everybody's story. Freckles, big laugh, athletic build. She can read a man in one drink; impress her anyway.", "card": "@@a46@@", "face": "@@a46@@", "art": true, "new": true, "faith": "none", "openness": "open"}, {"id": "hope", "name": "Hope", "nick": "Sunrise", "dates": "F", "out": "earlyRiser", "profile": "Hope, 'Sunrise', runs marathons and protects her mornings. Lean, bright, disciplined — up before the sun and full of purpose. She wants a man whose life has direction too.", "card": "@@a47@@", "face": "@@a47@@", "art": true, "new": true, "faith": "christian", "openness": "open"}, {"id": "mei", "name": "Mei", "nick": "The Garden", "dates": "F", "out": "earlyRiser", "profile": "Mei, 'The Garden', is a botanist with quiet hands and deep roots. Gentle, patient, observant — she grows things slowly and loves the same way.", "card": "@@a48@@", "face": "@@a48@@", "art": true, "new": true, "faith": "buddhist", "openness": "open"}, {"id": "jordan", "name": "Jordan", "nick": "The Smooth", "dates": "M", "out": null, "profile": "Jordan, 'The Smooth', plays jazz piano and carries himself like a slow groove — glasses, salt-and-pepper beard, easy confidence. Grown, grounded, and done with games.", "card": "@@a49@@", "face": "@@a49@@", "art": true, "new": true, "faith": "christian", "openness": "open"}, {"id": "caleb", "name": "Caleb", "nick": "The Builder", "dates": "M", "out": null, "profile": "Caleb, 'The Builder', is an architect who designs his life on purpose. Tall, thoughtful, faith-first — he's not looking for a fling, he's drawing up a future.", "card": "@@a50@@", "face": "@@a50@@", "art": true, "new": true, "faith": "christian", "openness": "same"}, {"id": "omar", "name": "Omar", "nick": "The Poet", "dates": "M", "out": null, "profile": "Omar, 'The Poet', does spoken word — curly hair, expressive eyes, words are his weapon. Romantic, intense, sincere. He'll say the thing other men only think.", "card": "@@a51@@", "face": "@@a51@@", "art": true, "new": true, "faith": "muslim", "openness": "same"}, {"id": "deshawn", "name": "Deshawn", "nick": "The Coach", "dates": "M", "out": null, "profile": "Deshawn, 'The Coach', trains bodies and builds people up. Big build, bigger grin — he'll push you to level up and celebrate you louder than anyone.", "card": "@@a52@@", "face": "@@a52@@", "art": true, "new": true, "faith": "spiritual", "openness": "open"}, {"id": "victor", "name": "Victor", "nick": "The Vintage", "dates": "M", "out": "drinkYes", "profile": "Victor, 'The Vintage', collects vinyl and believes everything classic was better — music, manners, romance. Grey at the temples, charm for days, a story for every song.", "card": "@@a53@@", "face": "@@a53@@", "art": true, "new": true, "faith": "jewish", "openness": "open"}, {"id": "silas", "name": "Silas", "nick": "The Drifter", "dates": "M", "out": "drinkYes", "profile": "Silas, 'The Drifter', is a road-trip soul — shaggy hair, denim jacket, lopsided smile. No fixed address, but lately he's been thinking one person could feel like home.", "card": "@@a54@@", "face": "@@a54@@", "art": true, "new": true, "faith": "spiritual", "openness": "open"}, {"id": "kofi", "name": "Kofi", "nick": "The Griot", "dates": "M", "out": "nightOwl", "profile": "Kofi, 'The Griot', is a storyteller who owns the late hours — grey-flecked beard, wise warm smile. Sit with him once and you'll understand why people gather round.", "card": "@@a55@@", "face": "@@a55@@", "art": true, "new": true, "faith": "spiritual", "openness": "open"}, {"id": "ren", "name": "Ren", "nick": "The Neon", "dates": "M", "out": "nightOwl", "profile": "Ren, 'The Neon', is an arcade king — messy hair, playful grin, high-score hunter. Young at heart, quick with a joke, and surprisingly serious about the right person.", "card": "@@a56@@", "face": "@@a56@@", "art": true, "new": true, "faith": "none", "openness": "secular"}, {"id": "emeka", "name": "Emeka", "nick": "The Forge", "dates": "M", "out": "smokeYes", "profile": "Emeka, 'The Forge', sculpts metal — strong build, thoughtful face, fire and patience in equal measure. Quiet strength; when he commits, he commits like iron.", "card": "@@a57@@", "face": "@@a57@@", "art": true, "new": true, "faith": "muslim", "openness": "open"}, {"id": "hugo", "name": "Hugo", "nick": "The Harvest", "dates": "M", "out": "earlyRiser", "profile": "Hugo, 'The Harvest', is a farmer-chef up before the sun — stocky, moustache, sun-weathered kind face. He feeds people he loves and loves without holding back.", "card": "@@a58@@", "face": "@@a58@@", "art": true, "new": true, "faith": "hindu", "openness": "open"}];
 CARDS.forEach(c=>{c.card=asset(c.card);c.face=asset(c.face);});
+/* v0.68 Groq date proof: when this holds the deployed prowessDate
+   function URL, Sophia's Level 1 date accepts free-text answers
+   (scripted lines remain as tappable suggestions and as the
+   fallback). Empty = scripted only, the game as shipped before. */
+const PROWESS_AI_URL='';
 const QUESTIONS = [
  {q:"What would you say is your best quality when it comes to dating?",
   a:["I'm a great conversationalist and can keep the chat flowing effortlessly.","I'm very attentive and always make sure my partner feels valued and heard.","I love planning fun and adventurous dates that keep things exciting.","I prioritize honesty and loyalty in all my relationships."], good:1,
@@ -738,6 +748,7 @@ let pool=[], dealt=[], eliminated=new Set(), lifeIdx=0, pendingOut=[], myGender=
 let lifeAnswers=[], doorLocked=false, pendingCorrections=[];
 let date=null, attraction=0, glasses=3, bartenderUsed=false, qOrder=[], qIdx=0, correctCount=0;
 let dateLevel=1, l2Order=[], l2Idx=0, l2Correct=0, l2Answered=0;
+let aiHistory=[];
 let l3Order=[], l3Idx=0, l3Correct=0, l3Answered=0;
 let missedMate=null, mateUsed=false, mateReason='';
 let playerFaith=null, playerCentral=null;
@@ -908,7 +919,7 @@ function chooseDate(id){
 }
 function answerWhy(id,why){ if(RUN) RUN.why=why; startDate(id); }
 function startDate(id){
-  date=CARDS.find(x=>x.id===id); attraction=0; glasses=3; bartenderUsed=false; correctCount=0;
+  date=CARDS.find(x=>x.id===id); attraction=0; glasses=3; bartenderUsed=false; correctCount=0; aiHistory=[];
   dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0;
   l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0;
   document.getElementById('app').classList.remove('level2','level3'); updateLevelTag();
@@ -981,7 +992,59 @@ function ask(){
   document.getElementById('spkName').textContent=date.name.toUpperCase();
   document.getElementById('dateSpeech').textContent='“'+Q.q+'”';
   document.getElementById('dateBody').innerHTML = shuffle(Q.a.map((t,i)=>[t,i])).map(x=>
-    `<button class="ans" onclick="answer(${x[1]})">${x[0]}</button>`).join('');
+    `<button class="ans" onclick="answer(${x[1]})">${x[0]}</button>`).join('') + (aiActive() ?
+    `<div class="aiBox"><p class="note">…or answer ${date.name} in your own words:</p>`+
+    `<input id="aiText" maxlength="500" autocomplete="off" placeholder="Type your answer…" onkeydown="if(event.key==='Enter')aiSend()">`+
+    `<button class="btn small" id="aiSendBtn" onclick="aiSend()">SEND</button></div>` : '');
+}
+function aiActive(){ return !!PROWESS_AI_URL && !!date && date.id==='sophia' && dateLevel===1; }
+async function aiSend(){
+  const inp=document.getElementById('aiText'); if(!inp) return;
+  const text=inp.value.trim(); if(!text) { inp.focus(); return; }
+  const Q=QUESTIONS[qOrder[qIdx]];
+  const btn=document.getElementById('aiSendBtn');
+  inp.disabled=true; if(btn){ btn.disabled=true; btn.textContent='…'; }
+  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),6000);
+  try{
+    const r=await fetch(PROWESS_AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
+      body:JSON.stringify({cardId:date.id, topic:Q.q, playerText:text, history:aiHistory.slice(-6), attraction:attraction})});
+    if(!r.ok) throw new Error('ai '+r.status);
+    const d=await r.json();
+    if(!d || typeof d.reply!=='string' || !isFinite(d.delta)) throw new Error('ai shape');
+    clearTimeout(to);
+    applyAiResult(text, d.reply, Math.max(-20, Math.min(50, Math.round(d.delta))));
+  }catch(e){
+    clearTimeout(to);
+    ask();
+    const db=document.getElementById('dateBody');
+    db.insertAdjacentHTML('afterbegin','<p class="note">The music swallowed that one — pick a line instead:</p>');
+  }
+}
+function applyAiResult(playerText, reply, delta){
+  const Q=QUESTIONS[qOrder[qIdx]]; qIdx++;
+  aiHistory.push({who:'her', text:Q.q},{who:'you', text:playerText});
+  if(RUN){ RUN.aiExchanges=RUN.aiExchanges||[]; RUN.aiExchanges.push({id:date.id, q:Q.q, said:playerText, reply:reply, delta:delta}); }
+  attraction=Math.max(0, Math.min(100, attraction+delta)); updateMeter();
+  if(delta>=25){
+    correctCount++; reactCue(2);
+    say(reply, ()=> afterAnswer(), date.name.toUpperCase());
+  } else if(delta<=-10){
+    glasses--; drawGlasses(); reactCue(0);
+    if(glasses<=0 && !bartenderUsed){
+      say(reply, ()=>{ bartenderUsed=true; glasses=1; drawGlasses();
+        say(myGender==='M'
+          ? "Looks like you are having a tough time. You are down to your last glass. I'm going to help you out. You get one more shot. These ladies are looking for Mr. Right and I believe you are him!"
+          : "Looks like you are having a tough time. You are down to your last glass. I'm going to help you out. You get one more shot. These gentlemen are looking for Ms. Right and I believe you are her!",
+          ()=> afterAnswer(), 'THE BARTENDER'); }, date.name.toUpperCase());
+    } else if(glasses<=0){
+      say(reply, ()=>optOut(), date.name.toUpperCase());
+    } else {
+      say(reply, ()=> afterAnswer(), date.name.toUpperCase());
+    }
+  } else {
+    reactCue(1);
+    say(reply, ()=> afterAnswer(), date.name.toUpperCase());
+  }
 }
 function afterAnswer(nextFn){
   if(dateLevel===1 && qIdx>=qOrder.length) finish();
@@ -1199,7 +1262,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.67';
+const GAME_VERSION='0.68';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

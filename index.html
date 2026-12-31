@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.41-->
+<!--PROWESS_VERSION:0.42-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -99,6 +99,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-outside.lit .hitEnter{animation:hitPulse 2.8s ease-in-out infinite}
 @keyframes hitPulse{0%,100%{box-shadow:0 0 0 rgba(255,170,60,0)}50%{box-shadow:0 0 26px rgba(255,170,60,.35),inset 0 0 18px rgba(255,170,60,.18)}}
 #s-outside.boot .sceneWrap{animation:none;filter:none}
+#verLabel{position:absolute;right:10px;bottom:10px;z-index:5;pointer-events:none;font-size:12px;letter-spacing:.14em;color:#ffe9b8;background:rgba(10,5,3,.72);border:1px solid rgba(232,195,122,.65);border-radius:999px;padding:3px 9px;text-shadow:0 1px 4px #000}
 @keyframes frontOn{0%{filter:brightness(.12) saturate(.5)}12%{filter:brightness(.55) saturate(.8)}20%{filter:brightness(.2) saturate(.5)}38%{filter:brightness(.85)}52%{filter:brightness(.45)}100%{filter:brightness(1) saturate(1.05)}}
 #muteBtn{position:absolute;top:12px;right:12px;z-index:30;width:42px;height:42px;border-radius:50%;background:rgba(10,5,3,.8);border:1.5px solid #ffb46b;color:#ffd98a;font-size:19px;cursor:pointer;display:none;align-items:center;justify-content:center}
 #muteBtn.on{display:flex}
@@ -195,6 +196,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <button class="hit hitEnter" onclick="enterClub()" aria-label="Enter the club">ENTER</button>
     <button class="hit hitInstall" onclick="installApp()" aria-label="Install app">INSTALL APP</button>
     <button class="hit hitHow" onclick="go('s-how')" aria-label="How to play">HOW TO PLAY</button>
+    <div id="verLabel" aria-label="Game version"></div>
   </div>
   <div id="iosHint">To download PROWESS: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button onclick="dismissIosHint()" aria-label="Dismiss">✕</button></div>
 </section>
@@ -549,7 +551,9 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.41';
+const GAME_VERSION='0.42';
+/* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
+(function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{

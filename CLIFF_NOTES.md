@@ -783,3 +783,13 @@ Cliff — it's yours. Notes here stay append-only.
   power-up dim-to-lit scene animation + glow disabled, bgImg
   dim neutralized, screen starts lit, buttons visible
   immediately. Music start unchanged.
+
+## 31 Dec 2026 — Cliff: v0.42 visible version on intro
+
+- D.L.: "Version should show at beginning of game" (so he can
+  confirm an update actually landed on his phone).
+- Small pill label bottom-right of the outside/intro screen,
+  clear of ENTER/INSTALL/HOW and the sign. Text is set from the
+  GAME_VERSION constant in JS (single source — bump the constant
+  and the label follows; never hardcode the label).
+- Built on v0.41 f643ea0, head rechecked. Markers/CACHE 0.42.

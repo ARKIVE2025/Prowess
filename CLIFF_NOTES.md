@@ -600,3 +600,15 @@ Cliff — it's yours. Notes here stay append-only.
   band, so the painted line disappears into the street shadow.
   A future clean render without the footer text can retire
   this. Markers/CACHE at 0.31.
+
+## 30 Dec 2026 — Luna: v0.32, music pauses on lock screen
+
+- User report: music kept playing with the phone locked.
+  pagehide/beforeunload already stopped it on close, but a
+  lock screen only hides the page. Now visibilitychange
+  pauses the track when the page hides and resumes on return
+  (only if it was playing and the player hasn't muted).
+  Markers/CACHE at 0.32.
+- Also in flight: a repainted in-game backdrop (same bar setup,
+  the icon's indigo/pink/cyan neon card-club world) generated
+  for the user's approval — not wired yet.

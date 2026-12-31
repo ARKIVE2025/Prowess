@@ -1700,3 +1700,25 @@ Locked composition (s-date):
   session intent lost, redirect return, popup-then, explicit
   sign-out no nav, guest, back-to-outside no hijack.
   Markers/CACHE 0.85.
+
+## 31 Dec 2026 — Cliff: v0.86 sign-in loop v3, popup-first + diagnostics (D.L.)
+- v0.85 STILL looped on D.L. phone. Stop guessing navigation:
+  root suspect is cross-domain auth handler (game on
+  arkive2025.github.io, authDomain modals-270fa.firebaseapp.com)
+  under third-party storage partitioning — standalone PWA took
+  signInWithRedirect, which returns no user, so no signed-in
+  state ever existed to navigate with.
+- Fix: POPUP FIRST on every path incl. standalone (popup
+  postMessage avoids redirect storage). Redirect only if popup
+  blocked/unsupported, announced, never silent; popup-closed
+  shows plain error + button re-enabled. Persistence LOCAL
+  awaited before sign-in. Null redirectResult with fresh intent
+  = failed sign-in, plain message, no silent loop.
+- Visible diagnostic line on login screen (persisted across
+  reload): auth user/null | method | last error code |
+  redirectResult user/null/error | persist | standalone yes/no.
+  D.L. screenshot of that line shows the truth.
+- If popup also fails cross-domain, real fix is Firebase
+  Hosting / custom authDomain on same domain — Luna/D.L.
+  decision, hosting NOT migrated unilaterally. Guest MEET and
+  Luna Groq preserved. Markers/CACHE 0.86.

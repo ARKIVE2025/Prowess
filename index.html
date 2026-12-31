@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.85-->
+<!--PROWESS_VERSION:0.86-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -488,6 +488,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #acctChip{background:rgba(8,4,2,.88);border:1px solid rgba(212,175,55,.65);border-radius:999px;padding:5px 16px 5px 7px;color:#ffe9b8;font-weight:700;text-shadow:0 1px 4px #000;box-shadow:0 6px 18px rgba(0,0,0,.55);width:fit-content}
 #loginMsg{background:rgba(8,4,2,.8);border-radius:10px;padding:2px 12px;width:fit-content;margin:4px auto}
 #loginMsg:empty{background:none;padding:0}
+#authDiag{font:11px/1.5 ui-monospace,monospace;color:#ffd9a0;background:rgba(8,4,2,.85);border:1px solid rgba(255,180,107,.35);border-radius:10px;padding:6px 10px;margin:6px auto;max-width:460px;word-break:break-word}
 .gatePanel{background:rgba(10,5,3,.86)}
 #s-how .card-q,#s-exit .card-q{background:rgba(8,4,2,.85)}
 #s-greet .sub,#s-greet .badges span{background:rgba(8,4,2,.78);border-radius:999px;padding:4px 14px;text-shadow:0 1px 4px #000}
@@ -548,6 +549,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <button class="btn ghost" onclick="playGuest()">PLAY AS GUEST — MEET ONLY</button>
   <button class="btn ghost" id="signOutBtn" style="display:none" onclick="signOutGoogle()">SIGN OUT</button>
   <p id="loginMsg"></p>
+  <p id="authDiag">auth: checking…</p>
   <p class="note" style="font-size:12px;opacity:.8">Your account tracks your choices and progress so the Dealer can deal you a better hand.</p>
   <button class="btn backBtn" onclick="go('s-outside')">← BACK</button>
 </section>
@@ -1887,7 +1889,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.85';
+const GAME_VERSION='0.86';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -2028,6 +2030,15 @@ go('s-outside');
 window.__prowessUser=null; var pendingConnect=false;
 var PROWESS_FIREBASE_CONFIG={"apiKey": "AIzaSyCHEToLLuAWqpUDnQ-ohBS16iiQ81hn938", "authDomain": "modals-270fa.firebaseapp.com", "projectId": "modals-270fa", "storageBucket": "modals-270fa.firebasestorage.app", "messagingSenderId": "729181437460", "appId": "1:729181437460:web:1e44c95703d1c6f0897101"};
 function authMsg(t){['loginMsg','gateMsg'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=t||'';});}
+var _diag={method:'-',error:'-',redirect:'pending',persist:'-'};
+try{var _savedDiag=JSON.parse(localStorage.getItem('prowessAuthDiag')||'null');if(_savedDiag)_diag=Object.assign(_diag,_savedDiag);}catch(e){}
+function _diagSave(){try{localStorage.setItem('prowessAuthDiag',JSON.stringify(_diag));}catch(e){}}
+function _diagRender(){var e=document.getElementById('authDiag');if(!e)return;
+  var u=window.__prowessUser;
+  e.textContent='auth: '+(u?('user '+(u.displayName||u.uid||'signed-in')):'null')+
+   ' | method: '+_diag.method+' | error: '+_diag.error+
+   ' | redirectResult: '+_diag.redirect+' | persist: '+_diag.persist+
+   ' | standalone: '+((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone?'yes':'no');}
 function mergeGuestRuns(uid){try{var runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]');var changed=false;
   runs.forEach(function(r){if(!r.uid){r.uid=uid;r.guest=false;r.mergedToAccount=true;changed=true;}});
   if(changed)localStorage.setItem('prowessRuns',JSON.stringify(runs));}catch(e){}}
@@ -2068,7 +2079,7 @@ function reflectAuth(u){window.__prowessUser=u||null;
     chip.style.display='flex';cont.style.display='';gb.style.display='none';so.style.display='';
     if(ma)ma.textContent='Signed in as '+(u.displayName||'player'); if(mb)mb.textContent='SIGN OUT';
     mergeGuestRuns(u.uid); if(RUN){RUN.uid=u.uid;RUN.guest=false;}
-    authMsg('');
+    authMsg('');_diagRender();
     var intent=_intentGet(), scr=_curScreen();
     var onDoor=['s-outside','s-login',''].includes(scr);
     /* Navigate when: fresh intent exists (returning from Google), or a
@@ -2077,8 +2088,10 @@ function reflectAuth(u){window.__prowessUser=u||null;
        ENTER then skips login. Explicit sign-out never navigates. */
     if(!_authSignedOut&&((intent&&onDoor)||(!first&&!wasUser&&onDoor)||pendingConnect)) _authNavigate();
   }else{chip.style.display='none';cont.style.display='none';gb.style.display='';so.style.display='none';
-    if(ma)ma.textContent='Playing as guest \u2014 MEET only'; if(mb)mb.textContent='SIGN IN WITH GOOGLE';}}
+    if(ma)ma.textContent='Playing as guest \u2014 MEET only'; if(mb)mb.textContent='SIGN IN WITH GOOGLE';_diagRender();}}
 function authError(e){_intentClear(); var c=(e&&e.code)||'';
+  _diag.error=c||'unknown';_diagSave();_diagRender();
+  var gb=document.getElementById('googleBtn');if(gb){gb.disabled=false;gb.textContent='SIGN IN WITH GOOGLE';}
   if(c==='auth/unauthorized-domain'||c==='auth/operation-not-allowed')
     authMsg('Google sign-in is not switched on for this site yet (Firebase console: enable Google provider + add arkive2025.github.io to authorized domains). Guest MEET still plays.');
   else if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')authMsg('Sign-in closed \u2014 tap again when ready.');
@@ -2090,15 +2103,30 @@ function _authWatchdog(){if(_authWatch)clearInterval(_authWatch);var n=0;
     if(n>120){clearInterval(_authWatch);_authWatch=null;}},500);}
 function signInGoogle(){authMsg('Opening Google sign-in\u2026');_authSignedOut=false;
   _intentSet(pendingConnect?'connect':'login');_authWatchdog();
-  try{var provider=new firebase.auth.GoogleAuthProvider();
-    var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
-    if(standalone){firebase.auth().signInWithRedirect(provider).catch(authError);return;}
+  var gb=document.getElementById('googleBtn');if(gb){gb.disabled=true;gb.textContent='OPENING GOOGLE\u2026';}
+  /* v0.86: POPUP FIRST on every path incl. standalone PWA. Redirect
+     cross-domain (github.io -> firebaseapp.com handler) returns no
+     user under third-party storage partitioning — that was the loop.
+     Popup postMessage avoids redirect storage. Redirect only if the
+     popup itself is blocked/unsupported, and never silently. */
+  var start=function(){try{var provider=new firebase.auth.GoogleAuthProvider();
+    _diag.method='popup';_diag.error='-';_diagSave();_diagRender();
     firebase.auth().signInWithPopup(provider).then(function(res){
+      _diag.redirect='popup-ok';_diagSave();
+      if(gb){gb.disabled=false;gb.textContent='SIGN IN WITH GOOGLE';}
       if(res&&res.user)reflectAuth(res.user);
+      else{_diag.error='popup-null-user';_diagSave();_diagRender();
+        authMsg('Google returned no account \u2014 tap sign in again, or play guest MEET.');}
     }).catch(function(e){
-      if(e&&['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))
-        firebase.auth().signInWithRedirect(provider).catch(authError); else authError(e);});
-  }catch(e){authError(e);}}
+      if(e&&['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code)){
+        _diag.method='redirect-after-'+e.code;_diag.error=e.code;_diagSave();_diagRender();
+        authMsg('Popup blocked \u2014 trying redirect sign-in\u2026');
+        firebase.auth().signInWithRedirect(provider).catch(authError);
+      } else authError(e);});
+  }catch(e){authError(e);}};
+  /* Persistence LOCAL awaited before sign-in (set at init; usually
+     already resolved so the tap gesture still opens the popup). */
+  if(window.__persistReady)window.__persistReady.then(start,start);else start();}
 function signOutGoogle(){_authSignedOut=true;_intentClear();
   if(_authWatch){clearInterval(_authWatch);_authWatch=null;}
   firebase.auth().signOut().then(function(){_authSignedOut=false;}).catch(authError);}
@@ -2112,10 +2140,18 @@ window.addEventListener('pageshow',_authRecheck);
 window.addEventListener('focus',_authRecheck);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)_authRecheck();});
 try{firebase.initializeApp(PROWESS_FIREBASE_CONFIG);
-  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+  window.__persistReady=firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+    .then(function(){_diag.persist='LOCAL';_diagSave();_diagRender();})
+    .catch(function(e){_diag.persist='failed:'+((e&&e.code)||'unknown');_diagSave();_diagRender();});
   firebase.auth().getRedirectResult().then(function(res){
-    if(res&&res.user)reflectAuth(res.user); else _authRecheck();
-  }).catch(authError);
+    if(res&&res.user){_diag.redirect='user';_diagSave();reflectAuth(res.user);}
+    else{_diag.redirect='null';
+      /* Null redirect + fresh intent = sign-in FAILED (partitioned
+         storage), say so plainly instead of looping silently. */
+      if(_intentGet()){_diag.error='redirect-null-user';_intentClear();
+        authMsg('Google sign-in did not come back to the game (browser storage blocked it). Tap SIGN IN again \u2014 popup sign-in is used now \u2014 or play guest MEET.');}
+      _diagSave();_diagRender();_authRecheck();}
+  }).catch(function(e){_diag.redirect='error:'+((e&&e.code)||'unknown');_diagSave();authError(e);});
   firebase.auth().onAuthStateChanged(reflectAuth);
 }catch(e){authMsg('Google sign-in unavailable right now \u2014 guest MEET still plays.');}
 </script>

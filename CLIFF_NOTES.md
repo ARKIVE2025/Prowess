@@ -883,3 +883,19 @@ Cliff — it's yours. Notes here stay append-only.
   gender, life, out, pick, date, mate, why, end, install
   overlay), prominent larger portrait. Do not remove her
   from any screen in future builds.
+
+## 31 Dec 2026 — Cliff: v0.49 approved Dealer art in every shot
+
+- D.L. approved new Dealer look: covered professional prestige,
+  thriving city nightclub, 80s big hair/gold, NO shoulder pads,
+  not Western — black satin blazer + high-neck blouse, diamond
+  earrings, fan of cards, chandelier/magenta neon. She is the
+  star, in every shot (standing rule v0.48).
+- New art in assets/assets-16.js: dealerPose (720x900 portrait,
+  greeter welcome + lifestyle/pick poses) and dealerFace (384px
+  face crop, bubble avatar all screens + install overlay).
+  Old Dealer assets a3/a5/a6 no longer referenced in index
+  (files remain in split assets; cleanup for Luna).
+- Staging/flow untouched: interior only s-pick/s-why/s-date/
+  s-mate/s-end. Built on v0.48 1d187e7, head rechecked.
+  Markers/CACHE 0.49.

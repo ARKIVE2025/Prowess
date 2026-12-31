@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.48-->
+<!--PROWESS_VERSION:0.49-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -213,7 +213,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <div id="updBar" onclick="applyUpdate()"><b id="updTxt">NEW UPDATE — TAP TO UPDATE</b><div class="track" id="updTrack"><div class="prog" id="updProg"></div></div></div>
 <audio id="bgm" loop preload="auto" data-asset="a2"></audio>
 <button id="muteBtn" onclick="toggleMute()">♪</button>
-<div id="dealer"><div class="av"><img data-asset="a3"></div><p><b>THE DEALER</b><span id="dealerLine"></span></p></div>
+<div id="dealer"><div class="av"><img data-asset="dealerFace" alt="The Dealer"></div><p><b>THE DEALER</b><span id="dealerLine"></span></p></div>
 <div class="patron" style="left:4%"></div><div class="patron" style="right:5%;animation-delay:1.4s"></div><div class="patron" style="left:38%;animation-delay:2.2s;height:170px"></div>
 
 <!-- OUTSIDE THE CLUB -->
@@ -225,7 +225,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <button class="hit hitHow" onclick="go('s-how')" aria-label="How to play">HOW TO PLAY</button>
     <div id="verLabel" aria-label="Game version"></div>
   </div>
-  <div id="installHelp" role="dialog" aria-label="Install PROWESS"><div class="box"><img class="dealerFace" data-asset="a3" alt="The Dealer"><span class="dealerTag">THE DEALER</span><div id="installHelpTxt"></div><button onclick="hideInstallHelp()">GOT IT</button></div></div>
+  <div id="installHelp" role="dialog" aria-label="Install PROWESS"><div class="box"><img class="dealerFace" data-asset="dealerFace" alt="The Dealer"><span class="dealerTag">THE DEALER</span><div id="installHelpTxt"></div><button onclick="hideInstallHelp()">GOT IT</button></div></div>
   <div id="iosHint">To download PROWESS: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button onclick="dismissIosHint()" aria-label="Dismiss">✕</button></div>
 </section>
 
@@ -262,7 +262,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <section class="screen" id="s-greet">
   <div class="badges"><span>♛ PLAY MINDFULLY</span><span>KLEARA STUDIOS</span></div>
   <div class="sub">A GAME OF CARDS &amp; CHEMISTRY</div>
-  <img class="greeterPose" data-asset="a3" alt="The Dealer">
+  <img class="greeterPose" data-asset="dealerPose" alt="The Dealer">
   <div class="speech" style="max-width:520px"><b>THE DEALER</b><br>Welcome to PROWESS. Everybody who walks through that door believes they're good at choosing a mate. Tonight, we test that. Answer honestly — your dates are listening, and some of them will walk. Then you pick one. One chance. Let's see how good you really are.</div>
   <button class="btn" onclick="go('s-gender')">TO THE TABLE</button>
 </section>
@@ -276,7 +276,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 
 <!-- LIFESTYLE QUESTIONS -->
 <section class="screen" id="s-life">
-  <img class="dealerPose" data-asset="a5" alt="The Dealer shuffles" style="width:min(26vw,96px)">
+  <img class="dealerPose" data-asset="dealerPose" alt="The Dealer shuffles" style="width:min(26vw,96px)">
   <p class="card-q" id="lifeQ"></p>
   <div id="lifeBtns"></div>
   <p class="note" id="lifeNote"></p>
@@ -292,7 +292,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 
 <!-- CHOOSE DATE -->
 <section class="screen" id="s-pick">
-  <img class="dealerPose" data-asset="a6" alt="The Dealer deals" style="width:min(26vw,96px)">
+  <img class="dealerPose" data-asset="dealerPose" alt="The Dealer deals" style="width:min(26vw,96px)">
   <p class="card-q">CHOOSE Your Date</p>
   <div class="deck" id="pickDeck"></div>
   <p class="note">Tap a card to read their profile. You only get one chance to choose. Choose wisely.</p>
@@ -352,6 +352,7 @@ if(window.PROWESS_ASSETS&&window.PROWESS_ASSETS.clubfull){document.querySelector
 <script src="assets/assets-10.js"></script>
 <script src="assets/assets-13.js"></script>
 <script src="assets/assets-14.js"></script>
+<script src="assets/assets-16.js"></script>
 <script>
 /* Resolve split assets (assets/assets-N.js) before the game code runs. */
 window.PROWESS_ASSETS=window.PROWESS_ASSETS||{};
@@ -582,7 +583,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.48';
+const GAME_VERSION='0.49';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

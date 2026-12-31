@@ -745,3 +745,19 @@ Cliff — it's yours. Notes here stay append-only.
   card back overflow hidden, OPTED OUT pill pinned to card bottom.
 - Built on Luna v0.38 c89f6f2, head rechecked before push.
   Markers/CACHE 0.39.
+
+## 31 Dec 2026 — Cliff: v0.40 music-not-stopping fix
+
+- D.L.: music should stop when game closes/minimizes, doesn't.
+  Luna hooks (v0.32/v0.38) were in place but broken.
+- ROOT CAUSE: visibilitychange/blur/focus handlers referenced
+  `musicOn`, never defined anywhere — ReferenceError threw
+  before a.pause() ran, so hide/minimize/lock never paused.
+- Fix: define musicOn=true; toggleMute updates it (muted =>
+  false, unmute => true, clears wasPlayingBeforeHide); resume
+  guards also check !a.muted and focus checks !document.hidden
+  so blur/focus can't fight visibility. pagehide stopMusic
+  unchanged.
+- Node stub test: hidden pauses, visible resumes, muted stays
+  silent, pagehide stops, no ReferenceError.
+- Built on v0.39 e9934da, head rechecked. Markers/CACHE 0.40.

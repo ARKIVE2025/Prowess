@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.39-->
+<!--PROWESS_VERSION:0.40-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -549,7 +549,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.39';
+const GAME_VERSION='0.40';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{
@@ -585,6 +585,7 @@ setTimeout(checkUpdate, 4000);
    first touch, so if the load-time play is refused, the very first tap or
    keypress anywhere starts it instead. */
 let musicStarted=false;
+let musicOn=true; /* v0.40: was referenced by hide/blur handlers but never defined — ReferenceError killed the pause */
 function startMusic(){
   if(musicStarted) return;
   musicStarted=true; /* set before play() so load + first tap can't race a second start */
@@ -619,9 +620,9 @@ window.addEventListener('pagehide', stopMusic);
 let wasPlayingBeforeHide=false;
 document.addEventListener('visibilitychange',()=>{ const a=document.getElementById('bgm'); if(!a) return;
   if(document.hidden){ wasPlayingBeforeHide = musicOn && !a.paused; a.pause(); }
-  else if(wasPlayingBeforeHide && musicOn){ a.play().catch(()=>{}); wasPlayingBeforeHide=false; } });
+  else if(wasPlayingBeforeHide && musicOn && !a.muted){ a.play().catch(()=>{}); wasPlayingBeforeHide=false; } });
 window.addEventListener('blur',()=>{ const a=document.getElementById('bgm'); if(a&&musicOn&&!a.paused){ wasPlayingBeforeHide=true; a.pause(); } });
-window.addEventListener('focus',()=>{ const a=document.getElementById('bgm'); if(a&&wasPlayingBeforeHide&&musicOn){ a.play().catch(()=>{}); wasPlayingBeforeHide=false; } });
+window.addEventListener('focus',()=>{ const a=document.getElementById('bgm'); if(a&&wasPlayingBeforeHide&&musicOn&&!a.muted&&!document.hidden){ a.play().catch(()=>{}); wasPlayingBeforeHide=false; } });
 document.addEventListener('freeze',()=>{ const a=document.getElementById('bgm'); if(a) a.pause(); });
 window.addEventListener('beforeunload', ()=>{ const b=document.getElementById('bgm'); try{ b.pause(); }catch(e){} });
 
@@ -630,7 +631,7 @@ function enterClub(){
   go('s-age');
 }
 function toggleMute(){
-  const bgm=document.getElementById('bgm'); bgm.muted=!bgm.muted;
+  const bgm=document.getElementById('bgm'); bgm.muted=!bgm.muted; musicOn=!bgm.muted; if(bgm.muted) wasPlayingBeforeHide=false;
   document.getElementById('muteBtn').textContent=bgm.muted?'✕':'♪';
 }
 /* backdrop paints via #bgImg (v0.35) */

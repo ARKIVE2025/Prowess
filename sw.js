@@ -1,10 +1,10 @@
-/* PROWESS service worker — v0.65
+/* PROWESS service worker — v0.66
    Bump CACHE with every game version (keep in step with
    PROWESS_VERSION / GAME_VERSION in index.html).
    index/navigation is NETWORK-FIRST so the in-game one-tap
    update check always sees the fresh live version; the cache
    is only an offline fallback. */
-const CACHE = 'prowess-v0.65';
+const CACHE = 'prowess-v0.66';
 const PRECACHE = [
   './',
   './index.html',

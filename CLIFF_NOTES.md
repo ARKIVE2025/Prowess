@@ -1274,3 +1274,36 @@ Locked composition (s-date):
   unique, back blocked after pick): all pass. JS syntax
   validated. Built on v0.64 0947259, head rechecked.
   Markers/CACHE 0.65.
+
+## 31 Dec 2026 — Cliff: v0.66 Level 2 CONNECT immersive (D.L.)
+
+- D.L. approved 3-level date night: Level 1 MEET (built),
+  Level 2 CONNECT (this build), Level 3 COMMIT later.
+  Same cards, deeper questions, live immersive feel.
+  Groq = Luna handles — no Groq/API keys added by Cliff.
+- Gate: clear Level 1 (attraction >=50, glasses remain) ->
+  Dealer transition, lights lower/warmer, band/ambience
+  hush (0.20->0.11 / 0.13->0.06), LEVEL 2 · CONNECT HUD.
+  Fail/glasses empty ends as before (bartender save intact).
+- Level 2: 4 deeper cards drawn from shared 8-question pool
+  (faith daily life, past patterns, disagreement, honesty,
+  family, money values, loyalty, future) — all 40 dates
+  playable, tailored by date faith + player door answers
+  (date remembers faith/kids/night-owl/early-riser).
+  Answers scored lean-in (+15) / ok (+5) / pull-back
+  (-10, -1 glass); date reaction lines + card lean/pull,
+  glass shake, WebAudio clink/thud/heartbeat at last glass.
+  Dealer coaches between rounds + halfway CONNECT line.
+- End of Level 2: attraction >=70 + glasses -> LEVEL 2
+  CLEARED, Dealer: "Level 3 · COMMIT is coming" (not
+  faked). Below gate -> NOT CONNECTED ending.
+- Choice data: RUN.levelReached, RUN.l2Answers (q/answer/
+  score), RUN.l2Correct; report shows level + deep answers.
+- Date screen UI LOCK composition preserved (Dealer large
+  above blackjack table, cards on felt) — immersion via
+  light/audio/reactions only, no redesign.
+- JS syntax validated all scripts; Node simulation pass/
+  fail paths (L1 gate, L2 best -> cleared, L2 bad ->
+  glasses/attraction drain + bartender save, L1 fail ->
+  opt-out). Built on v0.65 7ee822d, head rechecked.
+  Markers/CACHE 0.66.

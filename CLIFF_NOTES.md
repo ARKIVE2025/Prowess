@@ -1539,3 +1539,19 @@ Locked composition (s-date):
   anti-gaming, chips-extensible preserved. Sim: bust/
   21/blackjack/push/double/dealer-17 pass, 20k hands
   avg net -0.035/hand basic strategy. Markers/CACHE 0.75.
+
+## 31 Dec 2026 — Cliff: v0.76 blackjack hand visibility (D.L. screenshot)
+
+- D.L.: "Where is hand? Or dealt cards for blackjack?"
+  Bet stage showed chips on empty felt, Dealer face
+  cropped, HUD missing (speech bubble pushed/scrolled
+  composition apart).
+- Fix inside date UI LOCK spirit: bjMode compact beat —
+  Dealer smaller with face fully visible, HUD pinned
+  (attraction/level/chips/glasses), speech compact,
+  scroll reset. Bet stage shows face-down DEALER/YOU
+  placeholder cards + stake pill on felt (no empty
+  felt); bet tap deals real cards with deal animation,
+  dealer hole face-down, totals DEALER/YOU, stake chips
+  between hands, hit adds visibly, date card right stays.
+- Markers/CACHE 0.76. Luna Groq preserved.

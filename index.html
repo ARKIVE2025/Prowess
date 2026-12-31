@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.75-->
+<!--PROWESS_VERSION:0.76-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -413,6 +413,21 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 .aiBox{margin-top:16px;width:100%;max-width:600px}
 .aiBox input{width:100%;box-sizing:border-box;background:rgba(12,6,4,.85);border:1px solid #ffb46b;border-radius:12px;color:#fdf6ec;padding:12px 14px;font-size:16px;margin:6px 0 10px}
 .aiBox input:disabled{opacity:.55}
+
+/* v0.76 blackjack hand visibility (D.L. screenshot: empty felt, Dealer
+   cropped, HUD gone): compact blackjack beat inside UI LOCK — Dealer
+   face fully visible, HUD pinned, dealt cards on felt at bet stage. */
+#s-date.bjMode{padding-top:52px}
+#s-date.bjMode .hud{position:fixed;top:8px;z-index:30}
+#s-date.bjMode .liveDealer{top:40px;height:min(21vh,210px)}
+#s-date.bjMode .speech{margin-top:min(19vh,190px);font-size:15px;padding:12px 16px;max-width:min(86vw,480px)}
+#s-date.bjMode #dateBody{margin-top:2px}
+#s-date.bjMode .bjRow{min-height:0;margin:4px 0}
+#s-date.bjMode .bjCard{width:52px;height:74px;font-size:18px}
+#s-date.bjMode .bjCard small{font-size:19px}
+.bjShoe{display:flex;gap:8px;justify-content:center;align-items:center;margin:2px 0}
+.bjStake{display:inline-flex;align-items:center;gap:6px;background:rgba(20,4,6,.85);border:1px solid #ffd98a;border-radius:999px;padding:4px 14px;color:#ffd98a;font-size:12px;letter-spacing:.14em}
+@media (prefers-reduced-motion:reduce){.bjCard{animation:none}}
 </style></head>
 <body>
 <div id="app">
@@ -1309,16 +1324,24 @@ function bjCardHTML(c,i,hidden){
   const red=(c.s==='♥'||c.s==='♦')?' red':'';
   return `<div class="bjCard${red}" style="animation-delay:${i*0.12}s">${c.r}<small>${c.s}</small></div>`;
 }
+function bjMode(on){ const el=document.getElementById('s-date'); if(el) el.classList.toggle('bjMode',!!on);
+  const sc=document.querySelector('#s-date'); if(sc) sc.scrollTop=0; window.scrollTo(0,0); }
+function bjPlaceholderRow(label){ return '<p class="bjTotal">'+label+'</p><div class="bjRow">'+
+  '<div class="bjCard back">✦</div><div class="bjCard back" style="animation-delay:.12s">✦</div></div>'; }
 function showBlackjackBet(){
+  bjMode(true);
   document.getElementById('dateSpeechBox').style.display='block';
   document.getElementById('spkName').textContent='THE DEALER';
   document.getElementById('dateSpeech').textContent='Cards down a moment, darling. One hand of blackjack at your table — '+date.name+' is watching how you play. Bet, or pass the hand.';
   const bets=CHIP_RULES.bjBets.map(n=>`<button class="betBtn" ${n>chips?'disabled':''} onclick="bjStart(${n})">${n}</button>`).join('');
   document.getElementById('dateBody').innerHTML='<p class="bjTag">♠ BLACKJACK — ONE HAND</p>'+
+    bjPlaceholderRow('DEALER')+
+    '<div class="bjShoe"><span class="bjStake">🪙 PLACE YOUR BET — CARDS DEAL ON TAP</span></div>'+
     '<div class="betBar"><span class="note">Your bet:</span>'+bets+'</div>'+
+    bjPlaceholderRow('YOU')+
     '<div class="bjBtns"><button class="btn small" onclick="bjSkip()">SKIP HAND</button></div>';
 }
-function bjSkip(){
+function bjSkip(){ bjMode(false);
   if(RUN){ RUN.blackjack=RUN.blackjack||[]; RUN.blackjack.push({level:dateLevel,bet:0,result:'skipped'}); }
   dealerCoach('No bet, no hand. '+date.name+' notes the discipline — or the fear.');
   drawQCards();
@@ -1336,6 +1359,7 @@ function bjStart(bet){
   bjRender(false);
 }
 function bjRender(reveal){
+  bjMode(true);
   const pt=bjTotal(bj.player), dt=reveal?bjTotal(bj.dealer):bjVal(bj.dealer[0]);
   document.getElementById('dateSpeechBox').style.display='block';
   document.getElementById('spkName').textContent='THE DEALER';
@@ -1344,6 +1368,7 @@ function bjRender(reveal){
   document.getElementById('dateBody').innerHTML='<p class="bjTag">♠ BLACKJACK — '+bj.stake+' CHIP'+(bj.stake>1?'S':'')+' ON THE FELT</p>'+
     '<p class="bjTotal">DEALER · '+dt+(reveal?'':' + ?')+'</p><div class="bjRow">'+
     bj.dealer.map((c,i)=>bjCardHTML(c,i,!reveal&&i===1)).join('')+'</div>'+
+    '<div class="bjShoe"><span class="bjStake">🪙 '+bj.stake+' ON THE FELT</span></div>'+
     '<div class="bjRow">'+bj.player.map((c,i)=>bjCardHTML(c,i,false)).join('')+'</div>'+
     '<p class="bjTotal">YOU · '+pt+'</p>'+
     (reveal?'':'<div class="bjBtns"><button class="btn small" onclick="bjHit()">HIT</button>'+
@@ -1405,7 +1430,7 @@ function bjSettle(){
   document.getElementById('dateBody').insertAdjacentHTML('beforeend',
     '<p class="bjTotal">'+headline+'</p><div class="bjBtns"><button class="btn small" id="bjContinue" onclick="bjFinish()">BACK TO THE DATE</button></div>');
 }
-function bjFinish(){ const b=document.getElementById('bjContinue'); if(b) b.disabled=true; bj=null; drawQCards(); }
+function bjFinish(){ const b=document.getElementById('bjContinue'); if(b) b.disabled=true; bj=null; bjMode(false); drawQCards(); }
 
 function drawQCards(){
   const deep=dateLevel===2, commit=dateLevel===3;
@@ -1729,7 +1754,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.75';
+const GAME_VERSION='0.76';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

@@ -1632,3 +1632,17 @@ Locked composition (s-date):
   drop below the HUD row; attraction/level/chips/glasses
   fully visible phone + desktop. UI LOCK otherwise preserved.
   Markers/CACHE 0.81.
+
+## 31 Dec 2026 — Cliff: v0.82 pattern mirror insight only (D.L.)
+- Race-pattern Dealer insight ONLY, no forcing: deal stays
+  diverse, no steering/blocking/shaming, preference is the
+  player's right.
+- Silent tracking over runs (picks/taps/dealt in existing log)
+  grouped by internal opaque appearance/background codes —
+  never shown in UI, never labels the player.
+- 3+ runs, picks concentrated (>=70%) in one group while best
+  outcomes came elsewhere: gentle Dealer mirror line in report
+  (familiar vs compatible, read the person). If outcomes best
+  with the preference, no lecture.
+- Privacy: local/account log only; HOW TO PLAY note added.
+  Markers/CACHE 0.82.

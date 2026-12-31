@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.81-->
+<!--PROWESS_VERSION:0.82-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -510,7 +510,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <p>5. <b>Chips:</b> you start the date with 10 chips. Before each answer, bet 0, 1 or 3 on how well you read your date — lean-in wins double, pull-back loses the bet. 5 chips can buy back a glass, once per level. And watch the room: table events happen live between questions.</p>
     <p>6. <b>Blackjack:</b> once per level the Dealer deals a hand at your table. Bet 1–3 chips or skip the hand — hit, stand, or double down. Your date is watching how you play, not just whether you win.</p>
     <p>7. Lose all 3 glasses and the bartender gives you one more shot. Once. Win your date over before they opt out.</p>
-    <p style="font-size:12px;opacity:.8">Accounts: guests play Level 1 MEET only. Sign in with Google for CONNECT + COMMIT and to save progress, chips and choices to your account for tracking. Guest choices stay on this device until you sign in.</p>
+    <p style="font-size:12px;opacity:.8">Accounts: guests play Level 1 MEET only. Sign in with Google for CONNECT + COMMIT and to save progress, chips and choices to your account for tracking. Guest choices stay on this device until you sign in. Pattern insights stay private to your account/device — the Dealer only mirrors, never steers your pick.</p>
     <p style="font-size:11px;opacity:.75">Club band: "Piano Hop Jazz Something" by Antti Luode (CC BY 3.0). Club ambience: "Cafe ambiance" by Marble Toast (CC0).</p>
   </div>
   <button class="btn" onclick="go('s-outside')">BACK</button>
@@ -970,7 +970,26 @@ let playerFaith=null, playerCentral=null;
 let RUN=null, dealTime=0, lastTap=null, highlightedPick=null; /* v0.77: highlighted != chosen; only CHOOSE confirms */
 function newRun(g){ RUN={t:Date.now(),uid:(window.__prowessUser?window.__prowessUser.uid:null),guest:!window.__prowessUser,deck:g,answers:{},eliminated:[],dealt:[],secondChance:[],taps:[],pick:null,whyPick:null,whyInferred:null,outcome:null,corrections:pendingCorrections}; pendingCorrections=[]; }
 function saveRun(){ if(!RUN||RUN._saved) return; if(window.__prowessUser){RUN.uid=window.__prowessUser.uid;RUN.guest=false;} RUN._saved=true; try{ const runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]'); runs.push(RUN); localStorage.setItem('prowessRuns',JSON.stringify(runs.slice(-50))); }catch(e){} }
+/* v0.82 pattern mirror (D.L.): insight only, no steering/blocking/shaming.
+   Internal opaque appearance/background group codes; never shown in UI,
+   never labels the player. Deal stays diverse; preference is player's right. */
+const CARD_GRP={sophia:'g3',emily:'g2',jasmine:'g1',mia:'g4',aaliyah:'g1',valentina:'g3',grace:'g1',chloe:'g2',priya:'g5',raven:'g1',nia:'g1',camille:'g1',sasha:'g2',destiny:'g1',rosa:'g3',imani:'g1',bianca:'g3',tanya:'g2',hope:'g2',mei:'g4',liam:'g3',jaden:'g1',ethan:'g2',dante:'g1',noah:'g4',marcus:'g1',diego:'g3',andre:'g1',tyler:'g2',kenji:'g4',jordan:'g1',caleb:'g2',omar:'g5',deshawn:'g1',victor:'g2',silas:'g2',kofi:'g1',ren:'g4',emeka:'g1',hugo:'g3'};
+function patternMirror(runs){
+  if(runs.length<3) return '';
+  const counts={}; runs.forEach(r=>{const g=CARD_GRP[r.pick]; if(g)counts[g]=(counts[g]||0)+1;});
+  const top=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+  if(!top||counts[top]/runs.length<0.7) return '';
+  const score=r=>(r.levelReached||1)*100+(r.attraction||0);
+  const inside=runs.filter(r=>CARD_GRP[r.pick]===top), outside=runs.filter(r=>CARD_GRP[r.pick]&&CARD_GRP[r.pick]!==top);
+  if(!outside.length) return '';
+  const avg=a=>a.reduce((x,r)=>x+score(r),0)/a.length;
+  const bestOutside=Math.max.apply(null,outside.map(score)), bestInside=Math.max.apply(null,inside.map(score));
+  if(avg(outside)>avg(inside)+15||bestOutside>bestInside+40)
+    return `<br><i>The Dealer: "I notice you reach for the familiar first. Nothing wrong with a type — just know your best nights here came when you read the person, not the pattern. Familiar and compatible aren't always the same card."</i>`;
+  return '';
+}
 function dealerInsight(){ try{ const runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]').filter(r=>r.pick); if(runs.length<2) return '';
+  const mirror=patternMirror(runs); if(mirror) return mirror;
   const bent=runs.filter(r=>r.pickFaith && r.answers.faith && r.pickFaith!==r.answers.faith && r.answers.central==='central').length;
   if(bent>=2) return `<br><i>The Dealer: "Faith is central to you — yet ${bent} times you picked across faith. Your heart negotiates."</i>`;
   const whys=runs.map(r=>r.whyPick||r.why).filter(Boolean); const top=whys.sort((a,b)=>whys.filter(x=>x===b).length-whys.filter(x=>x===a).length)[0];
@@ -1847,7 +1866,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.81';
+const GAME_VERSION='0.82';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

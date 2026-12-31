@@ -981,3 +981,35 @@ Cliff — it's yours. Notes here stay append-only.
   new sprite art (animated bartender shaking/pouring, couples at
   tables) — needs art approval before building.
 - Built on v0.53 951da28. Markers/CACHE 0.54.
+
+## 31 Dec 2026 — Luna: v0.55 responsive desktop layout (D.L. direction)
+
+- D.L., playing on Chromebook: "I want the game playable from
+  PC or Mobile — the UI would have to adjust based on the
+  user's device." Confirmed on his screen first: intro filled
+  the window but INSTALL APP / HOW TO PLAY sat half under the
+  Dealer bar, and every inside screen was still the narrow
+  phone column (cards ~90px, deck wrapping 3+2).
+- One appended CSS block; the portrait phone build is
+  untouched below the breakpoint. Desktop = min-width 900px
+  AND min-height 560px (landscape phones stay on the phone
+  layout):
+  - Intro plate ends above the Dealer bar; ENTER/INSTALL/HOW
+    fully visible; Dealer bar becomes a centered 700px pill
+    instead of a full-width strip.
+  - Pick: all five cards in ONE row on the felt at 172px,
+    full names; Dealer larger (36vh); table widened.
+  - Date: question cards 118px, Dealer 36vh, speech re-seated
+    under her. Questions/greeter/poses step up a size; buttons
+    350px; text columns widen to ~660-780px.
+  - Mouse: hover lift on pick cards, hover glow on buttons
+    (hover-capable pointers only).
+- Verified BEFORE pushing with real local renders at
+  1366x768 and 390x844: desktop intro + one-row pick clean,
+  phone layout byte-for-byte the v0.54 composition. (Three
+  card faces looked broken in the first render pass — that
+  was my local staging missing assets-13/14; fetched them,
+  hash-verified against head, re-rendered clean. Not a game
+  bug.)
+- Built on Cliff's v0.54 d44acda, head rechecked at push
+  time; nothing of his overwritten. Markers/CACHE 0.55.

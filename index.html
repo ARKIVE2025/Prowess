@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.54-->
+<!--PROWESS_VERSION:0.55-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -277,6 +277,46 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 .patron:nth-of-type(3){animation-duration:3.9s;animation-delay:-1.2s}
 @keyframes patronBob{from{transform:translateX(-8px) translateY(0)}to{transform:translateX(9px) translateY(-7px)}}
 @media (prefers-reduced-motion:reduce){#bgImg,#app::before,#app::after,.patron{animation:none}}
+
+/* v0.55 responsive desktop (D.L.): PC / Chromebook / tablet-landscape layout.
+   The portrait phone build below these sizes is untouched. Wide screens get:
+   intro plate ending above the Dealer bar, a centered Dealer bar, the five
+   pick cards in ONE row on the felt at full size, bigger type and poses,
+   and mouse hover affordances. */
+@media (min-width:900px) and (min-height:560px){
+  .screen{padding:26px 44px 118px}
+  .btn{width:350px;font-size:20px;padding:16px 20px}
+  .btn.small{font-size:16px}
+  .card-q{font-size:33px;max-width:780px}
+  .speech{max-width:660px;font-size:18px}
+  .profile{max-width:660px;font-size:16.5px;max-height:54vh}
+  .dealerPose{width:150px}
+  .greeterPose{width:min(26vw,320px)}
+  #dealer{left:50%;right:auto;transform:translateX(-50%);width:min(700px,94vw)}
+  .meter{max-width:250px;font-size:12px}
+  #s-outside .sceneWrap{height:calc(100dvh - 112px);bottom:auto}
+  .hitEnter{top:69%}
+  .hitInstall,.hitHow{top:80%}
+  #s-pick .deck{flex-wrap:nowrap;max-width:1200px;gap:20px}
+  #s-pick .dcard{width:172px}
+  #s-pick .dcard.nc{width:154px}
+  #s-pick .cap{max-width:180px;font-size:13.5px}
+  #s-pick .liveDealer{height:min(36vh,360px)}
+  #s-pick .pickTable{left:-12%;right:-12%}
+  #s-date .qcards{gap:20px}
+  #s-date .qcard{width:118px}
+  #s-date .liveDealer{height:min(36vh,350px)}
+  #s-date .speech{margin-top:min(34vh,340px)}
+  #seatedDate{height:40vh;max-width:40vw}
+  #s-life .liveDealer{height:min(30vh,300px)}
+  #s-gender .liveDealer,#s-out .liveDealer,#s-why .liveDealer,#s-end .liveDealer{height:min(28vh,280px)}
+}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{filter:brightness(1.16)}
+  .hit:hover{filter:brightness(1.22)}
+  .dcard:hover{filter:brightness(1.1)}
+  #s-pick .dcard:hover{transform:translateY(-10px)}
+}
 </style></head>
 <body>
 <div id="app">
@@ -664,7 +704,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.54';
+const GAME_VERSION='0.55';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

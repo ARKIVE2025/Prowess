@@ -178,7 +178,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   #s-outside .sceneWrap{left:50%;right:auto;transform:translateX(-50%);width:calc(100dvh * 0.557)}
   #s-outside{background-image:var(--asset-clubfull);background-size:cover;background-position:center}
 }
-.greeterPose{width:min(84vw,360px);aspect-ratio:5/5.1;object-fit:cover;object-position:top center;border:none;border-radius:0;box-shadow:none;margin-bottom:12px;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 99%);mask-image:linear-gradient(to bottom,#000 78%,transparent 99%)}
+.greeterPose{width:min(84vw,360px);aspect-ratio:630/896;object-fit:contain;object-position:top center;border:none;border-radius:0;box-shadow:none;margin-bottom:12px;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 99%);mask-image:linear-gradient(to bottom,#000 78%,transparent 99%)}
 .greeterPose{width:min(66vw,280px)}
 #bgImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 #s-greet{justify-content:flex-start;padding-top:26px}
@@ -226,7 +226,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 
 /* v0.52 LIVE Dealer (D.L. standing rule): she is large in the scene at the
    table — the small bottom bubble is only her line, never her presence. */
-.liveDealer{height:min(30vh,300px);width:auto;aspect-ratio:4/5;object-fit:cover;object-position:top center;border:none;border-radius:0;box-shadow:none;margin:0 auto -6px;filter:drop-shadow(0 18px 26px rgba(0,0,0,.65));-webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent 99%);mask-image:linear-gradient(to bottom,#000 82%,transparent 99%)}
+.liveDealer{height:min(30vh,300px);width:auto;aspect-ratio:630/896;object-fit:contain;object-position:top center;border:none;border-radius:0;box-shadow:none;margin:0 auto -6px;filter:drop-shadow(0 18px 26px rgba(0,0,0,.65));-webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent 99%);mask-image:linear-gradient(to bottom,#000 82%,transparent 99%)}
 #s-pick{padding-top:6px}
 #s-pick .liveDealer{height:min(31vh,310px)}
 #s-pick .pickTable{height:84vh;bottom:-20vh}
@@ -278,17 +278,8 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 @keyframes patronBob{from{transform:translateX(-8px) translateY(0)}to{transform:translateX(9px) translateY(-7px)}}
 @media (prefers-reduced-motion:reduce){#bgImg,#app::before,#app::after,.patron{animation:none}}
 
- /* v0.58 question readability (D.L., rebased on Luna v0.57): backdrop fades
-    once questions begin; intro/welcome stay full brightness. Dealer pose
-    edges feathered except s-date (UI LOCK, composition untouched). */
- #bgImg{transition:filter .9s ease}
- #questionScrim{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .9s ease;background:radial-gradient(ellipse at 50% 42%,rgba(5,2,18,.28),rgba(3,1,12,.72) 88%),linear-gradient(to bottom,rgba(3,1,12,.35),rgba(3,1,12,.62))}
- #app.questionFade #bgImg{filter:brightness(.5) saturate(.8) blur(2.5px)}
- #app.questionFade #questionScrim{opacity:1}
- #app.questionFade::before{opacity:.28}
- #app.questionFade::after{opacity:.45}
- #s-gender .liveDealer,#s-life .liveDealer,#s-out .liveDealer,#s-pick .liveDealer,#s-why .liveDealer,#s-end .liveDealer,.greeterPose{-webkit-mask-image:radial-gradient(ellipse 88% 92% at 50% 42%,#000 58%,rgba(0,0,0,.82) 74%,transparent 98%),linear-gradient(to bottom,#000 82%,transparent 99%);-webkit-mask-composite:source-in;mask-image:radial-gradient(ellipse 88% 92% at 50% 42%,#000 58%,rgba(0,0,0,.82) 74%,transparent 98%),linear-gradient(to bottom,#000 82%,transparent 99%);mask-composite:intersect}
-
+/* v0.58: greeter is height-driven now that she is a cutout (width-driven made her too tall for the welcome column) */
+.greeterPose{height:min(38vh,370px);width:auto}
 /* v0.55 responsive desktop (D.L.): PC / Chromebook / tablet-landscape layout.
    The portrait phone build below these sizes is untouched. Wide screens get:
    intro plate ending above the Dealer bar, a centered Dealer bar, the five
@@ -303,7 +294,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   .speech{max-width:660px;font-size:18px}
   .profile{max-width:660px;font-size:16.5px;max-height:54vh}
   .dealerPose{width:150px}
-  .greeterPose{width:min(26vw,320px)}
+  .greeterPose{height:min(44vh,410px);width:auto}
   #dealer{left:50%;right:auto;transform:translateX(-50%);width:min(700px,94vw)}
   .meter{max-width:250px;font-size:12px}
   #s-outside .sceneWrap{height:calc(100dvh - 112px);bottom:auto}
@@ -337,7 +328,6 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <body>
 <div id="app">
   <img id="bgImg" class="dim" alt="">
-  <div id="questionScrim" aria-hidden="true"></div>
 <div id="updBar" onclick="applyUpdate()"><b id="updTxt">NEW UPDATE — TAP TO UPDATE</b><div class="track" id="updTrack"><div class="prog" id="updProg"></div></div></div>
 <audio id="bgm" loop preload="auto" data-asset="a2"></audio>
 <audio id="clubBand" loop preload="auto" data-asset="clubBand"></audio>
@@ -559,7 +549,6 @@ const DEALER_LINES={
  's-why':"Before you sit down — tell me true.",
  's-end':"That's the hand. Shuffle up and play again whenever you're ready."};
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');
-  document.getElementById('app').classList.toggle('questionFade', ['s-gender','s-life','s-out'].includes(id));
   const bgEl=document.getElementById('bgImg'), A=window.PROWESS_ASSETS||{};
   if(bgEl){ const inside=['s-pick','s-why','s-date','s-mate','s-end'].includes(id);
     const want=inside?A.a38:A.clubfull;

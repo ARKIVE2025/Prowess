@@ -1075,18 +1075,28 @@ Locked composition (s-date):
 - Backdrop: the neon club interior; entry staging unchanged
   (this screen is inside the club).
 
+## 31 Dec 2026 — Luna: v0.58 Dealer cutouts (D.L. catch)
 
-## 31 Dec 2026 — Cliff: v0.58 question background fade (rebased on Luna v0.57)
-
-- D.L. screenshot: background needs to fade once questions begin for
-  easier viewing. Prepared on v0.54, approval timed out; Luna then
-  shipped v0.55 desktop layout, v0.56 pill/clearance, v0.57 opt-out
-  flip fix, and the date-screen UI LOCK. This push rebases only the
-  fade onto Luna v0.57 (head 95a7383 notes lock) — her work preserved.
-- Gender/questions/opt-outs: backdrop smoothly dims ~50% with slight
-  blur + dark scrim; intro/welcome stay full brightness; club
-  animation subtler under the scrim.
-- Dealer pose edges feathered (radial mask) on gender/questions/
-  opt-outs/pick/why/end/welcome. Date screen skipped entirely —
-  UI LOCK composition untouched.
-- Markers/CACHE 0.58.
+- D.L.: "the dealer looks out of place because her images
+  have not been cropped to remove background." Right — her
+  approved art (Cliff v0.49, assets-16) shipped as full
+  rectangular photos, so she sat ON the scene instead of
+  IN it.
+- Both Dealer images background-removed (local segmentation
+  + alpha cleanup; a leftover wedge of the old backdrop in
+  the arm/torso gap carved out by hand-check) and stored as
+  transparent WebP under the SAME keys in assets-16
+  (dealerPose 112KB, dealerFace 43KB — no size growth).
+  Originals preserved in Luna's workspace (dealer-cut/).
+- CSS: .liveDealer/.greeterPose now fit the cutout exactly
+  (contain, true aspect) instead of cover-cropping a photo;
+  greeter is height-driven so the welcome screen keeps its
+  button clear of the Dealer bar on phone and desktop.
+  Positions/sizes otherwise unchanged — the locked date
+  screen composition is untouched; she simply stands in
+  the club now instead of in a frame.
+- Verified before pushing with renders at 1303x828 and
+  390x844: welcome, questions, and pick screens — she
+  blends into the doorway and the bar scene, drop shadow
+  grounding her at the table.
+- Built on 95a7383, head rechecked. Markers/CACHE 0.58.

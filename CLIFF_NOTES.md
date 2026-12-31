@@ -1050,3 +1050,27 @@ Cliff — it's yours. Notes here stay append-only.
   press, release, cursor left in place): one click flips and
   the reason shows.
 - Built on v0.56 f5fc231, head rechecked. Markers/CACHE 0.57.
+
+## 31 Dec 2026 — UI LOCK: the date screen (D.L., "This is perfect")
+
+D.L. reviewed the date screen on his Chromebook (desktop
+layout, v0.56) and locked its UI: "Lock the UI of this
+screen in — this is perfect." Do not redesign this screen's
+composition; changes only on D.L.'s direct word.
+
+Locked composition (s-date):
+- Dealer LARGE, centered above the table (~36vh desktop /
+  33vh phone), fully visible; the "Draw a question card"
+  title pill overlaps her bottom edge.
+- Red felt blackjack table across the foreground, gold arc
+  edge, PROWESS felt marking; PLAY MINDFULLY shield on the
+  table's left edge.
+- Three face-down question cards fanned on the felt
+  (left tilt / upright / right tilt); the date's card
+  face-up at the player's right side on the table.
+- Her speech bubble below her, never covering her face.
+- HUD: Attraction meter + Glasses count top corners;
+  Dealer line bar as a bottom pill (centered on desktop,
+  full-width on phone), clear of the cards.
+- Backdrop: the neon club interior; entry staging unchanged
+  (this screen is inside the club).

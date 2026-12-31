@@ -1590,3 +1590,16 @@ Locked composition (s-date):
   the report no longer prints "You picked for:".
 - Privacy note kept: HOW TO PLAY + report footer (choices stay
   on this device). Markers/CACHE 0.78. Luna Groq preserved.
+
+## 31 Dec 2026 — Cliff: v0.79 share preview / marketing meta (D.L.)
+- D.L.: "Ensure the game has data so when the link is shared it
+  gives preview (marketing)." Live head had only theme-color.
+- Added meta description, Open Graph, Twitter summary_large_image,
+  title no longer MVP. Copy mystery-safe: "Five cards. One pick.
+  Win your date." No Ace/developer spoiler.
+- og:image INTERIM = live icon-512.png so preview works today.
+  Proper 1200x630 share.jpg (club marquee art + tagline) staged
+  base64 in assets/reference/prowess-share/ with Luna steps —
+  Cliff route text-only, crawlers need real binary in repo root.
+  Luna: land share.jpg + swap og/twitter image + 1200/630 dims.
+- Markers/CACHE 0.79. Luna Groq/UI LOCK untouched.

@@ -15,8 +15,25 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 </script>
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.78-->
+<meta name="description" content="Five cards. One pick. Win your date. Answer honestly at the door, choose one date, and play three levels at the Dealer's table — MEET, CONNECT, COMMIT.">
+<!-- Share preview (v0.79, D.L. marketing): og:image interim = live icon-512.png;
+     swap to share.jpg (1200x630, staged base64 in assets/reference/prowess-share/)
+     once Luna lands the binary in repo root. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PROWESS">
+<meta property="og:title" content="PROWESS — A Dating Game of Cards and Chemistry">
+<meta property="og:description" content="Five cards. One pick. Win your date. Answer honestly at the door, choose one date, and play three levels at the Dealer's table — MEET, CONNECT, COMMIT.">
+<meta property="og:url" content="https://arkive2025.github.io/Prowess/">
+<meta property="og:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="PROWESS — the club marquee">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PROWESS — A Dating Game of Cards and Chemistry">
+<meta name="twitter:description" content="Five cards. One pick. Win your date.">
+<meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
+<title>PROWESS — A Dating Game of Cards and Chemistry</title>
+<!--PROWESS_VERSION:0.79-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -1793,7 +1810,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.78';
+const GAME_VERSION='0.79';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

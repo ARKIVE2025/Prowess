@@ -1389,7 +1389,29 @@ Locked composition (s-date):
 - Rebased on Luna v0.68 Groq date proof (95ea32e),
   untouched. Markers/CACHE 0.69.
 
-## 31 Dec 2026 — Cliff: v0.70 CONTINUE stall fix (D.L. catch)
+## 31 Dec 2026 — Luna: v0.70 Sophia is LIVE (prowessDate deployed + wired)
+
+- D.L. deployed prowessDate from his Cloud Shell (Luna
+  drove his browser): "Deploy complete!", function at
+  https://us-central1-modals-270fa.cloudfunctions.net/prowessDate
+  (us-central1; GROQ_API_KEY access granted from the
+  existing project secret — nothing new entered).
+- One snag on the way: the repo had no firebase.json
+  (Luna's omission in v0.68). The deploy used the short
+  form {"functions":{"source":"functions"}}; that exact
+  file is now in the repo at backend/date/firebase.json.
+- Smoke test before wiring: real Groq reply in ~1s —
+  in character, delta +45 for a strong answer.
+- PROWESS_AI_URL now holds the function address. Sophia's
+  Level 1 date is live: free-text answers converse, the
+  scripted lines remain as suggestions and fallback.
+  Other dates and Levels 2/3 stay scripted.
+- (Version note: first cut was numbered 0.69; Cliff's
+  opt-out button-order build took 0.69 while this was in
+  flight, so the wiring ships as 0.70 on top of it.)
+- Built on v0.69 392681e, head gated. Markers/CACHE 0.70.
+
+## 31 Dec 2026 — Cliff: v0.71 CONTINUE stall fix + Luna reconcile (D.L. catch)
 
 - D.L. stalled Level 2 CONNECT (Sophia reaction, 80%, 2/3
   glasses): CONTINUE tap did nothing.
@@ -1403,8 +1425,12 @@ Locked composition (s-date):
   sayContinue(), which clears + disables before advancing
   (no double-advance). Fixes L1/L2/L3 reaction continues,
   halfway lines, level transitions, opt-out and endings.
-  Attraction/glasses untouched. Luna v0.68 Groq untouched.
+  Attraction/glasses untouched.
+- Reconcile: first cut pushed as v0.70 bbe33fb on v0.69
+  while Luna's v0.70 Sophia-live (6111edb) landed in
+  flight, overwriting her index/notes. This v0.71 restores
+  her PROWESS_AI_URL wiring and notes entry verbatim on
+  top of the stall fix; firebase.json was never touched.
 - Validated: JS syntax all inline scripts + sw.js; Node
   simulation reaction -> halfway -> next cards, double-tap
-  advances once. Built on v0.69 392681e, head rechecked.
-  Markers/CACHE 0.70.
+  advances once. Markers/CACHE 0.71.

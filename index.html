@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.70-->
+<!--PROWESS_VERSION:0.71-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -592,7 +592,7 @@ CARDS.forEach(c=>{c.card=asset(c.card);c.face=asset(c.face);});
    function URL, Sophia's Level 1 date accepts free-text answers
    (scripted lines remain as tappable suggestions and as the
    fallback). Empty = scripted only, the game as shipped before. */
-const PROWESS_AI_URL='';
+const PROWESS_AI_URL='https://us-central1-modals-270fa.cloudfunctions.net/prowessDate';
 const QUESTIONS = [
  {q:"What would you say is your best quality when it comes to dating?",
   a:["I'm a great conversationalist and can keep the chat flowing effortlessly.","I'm very attentive and always make sure my partner feels valued and heard.","I love planning fun and adventurous dates that keep things exciting.","I prioritize honesty and loyalty in all my relationships."], good:1,
@@ -1273,7 +1273,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.70';
+const GAME_VERSION='0.71';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

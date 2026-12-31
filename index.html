@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.31-->
+<!--PROWESS_VERSION:0.32-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -492,7 +492,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.31';
+const GAME_VERSION='0.32';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{
@@ -559,6 +559,10 @@ document.addEventListener('keydown', startMusic);
 /* Kill the track the moment the page goes away, so a refresh or the
    one-tap update reload never leaves the old copy playing under the new. */
 window.addEventListener('pagehide', stopMusic);
+let wasPlayingBeforeHide=false;
+document.addEventListener('visibilitychange',()=>{ const a=document.getElementById('bgm'); if(!a) return;
+  if(document.hidden){ wasPlayingBeforeHide = musicOn && !a.paused; a.pause(); }
+  else if(wasPlayingBeforeHide && musicOn){ a.play().catch(()=>{}); wasPlayingBeforeHide=false; } });
 window.addEventListener('beforeunload', ()=>{ const b=document.getElementById('bgm'); try{ b.pause(); }catch(e){} });
 
 function enterClub(){

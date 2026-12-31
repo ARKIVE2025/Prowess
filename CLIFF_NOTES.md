@@ -1603,3 +1603,25 @@ Locked composition (s-date):
   Cliff route text-only, crawlers need real binary in repo root.
   Luna: land share.jpg + swap og/twitter image + 1200/630 dims.
 - Markers/CACHE 0.79. Luna Groq/UI LOCK untouched.
+
+## 31 Dec 2026 — Cliff: v0.80 Google login + guest limit (D.L.)
+- D.L.: player uses Google login for tracking accounts; then
+  refined: "Guest can play but limited."
+- LIMIT CHOSEN: Guest = Level 1 MEET only. Clearing MEET as
+  guest hits CONNECT gate: sign in with Google to continue
+  THIS date + save progress/chips/choices, or end night as
+  guest. Google = full MEET/CONNECT/COMMIT.
+- Flow: ENTER -> login screen (Google / guest / account +
+  sign-out) -> 18+ -> Dealer premise. Install/how signed out.
+- Firebase Auth Google provider on shared project modals-270fa
+  (Luna Groq/XTRIX), public web config reused from XTRIX.
+  Popup, redirect fallback (standalone PWA/popup-blocked),
+  LOCAL persistence, account name/avatar shown, menu sign in/out.
+- Tracking: RUN.uid + RUN.guest in local choice log (no email
+  stored); guest runs merged to uid on sign-in (mergedToAccount).
+- CONSOLE STEPS if sign-in errors unauthorized/operation-not-
+  allowed: Firebase console modals-270fa -> Authentication ->
+  Sign-in method -> enable Google; Settings -> Authorized
+  domains -> add arkive2025.github.io. Until then gate shows
+  clear setup message and guest MEET still plays (no lockout,
+  no fake login). Luna Groq preserved. Markers/CACHE 0.80.

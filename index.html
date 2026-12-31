@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.55-->
+<!--PROWESS_VERSION:0.56-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -284,7 +284,8 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
    pick cards in ONE row on the felt at full size, bigger type and poses,
    and mouse hover affordances. */
 @media (min-width:900px) and (min-height:560px){
-  .screen{padding:26px 44px 118px}
+  .screen{padding:26px 44px 160px}
+  #s-greet{padding-bottom:176px}
   .btn{width:350px;font-size:20px;padding:16px 20px}
   .btn.small{font-size:16px}
   .card-q{font-size:33px;max-width:780px}
@@ -296,7 +297,9 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   .meter{max-width:250px;font-size:12px}
   #s-outside .sceneWrap{height:calc(100dvh - 112px);bottom:auto}
   .hitEnter{top:69%}
-  .hitInstall,.hitHow{top:80%}
+  .hitInstall,.hitHow{top:80%;height:6.5%;white-space:nowrap;font-size:clamp(11px,1.15vw,15px);padding:0 4px}
+  .hitInstall{left:5.5%;width:43%}
+  .hitHow{left:51.5%;width:43%}
   #s-pick .deck{flex-wrap:nowrap;max-width:1200px;gap:20px}
   #s-pick .dcard{width:172px}
   #s-pick .dcard.nc{width:154px}
@@ -704,7 +707,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.55';
+const GAME_VERSION='0.56';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

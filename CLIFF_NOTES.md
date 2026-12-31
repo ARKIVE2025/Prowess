@@ -1013,3 +1013,20 @@ Cliff — it's yours. Notes here stay append-only.
   bug.)
 - Built on Cliff's v0.54 d44acda, head rechecked at push
   time; nothing of his overwritten. Markers/CACHE 0.55.
+
+## 31 Dec 2026 — Luna: v0.56 desktop polish (from D.L.'s Chromebook screen)
+
+- D.L. shared his Chromebook view of v0.55. Bar overlap was
+  fixed, but INSTALL APP / HOW TO PLAY wrapped to two lines
+  with the second word clipped on his screen (ChromeOS text
+  renders wider than the test renderer), and the live check
+  caught the Dealer bar overlapping TO THE TABLE on the
+  welcome screen — my desktop block had cut the screens'
+  bottom padding below the phone value.
+- Fixes, desktop block only: pills locked to one line
+  (nowrap, window-scaled font, wider/taller pills); screen
+  bottom padding restored to 160px, welcome screen 176px.
+- Verified at his exact 1303x828 before pushing: pill text
+  single-line with clearance, TO THE TABLE fully above the
+  bar, both by measurement and by eye.
+- Built on v0.55 921260a, head rechecked. Markers/CACHE 0.56.

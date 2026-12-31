@@ -921,3 +921,19 @@ Cliff — it's yours. Notes here stay append-only.
 - assets/assets-17.js (clubBand + clubAmb data URIs, ~733KB),
   precached. Built on v0.49 07c8bad, head rechecked.
   Markers/CACHE 0.50.
+
+## 31 Dec 2026 — Cliff: v0.51 dealt cards on the player's table
+
+- D.L.: game wasn't utilizing the player's table when dealing;
+  cards floated up top instead of sitting on the red table
+  where the player plays.
+- Pick screen now has the player's red table (same red/gold
+  tableArc language as date screen) filling lower screen;
+  Dealer pose + title above, 5 dealt cards laid on the
+  tabletop in 3+2 rows with slight fan rotation, perspective
+  tilt and contact shadows. Full names, hint and Dealer
+  bubble clear of cards (scroll + bottom padding kept).
+- Date screen: chosen card lowered onto red table arc.
+  Opt-outs stay at door/entrance art (no table there).
+  Staging/flow untouched.
+- Built on v0.50 b40c04b, head rechecked. Markers/CACHE 0.51.

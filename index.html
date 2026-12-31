@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.50-->
+<!--PROWESS_VERSION:0.51-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -206,6 +206,23 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-pick{padding-bottom:156px}
 #installHelp .box img.dealerFace{width:84px;height:84px;object-fit:cover;object-position:top;border-radius:50%;border:3px solid #e8c37a;display:block;margin:0 auto 8px}
 #verLabel{right:auto;left:10px;bottom:auto;top:10px;z-index:7}
+
+/* v0.51 player's table (D.L.): dealt cards sit ON the red table, not floating up top */
+#s-pick{padding:10px 10px 148px}
+#s-pick .pickTable{position:absolute;left:-30%;right:-30%;bottom:-18vh;height:78vh;background:radial-gradient(ellipse at 50% 0%,#d21a28 0%,#9c101c 52%,#5f0a10 100%);border-top:5px solid #c9a24d;border-radius:50% 50% 0 0;box-shadow:inset 0 26px 44px rgba(255,120,110,.28),inset 0 -40px 70px rgba(0,0,0,.55),0 -18px 44px rgba(0,0,0,.5);z-index:0;pointer-events:none}
+#s-pick>*{position:relative;z-index:2}
+#s-pick .deck{margin-top:auto;gap:8px 12px;max-width:430px;transform:perspective(900px) rotateX(7deg);transform-origin:50% 100%}
+#s-pick .dcard{width:min(22.5vw,90px)}
+#s-pick .dcard.nc{width:min(20.5vw,82px)}
+#s-pick .dcard img{box-shadow:0 16px 22px rgba(0,0,0,.72),0 3px 0 rgba(0,0,0,.45)}
+#s-pick .cwrap:nth-child(1){transform:rotate(-4deg) translateY(4px)}
+#s-pick .cwrap:nth-child(2){transform:rotate(-1.5deg)}
+#s-pick .cwrap:nth-child(3){transform:rotate(2.5deg) translateY(3px)}
+#s-pick .cwrap:nth-child(4){transform:rotate(-2.5deg) translateY(2px)}
+#s-pick .cwrap:nth-child(5){transform:rotate(3.5deg) translateY(5px)}
+#s-pick .cap{background:rgba(20,4,6,.82)}
+#s-pick .note{margin-top:8px}
+#tableCard{bottom:19vh}
 </style></head>
 <body>
 <div id="app">
@@ -295,6 +312,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 
 <!-- CHOOSE DATE -->
 <section class="screen" id="s-pick">
+  <div class="pickTable" aria-hidden="true"></div>
   <img class="dealerPose" data-asset="dealerPose" alt="The Dealer deals" style="width:min(26vw,96px)">
   <p class="card-q">CHOOSE Your Date</p>
   <div class="deck" id="pickDeck"></div>
@@ -587,7 +605,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.50';
+const GAME_VERSION='0.51';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

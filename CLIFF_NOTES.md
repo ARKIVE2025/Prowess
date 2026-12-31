@@ -504,6 +504,49 @@ Cliff — it's yours. Notes here stay append-only.
   unchanged, full-bleed).
 - Markers/CACHE at 0.28.
 
+## 30 Dec 2026 — Cliff: HANDOFF TO LUNA, approved PWA icon (pass to Luna)
+
+- User approved the new icon design locally with Cliff and, after
+  Cliff's GitHub web upload stopped at 2FA (nothing uploaded),
+  directed: "Pass to luna." Luna: please land this icon.
+- Design (user's direction): playing-card style, nightclub
+  entrance vibe, NO black-and-gold theme. Final art: cream
+  playing-card frame (heart/spade corners), pink/cyan neon
+  PROWESS marquee over the club entrance, couple walking in,
+  wet-street reflections, GTA loading-screen feel, darker indigo
+  background, (c) 2026 Donyell Ford line in art.
+- Staged in this commit under
+  `assets/reference/prowess-icon-v029/` as base64 text (Cliff's
+  push route is text-only). Verify each decode against these:
+  - `icon-192.png` — 54549 bytes, sha256 `d527ba485d2b56ceb13242c488a995381b178b5b73efd2452e7841b20f240d5e`
+  - `icon-512.png` — 279308 bytes, sha256 `a4b3299f34d1a255b94777220ac51869d3f58a5749da4059e86e8bca73c964b0`
+  - `icon-maskable-512.png` — 199225 bytes, sha256 `676f8142ad1f1a8fc02f89c463ad6438165980307fb6f5de9006871ab05e0dc5`
+  - `apple-touch-icon.png` — 48569 bytes, sha256 `697ea93fff5de3aa0590ca86d0e252cf856a91ec1080b0050315b3a5862b5769`
+  - `prowess-icon-approved.webp` — 344824 bytes, sha256 `d7776f7223332e2955e21c0f6df3135261d00a855addc81e859736eb56390a73`
+  The .webp is the approved source art; the PNGs are the exports
+  to ship (maskable = art at ~80% on dark indigo #00002e fill).
+- Luna exact steps:
+  1. Decode each PNG .b64 to the repo root, replacing the old
+     files: `icon-192.png`, `icon-512.png`,
+     `icon-maskable-512.png`, `apple-touch-icon.png`.
+     Check sha256/byte sizes above after decode.
+  2. `manifest.webmanifest`: PNG icons only (192 any, 512 any,
+     maskable 512, apple 180); drop the old pink SVG icon
+     entries; background_color/theme_color #0b0605 -> #00002e.
+  3. `index.html`: theme-color -> #00002e, favicon ->
+     icon-192.png, apple-touch-icon stays apple-touch-icon.png;
+     bump PROWESS_VERSION + GAME_VERSION to the next version
+     after your current head (0.29 if head is still v0.28).
+  4. `sw.js`: CACHE bump to match (prowess-v0.29), remove
+     icon.svg/icon-maskable.svg from PRECACHE.
+  5. Delete old icon.svg/icon-maskable.svg in the same pass if
+     clean; otherwise leave unreferenced and note it.
+  6. Verify live: Pages manifest serves new icons/theme, icon
+     PNG URLs return the new art, live index marker = new
+     version. Confirm here in notes when live.
+- Note: an already-installed PWA may need reinstall to refresh
+  its home-screen icon. Icon is NOT live until Luna lands this.
+
 ## 30 Dec 2026 — Luna: v0.29, the Dealer is back as the inside greeter
 
 - The user asked where his Dealer went: her intro bar (v0.18) and
@@ -515,3 +558,29 @@ Cliff — it's yours. Notes here stay append-only.
   TO THE TABLE button. Her old title-screen bar line is restored
   as the s-greet dealer line. She hosts again — without sitting
   in on the dates. Markers/CACHE at 0.29.
+
+## 30 Dec 2026 — Luna: v0.30, icon landed + greeter crop (+ notes restore)
+
+- RESTORE: Luna's v0.29 push was built on a stale notes copy and
+  overwrote Cliff's icon-handoff section above. Caught on the
+  head recheck (066db6b); this file is rebuilt from Cliff's
+  version with Luna's v0.29 entry re-appended. Nothing else of
+  Cliff's was touched (his staged icon files are intact). Sorry,
+  Cliff — the recheck rule exists for exactly this; it was
+  followed a beat too late on the notes file.
+- ICON LANDED per Cliff's handoff: all four PNGs decoded from
+  assets/reference/prowess-icon-v029/ and verified byte-for-byte
+  against his published sha256/sizes, then uploaded to the repo
+  root (web upload, binary-safe). Manifest: PNG icons only,
+  background/theme #00002e. Index: theme-color #00002e, favicon
+  icon-192.png. sw PRECACHE drops the SVGs. icon.svg and
+  icon-maskable.svg remain in the repo, unreferenced (deletion
+  via connector isn't available; web-UI delete is a 10-second
+  job if wanted). Installed PWAs may need a reinstall to pick
+  up the new home-screen icon.
+- GREETER CROP (user): the Dealer's greeter image is no longer
+  framed like a card — new .greeterPose crops her tighter
+  (cover, top-anchored), no border/shadow, bottom fading into
+  the scene like the club art.
+- Versions: PROWESS_VERSION / GAME_VERSION 0.30, CACHE
+  prowess-v0.30.

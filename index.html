@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0b0605">
+<meta name="theme-color" content="#00002e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,10 +13,10 @@
 window.__installPrompt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__installPrompt=e;if(window.__showInstall)window.__showInstall();});
 </script>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.29-->
+<!--PROWESS_VERSION:0.30-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -172,6 +172,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   #s-outside .sceneWrap{left:50%;right:auto;transform:translateX(-50%);width:calc(100dvh * 0.563)}
   #s-outside{background-image:var(--asset-clubfull);background-size:cover;background-position:center}
 }
+.greeterPose{width:min(84vw,360px);aspect-ratio:5/5.1;object-fit:cover;object-position:top center;border:none;border-radius:0;box-shadow:none;margin-bottom:12px;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 99%);mask-image:linear-gradient(to bottom,#000 78%,transparent 99%)}
 </style></head>
 <body>
 <div id="app">
@@ -225,7 +226,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <section class="screen" id="s-greet">
   <div class="badges"><span>♛ PLAY MINDFULLY</span><span>KLEARA STUDIOS</span></div>
   <div class="sub">A GAME OF CARDS &amp; CHEMISTRY</div>
-  <img class="dealerPose" data-asset="a3" alt="The Dealer" style="width:min(62vw,250px)">
+  <img class="greeterPose" data-asset="a3" alt="The Dealer">
   <div class="speech" style="max-width:520px"><b>THE DEALER</b><br>You're in. I'll be running your table tonight — a few house questions first, then I deal. Answer honestly. The deck remembers.</div>
   <button class="btn" onclick="go('s-gender')">TO THE TABLE</button>
 </section>
@@ -491,7 +492,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.29';
+const GAME_VERSION='0.30';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{

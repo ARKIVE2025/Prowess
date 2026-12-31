@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.58-->
+<!--PROWESS_VERSION:0.59-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -278,6 +278,17 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 @keyframes patronBob{from{transform:translateX(-8px) translateY(0)}to{transform:translateX(9px) translateY(-7px)}}
 @media (prefers-reduced-motion:reduce){#bgImg,#app::before,#app::after,.patron{animation:none}}
 
+ /* v0.58 question readability (D.L., rebased on Luna v0.57): backdrop fades
+    once questions begin; intro/welcome stay full brightness. Dealer pose
+    edges feathered except s-date (UI LOCK, composition untouched). */
+ #bgImg{transition:filter .9s ease}
+ #questionScrim{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .9s ease;background:radial-gradient(ellipse at 50% 42%,rgba(5,2,18,.28),rgba(3,1,12,.72) 88%),linear-gradient(to bottom,rgba(3,1,12,.35),rgba(3,1,12,.62))}
+ #app.questionFade #bgImg{filter:brightness(.5) saturate(.8) blur(2.5px)}
+ #app.questionFade #questionScrim{opacity:1}
+ #app.questionFade::before{opacity:.28}
+ #app.questionFade::after{opacity:.45}
+ #s-gender .liveDealer,#s-life .liveDealer,#s-out .liveDealer,#s-pick .liveDealer,#s-why .liveDealer,#s-end .liveDealer,.greeterPose{-webkit-mask-image:radial-gradient(ellipse 88% 92% at 50% 42%,#000 58%,rgba(0,0,0,.82) 74%,transparent 98%),linear-gradient(to bottom,#000 82%,transparent 99%);-webkit-mask-composite:source-in;mask-image:radial-gradient(ellipse 88% 92% at 50% 42%,#000 58%,rgba(0,0,0,.82) 74%,transparent 98%),linear-gradient(to bottom,#000 82%,transparent 99%);mask-composite:intersect}
+
 /* v0.58: greeter is height-driven now that she is a cutout (width-driven made her too tall for the welcome column) */
 .greeterPose{height:min(38vh,370px);width:auto}
 /* v0.55 responsive desktop (D.L.): PC / Chromebook / tablet-landscape layout.
@@ -328,6 +339,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <body>
 <div id="app">
   <img id="bgImg" class="dim" alt="">
+  <div id="questionScrim" aria-hidden="true"></div>
 <div id="updBar" onclick="applyUpdate()"><b id="updTxt">NEW UPDATE — TAP TO UPDATE</b><div class="track" id="updTrack"><div class="prog" id="updProg"></div></div></div>
 <audio id="bgm" loop preload="auto" data-asset="a2"></audio>
 <audio id="clubBand" loop preload="auto" data-asset="clubBand"></audio>
@@ -549,6 +561,7 @@ const DEALER_LINES={
  's-why':"Before you sit down — tell me true.",
  's-end':"That's the hand. Shuffle up and play again whenever you're ready."};
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');
+  document.getElementById('app').classList.toggle('questionFade', ['s-gender','s-life','s-out'].includes(id));
   const bgEl=document.getElementById('bgImg'), A=window.PROWESS_ASSETS||{};
   if(bgEl){ const inside=['s-pick','s-why','s-date','s-mate','s-end'].includes(id);
     const want=inside?A.a38:A.clubfull;
@@ -711,7 +724,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.58';
+const GAME_VERSION='0.59';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

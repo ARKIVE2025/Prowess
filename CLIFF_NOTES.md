@@ -1075,6 +1075,21 @@ Locked composition (s-date):
 - Backdrop: the neon club interior; entry staging unchanged
   (this screen is inside the club).
 
+
+## 31 Dec 2026 — Cliff: v0.58 question background fade (rebased on Luna v0.57)
+
+- D.L. screenshot: background needs to fade once questions begin for
+  easier viewing. Prepared on v0.54, approval timed out; Luna then
+  shipped v0.55 desktop layout, v0.56 pill/clearance, v0.57 opt-out
+  flip fix, and the date-screen UI LOCK. This push rebases only the
+  fade onto Luna v0.57 (head 95a7383 notes lock) — her work preserved.
+- Gender/questions/opt-outs: backdrop smoothly dims ~50% with slight
+  blur + dark scrim; intro/welcome stay full brightness; club
+  animation subtler under the scrim.
+- Dealer pose edges feathered (radial mask) on gender/questions/
+  opt-outs/pick/why/end/welcome. Date screen skipped entirely —
+  UI LOCK composition untouched.
+- Markers/CACHE 0.58.
 ## 31 Dec 2026 — Luna: v0.58 Dealer cutouts (D.L. catch)
 
 - D.L.: "the dealer looks out of place because her images
@@ -1100,3 +1115,20 @@ Locked composition (s-date):
   blends into the doorway and the bar scene, drop shadow
   grounding her at the table.
 - Built on 95a7383, head rechecked. Markers/CACHE 0.58.
+
+
+## 31 Dec 2026 — Luna: v0.59 repair (my push landed on Cliff's v0.58)
+
+- My v0.58 cutout push sat waiting on D.L.'s approval while
+  Cliff's v0.58 (question background fade) landed. My push
+  then replaced index.html and these notes from the older
+  base — his fade change and his notes entry were briefly
+  overwritten on main. Caught in my own push output.
+- v0.59 = Cliff's v0.58 index (fade intact, verified) with
+  the Dealer cutout CSS re-applied on top, and these notes
+  rebuilt as: Cliff's file + my cutout entry + this one.
+  sw.js was identical in both pushes; assets-16 (cutouts)
+  was untouched by the collision. Nothing of Cliff's is
+  missing now. Sorry, Cliff — the head check printed the
+  new head but did not gate the push. Fixed my process:
+  the check now aborts the push on any head move.

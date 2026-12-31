@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.76-->
+<!--PROWESS_VERSION:0.77-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -428,6 +428,19 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 .bjShoe{display:flex;gap:8px;justify-content:center;align-items:center;margin:2px 0}
 .bjStake{display:inline-flex;align-items:center;gap:6px;background:rgba(20,4,6,.85);border:1px solid #ffd98a;border-radius:999px;padding:4px 14px;color:#ffd98a;font-size:12px;letter-spacing:.14em}
 @media (prefers-reduced-motion:reduce){.bjCard{animation:none}}
+
+/* v0.77 pick highlight (D.L.): tapped date card is clearly highlighted
+   BEFORE confirming — gold glow/lift/check pill, others dim slightly.
+   Only CHOOSE THIS DATE locks the pick. */
+#s-pick .dcard{transition:transform .35s ease,filter .35s ease}
+#s-pick .deck.hasPick .dcard:not(.picked){filter:brightness(.8) saturate(.85)}
+#s-pick .dcard.picked{transform:translateY(-14px) scale(1.09);z-index:5;filter:brightness(1.08)}
+#s-pick .dcard.picked img{border:3px solid #ffd98a;box-shadow:0 22px 34px rgba(0,0,0,.75),0 0 0 3px rgba(255,190,60,.85),0 0 34px 8px rgba(255,180,40,.75)}
+#s-pick .dcard.picked::after{content:'✓ SELECTED';position:absolute;top:-13px;left:50%;transform:translateX(-50%);z-index:6;background:linear-gradient(180deg,#ffe9b0,#e8b64c);color:#3a1c00;font-size:9.5px;font-weight:800;letter-spacing:.1em;padding:4px 9px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.6),0 0 18px rgba(255,190,60,.8);white-space:nowrap;pointer-events:none}
+#s-pick .cwrap.picked .cap{background:linear-gradient(180deg,#ffe9b0,#e8b64c);color:#3a1c00;font-weight:800;box-shadow:0 0 18px rgba(255,190,60,.65)}
+#s-pick .dcard:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
+@media (hover:hover) and (pointer:fine){#s-pick .dcard.picked:hover{transform:translateY(-16px) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){#s-pick .dcard{transition:none}#s-pick .dcard.picked{transform:none}}
 </style></head>
 <body>
 <div id="app">
@@ -540,7 +553,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <img class="liveDealer" data-asset="dealerPose" alt="The Dealer deals at your table">
   <p class="card-q">CHOOSE Your Date</p>
   <div class="deck" id="pickDeck"></div>
-  <p class="note">Tap a card to read their profile. You only get one chance to choose. Choose wisely.</p>
+  <p class="note">Tap a card to highlight it and read their profile. Nothing is locked until you confirm. You only get one chance to choose. Choose wisely.</p>
   <div id="pickBox"></div>
 </section>
 
@@ -904,7 +917,7 @@ let aiHistory=[];
 let l3Order=[], l3Idx=0, l3Correct=0, l3Answered=0;
 let missedMate=null, mateUsed=false, mateReason='';
 let playerFaith=null, playerCentral=null;
-let RUN=null, dealTime=0, lastTap=null;
+let RUN=null, dealTime=0, lastTap=null, highlightedPick=null; /* v0.77: highlighted != chosen; only CHOOSE confirms */
 function newRun(g){ RUN={t:Date.now(),deck:g,answers:{},eliminated:[],dealt:[],secondChance:[],taps:[],pick:null,why:null,outcome:null,corrections:pendingCorrections}; pendingCorrections=[]; }
 function saveRun(){ if(!RUN||RUN._saved) return; RUN._saved=true; try{ const runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]'); runs.push(RUN); localStorage.setItem('prowessRuns',JSON.stringify(runs.slice(-50))); }catch(e){} }
 function dealerInsight(){ try{ const runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]').filter(r=>r.pick); if(runs.length<2) return '';
@@ -1048,22 +1061,27 @@ function dealPick(){
   dealt = shuffle(survivors).slice(0,5);
   if(dealt.length<5){ const back=shuffle(pool.filter(c=>eliminated.has(c.id))); while(dealt.length<5 && back.length){ const c=back.pop(); dealt.push(c); if(RUN) RUN.secondChance.push(c.id); } }
   if(dealt.length===5 && Math.random()<0.25){ const ace=ACE_CARDS.find(c=>c.dates===(myGender==='M'?'F':'M')); dealt[Math.floor(Math.random()*5)]=ace; if(RUN) RUN.aceDealt=ace.id; }
-  dealTime=Date.now(); lastTap=null; if(RUN) RUN.dealt=dealt.map(c=>c.id);
+  dealTime=Date.now(); lastTap=null; highlightedPick=null; if(RUN) RUN.dealt=dealt.map(c=>c.id);
   const box=document.getElementById('pickBox'); box.innerHTML='';
   document.getElementById('pickDeck').innerHTML = dealt.map((c,i)=>`
-    <div class="cwrap"><div class="dcard${c.new?' nc':''}" style="animation-delay:${i*0.13}s" onclick="showProfile('${c.id}')">
+    <div class="cwrap" data-pick-wrap="${c.id}"><div class="dcard${c.new?' nc':''}" data-pick="${c.id}" role="button" tabindex="0" aria-pressed="false" aria-label="Highlight ${c.name}" style="animation-delay:${i*0.13}s" onclick="showProfile('${c.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showProfile('${c.id}')}">
       <div class="face"><img src="${c.card}"></div>
     </div><div class="cap">${c.name} — ${c.nick}</div></div>`).join('') || '<p class="card-q">Everyone opted out. Tough crowd.</p>';
   go('s-pick');
 }
 function showProfile(id){
   const now=Date.now(); if(RUN){ if(lastTap) lastTap.dwell=now-lastTap.t; lastTap={id:id,t:now}; RUN.taps.push(lastTap); }
+  highlightedPick=id;
+  const deck=document.getElementById('pickDeck'); if(deck) deck.classList.add('hasPick');
+  document.querySelectorAll('#pickDeck .dcard').forEach(el=>{ const on=el.dataset.pick===id; el.classList.toggle('picked',on); el.setAttribute('aria-pressed',on?'true':'false'); });
+  document.querySelectorAll('#pickDeck .cwrap').forEach(el=>el.classList.toggle('picked',el.dataset.pickWrap===id));
   const c=findCard(id);
   document.getElementById('pickBox').innerHTML = `
     <div class="profile" style="margin-top:14px"><b>${c.name} — “${c.nick}”</b><br>${c.profile}</div>
-    <button class="btn" onclick="chooseDate('${c.id}')">CHOOSE ${c.name.toUpperCase()}</button>`;
+    <button class="btn" onclick="chooseDate('${c.id}')">CHOOSE THIS DATE — ${c.name.toUpperCase()}</button>`;
 }
 function chooseDate(id){
+  if(highlightedPick!==id){ showProfile(id); return; } /* confirm only the highlighted card */
   const c=findCard(id); const now=Date.now();
   if(RUN){ if(lastTap) lastTap.dwell=now-lastTap.t; RUN.pick=id; RUN.pickPos=dealt.findIndex(x=>x.id===id); RUN.pickFaith=c.faith; RUN.acePicked=!!c.ace; RUN.aceRejected=!!(RUN.aceDealt&&!c.ace); RUN.timeToPick=now-dealTime; }
   document.getElementById('whyQ').textContent='What drew you to '+c.name+'?';
@@ -1754,7 +1772,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.76';
+const GAME_VERSION='0.77';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

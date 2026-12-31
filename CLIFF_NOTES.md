@@ -1555,3 +1555,20 @@ Locked composition (s-date):
   dealer hole face-down, totals DEALER/YOU, stake chips
   between hands, hit adds visibly, date card right stays.
 - Markers/CACHE 0.76. Luna Groq preserved.
+
+## 31 Dec 2026 — Cliff: v0.77 pick highlight (D.L.)
+
+- D.L.: when a date card is clicked for possible selection, it must
+  be highlighted so the user knows it is highlighted BEFORE
+  selecting.
+- Tap/click (or keyboard Enter/Space, aria-pressed) on a dealt
+  card: strong gold glow + lift/scale + "✓ SELECTED" pill + gold
+  name cap; other cards dim slightly; profile shows below.
+  Tapping another card moves the highlight. Highlighted is NOT
+  chosen — only the CHOOSE THIS DATE confirm button locks the
+  pick (chooseDate guards: confirming a non-highlighted card just
+  highlights it). Back stays locked after confirm, as before.
+- Choice data unchanged: profile taps already log highlights;
+  RUN.pick is still only the confirmed pick.
+- Blackjack-table pick composition, Luna Groq, date UI LOCK
+  preserved. Markers/CACHE 0.77.

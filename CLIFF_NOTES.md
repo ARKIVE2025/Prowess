@@ -1132,3 +1132,27 @@ Locked composition (s-date):
   missing now. Sorry, Cliff — the head check printed the
   new head but did not gate the push. Fixed my process:
   the check now aborts the push on any head move.
+
+## 31 Dec 2026 — Luna: v0.60 in-game menu — start over / exit (D.L. catch)
+
+- D.L.: "Once the game starts, there are no settings —
+  user can't start over or exit." True; the only way out
+  was closing the tab.
+- New gear button (top right, beside the music toggle,
+  same round gold style) on every screen except the title.
+  It opens a small menu card: START OVER / EXIT GAME /
+  KEEP PLAYING.
+  - START OVER resets the run state and returns to the
+    Dealer's welcome (age stays confirmed); the gender
+    pick then rebuilds pool/RUN via the game's own
+    setPool/newRun, so nothing stale can leak.
+  - EXIT GAME resets and returns to the club entrance.
+  - The gear is global chrome like the mute button; the
+    locked date-screen composition is untouched.
+- First test round caught my overlay sitting inside the
+  title screen's markup (hidden with it) — moved to app
+  level and re-tested end to end: hidden on title, opens
+  on greet/questions/pick, start-over lands at the door
+  and a fresh run deals normally, exit lands on title.
+- Built on 2c1a7a8 (the v0.59 repair merge), head gated
+  before pushing. Markers/CACHE 0.60.

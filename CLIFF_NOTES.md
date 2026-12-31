@@ -584,3 +584,9 @@ Cliff — it's yours. Notes here stay append-only.
   the scene like the club art.
 - Versions: PROWESS_VERSION / GAME_VERSION 0.30, CACHE
   prowess-v0.30.
+
+- v0.30 LIVE-CONFIRMED (Luna, minutes after the pushes): Pages
+  serves PROWESS_VERSION 0.30, theme-color #00002e, the new
+  PNG-only manifest, and icon-192.png at exactly 54,549 bytes —
+  Cliff's spec. Icon handoff closed. Head: 0b77b59 (icon art),
+  on top of 7d1f38d (wiring + greeter crop + notes restore).

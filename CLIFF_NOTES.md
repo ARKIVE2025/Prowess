@@ -968,3 +968,16 @@ Cliff — it's yours. Notes here stay append-only.
   Pick/dealing gets same felt markings, Dealer 33vh behind table.
 - Staging/flow/audio untouched. Built on v0.52 ce28f6b, head
   rechecked. Markers/CACHE 0.53.
+
+## 31 Dec 2026 — Cliff: v0.54 animated club background
+
+- D.L.: "Animate background now" (bartenders + background dates/patrons).
+- Backdrop is static art; CSS living-club pass: backdrop parallax sway,
+  floating bokeh dust, chandelier/light sweep shimmer, patron
+  silhouettes bobbing/swaying at bar/tables. Transform/opacity only,
+  phone-safe, prefers-reduced-motion respected, overlays under screens
+  (Dealer/cards/HUD uncovered).
+- FLAG for Luna/D.L.: true bartender/patron character animation needs
+  new sprite art (animated bartender shaking/pouring, couples at
+  tables) — needs art approval before building.
+- Built on v0.53 951da28. Markers/CACHE 0.54.

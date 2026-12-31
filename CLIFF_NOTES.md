@@ -1754,3 +1754,23 @@ Locked composition (s-date):
 - Old Valentina art a27 remains in assets-9.js, now unreferenced —
   cleanup flagged for Luna (snapshot push cannot delete/trim it).
 - Markers/CACHE 0.88.
+
+## 31 Dec 2026 — Cliff: v0.89 answer screen + chips escrow/stack (D.L.)
+- D.L. screenshot Tanya L1: date card buried behind answers, shield
+  clipped, Dealer line stale "Draw a card" while answering,
+  ATTRACTION0% cramped, Tanya third-person first question. Plus
+  "chips are not stacking anymore" clarified: amount not increasing.
+- Answer beat layout: answers narrower/left, date card visible right
+  above felt, shield clear top-left, phone+desktop; Dealer line per
+  beat (draw / answering read-her+bet / reaction).
+- All 40 unique first questions audited to first-person voice
+  (37 rewritten; sophia/emily/mia already first-person).
+- Chips root cause: bet was never escrowed — balance never moved at
+  bet time and win credited only +bet with no visible payout, so
+  winnings read as not crediting. Now placeBet escrows (10 bet 3 ->
+  7, stack in center), lean-in pays double back (-> 13, net +3),
+  ok pushes bet back, pull-back forfeits. Event/blackjack/buyback/
+  Ace payouts all drawChips(delta) with floating +/- and pop.
+- Chip stack visual restored: stacked discs in HUD grow/shrink with
+  balance, bet stack in bet bar, reaction felt stack pill.
+- Markers/CACHE 0.89.

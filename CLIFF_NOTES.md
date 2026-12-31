@@ -1572,3 +1572,21 @@ Locked composition (s-date):
   RUN.pick is still only the confirmed pick.
 - Blackjack-table pick composition, Luna Groq, date UI LOCK
   preserved. Markers/CACHE 0.77.
+
+## 31 Dec 2026 — Cliff: v0.78 why-pick screen REMOVED (D.L.)
+
+- D.L. screenshot "What drew you to Chloe?": "This wasn't
+  supposed to be in game. Its part of our data tracking that
+  system added as part of game." Correct — the why-pick question
+  was a Cliff choice-data addition (v0.36), never D.L.'s design.
+- Player-facing why screen removed entirely: CHOOSE THIS DATE
+  goes straight to the date. No s-why section/line/staging left.
+- Choice data stays SILENT/internal: inferWhyPick() infers the
+  why from behavior only — profile taps/dwell, highlight changes,
+  time-to-pick, faith/lifestyle match, look-first tap pattern —
+  stored as RUN.whyPick + RUN.whyInferred (scores/signals) in the
+  local log. Dealer report insight may use the inferred pattern;
+  the date never quotes an answer the player was not asked, and
+  the report no longer prints "You picked for:".
+- Privacy note kept: HOW TO PLAY + report footer (choices stay
+  on this device). Markers/CACHE 0.78. Luna Groq preserved.

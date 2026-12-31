@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.68-->
+<!--PROWESS_VERSION:0.69-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -494,8 +494,8 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   </div>
   <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px">
     <button class="btn backBtn" onclick="backFromOut()">← BACK</button>
-    <button class="btn" id="outSkip" onclick="skipOut()">SKIP — DON'T HEAR THEM OUT</button>
     <button class="btn" id="outContinue" onclick="nextLife()">CONTINUE</button>
+    <button class="btn" id="outSkip" onclick="skipOut()">SKIP — DON'T HEAR THEM OUT</button>
   </div>
 </section>
 
@@ -1262,7 +1262,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.68';
+const GAME_VERSION='0.69';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

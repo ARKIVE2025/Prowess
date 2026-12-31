@@ -1379,3 +1379,12 @@ Locked composition (s-date):
   --project modals-270fa — then Luna wires the URL in a
   follow-up version and Sophia goes live.
 - Built on v0.67 e93ecc9, head gated. Markers/CACHE 0.68.
+
+## 31 Dec 2026 — Cliff: v0.69 opt-out button order (D.L.)
+
+- D.L. screenshot: "Skip needs to be under hear them out."
+- Opt-out screen order now: BACK, HEAR THEM OUT FIRST /
+  CONTINUE, then SKIP — DON'T HEAR THEM OUT under it.
+  DOM order swap only; behavior/logging unchanged.
+- Rebased on Luna v0.68 Groq date proof (95ea32e),
+  untouched. Markers/CACHE 0.69.

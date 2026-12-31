@@ -592,7 +592,7 @@ CARDS.forEach(c=>{c.card=asset(c.card);c.face=asset(c.face);});
    function URL, Sophia's Level 1 date accepts free-text answers
    (scripted lines remain as tappable suggestions and as the
    fallback). Empty = scripted only, the game as shipped before. */
-const PROWESS_AI_URL='https://us-central1-modals-270fa.cloudfunctions.net/prowessDate';
+const PROWESS_AI_URL='';
 const QUESTIONS = [
  {q:"What would you say is your best quality when it comes to dating?",
   a:["I'm a great conversationalist and can keep the chat flowing effortlessly.","I'm very attentive and always make sure my partner feels valued and heard.","I love planning fun and adventurous dates that keep things exciting.","I prioritize honesty and loyalty in all my relationships."], good:1,
@@ -1163,11 +1163,22 @@ function finishLevel3(){
       date.name.toUpperCase());
   }
 }
+let _sayNext=null;
 function say(txt, next, who){
   document.getElementById('dateSpeechBox').style.display='block';
   document.getElementById('spkName').textContent=who||'THE DEALER';
   document.getElementById('dateSpeech').textContent=txt;
-  document.getElementById('dateBody').innerHTML=`<button class="btn small" onclick='(${next.toString()})()'>CONTINUE</button>`;
+  /* Store the callback instead of embedding its source in onclick:
+     callbacks containing single quotes (e.g. 'THE DEALER') truncated
+     the attribute and left CONTINUE dead (D.L. stall, Dec 31). */
+  _sayNext=(typeof next==='function')?next:null;
+  document.getElementById('dateBody').innerHTML='<button class="btn small" id="sayContinue" onclick="sayContinue()">CONTINUE</button>';
+}
+function sayContinue(){
+  const next=_sayNext; _sayNext=null;
+  const btn=document.getElementById('sayContinue');
+  if(btn) btn.disabled=true;
+  if(next) next();
 }
 const OUT_RESPONSES = {
  smokeYes:{ promise:"Baby, I've heard that record before — and it always skips. You shouldn't have to change for me, and I'm not asking you to.", smooth:"One drink won't change the smoke on your clothes, sugar. But you're sweet for offering.", grace:"Now that? That's class. Somebody raised you right — I hope she finds you." },

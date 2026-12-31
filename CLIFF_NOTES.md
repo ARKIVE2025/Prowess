@@ -1389,24 +1389,22 @@ Locked composition (s-date):
 - Rebased on Luna v0.68 Groq date proof (95ea32e),
   untouched. Markers/CACHE 0.69.
 
-## 31 Dec 2026 — Luna: v0.70 Sophia is LIVE (prowessDate deployed + wired)
+## 31 Dec 2026 — Cliff: v0.70 CONTINUE stall fix (D.L. catch)
 
-- D.L. deployed prowessDate from his Cloud Shell (Luna
-  drove his browser): "Deploy complete!", function at
-  https://us-central1-modals-270fa.cloudfunctions.net/prowessDate
-  (us-central1; GROQ_API_KEY access granted from the
-  existing project secret — nothing new entered).
-- One snag on the way: the repo had no firebase.json
-  (Luna's omission in v0.68). The deploy used the short
-  form {"functions":{"source":"functions"}}; that exact
-  file is now in the repo at backend/date/firebase.json.
-- Smoke test before wiring: real Groq reply in ~1s —
-  in character, delta +45 for a strong answer.
-- PROWESS_AI_URL now holds the function address. Sophia's
-  Level 1 date is live: free-text answers converse, the
-  scripted lines remain as suggestions and fallback.
-  Other dates and Levels 2/3 stay scripted.
-- (Version note: first cut was numbered 0.69; Cliff's
-  opt-out button-order build took 0.69 while this was in
-  flight, so the wiring ships as 0.70 on top of it.)
-- Built on v0.69 392681e, head gated. Markers/CACHE 0.70.
+- D.L. stalled Level 2 CONNECT (Sophia reaction, 80%, 2/3
+  glasses): CONTINUE tap did nothing.
+- Root cause: say() embedded the next-step callback source
+  into a single-quoted onclick='...' attribute. Callbacks
+  containing single quotes ('THE DEALER' halfway/finish
+  lines, apostrophes in endings) truncated the attribute,
+  leaving a broken handler. Plain afterAnswer() callbacks
+  worked, which hid it until the Level 2 halfway line.
+- Fix: say() stores the callback (_sayNext); button calls
+  sayContinue(), which clears + disables before advancing
+  (no double-advance). Fixes L1/L2/L3 reaction continues,
+  halfway lines, level transitions, opt-out and endings.
+  Attraction/glasses untouched. Luna v0.68 Groq untouched.
+- Validated: JS syntax all inline scripts + sw.js; Node
+  simulation reaction -> halfway -> next cards, double-tap
+  advances once. Built on v0.69 392681e, head rechecked.
+  Markers/CACHE 0.70.

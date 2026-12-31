@@ -1,4 +1,4 @@
-/* PROWESS service worker — v0.70
+/* PROWESS service worker — v0.69
    Bump CACHE with every game version (keep in step with
    PROWESS_VERSION / GAME_VERSION in index.html).
    index/navigation is NETWORK-FIRST so the in-game one-tap

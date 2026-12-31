@@ -1307,3 +1307,33 @@ Locked composition (s-date):
   glasses/attraction drain + bartender save, L1 fail ->
   opt-out). Built on v0.65 7ee822d, head rechecked.
   Markers/CACHE 0.66.
+
+## 31 Dec 2026 — Cliff: v0.67 Level 3 COMMIT immersive (D.L.)
+
+- D.L. approved completing the 3-level date night. Groq = Luna
+  handles — no Groq/API keys added by Cliff.
+- Gate: clear Level 2 CONNECT (attraction >=70, glasses remain)
+  -> Dealer transition, lights lowest/warmest, band/ambience
+  hush further (0.11->0.06 / 0.06->0.025, crowd near-silent),
+  LEVEL 3 · COMMIT HUD. Date UI LOCK composition preserved —
+  immersion via light/audio/reactions only, no redesign.
+- Level 3: 4 real-life cards drawn from shared 8-question pool
+  (conflict repair, money/bills, family boundaries, kids/
+  future, faith under pressure, loyalty/temptation, hard-season
+  support, home/legacy) — all 40 dates playable, tailored by
+  date faith + player door answers + why-pick (date remembers).
+  Higher stakes: lean-in +15 / ok +2 (safe does not commit) /
+  pull-back -15 and -1 glass; reactions, glass shake, clink/
+  thud/heartbeat, Dealer coaching + halfway COMMIT line.
+  Glasses empty ends; bartender save rules intact.
+- Endings: attraction >=85 + glasses -> MATE — SECOND DATE
+  (date final line, Dealer verdict, why-pick vs outcome
+  insight). Below -> WALKED AT COMMIT with reason. Report shows
+  level reached, deep + commit answers landed, why-pick.
+- Choice data: RUN.levelReached=3, RUN.l3Answers (q/answer/
+  score), RUN.l3Correct. HOW TO PLAY: 3 levels complete,
+  "coming" removed.
+- JS syntax validated all scripts; pool integrity + gate math
+  simulated in Node (best from 70 -> mate 100, ok-only 70 ->
+  walks 78, mixed -> mate, bad -> walks). Built on v0.66
+  918084f, head rechecked. Markers/CACHE 0.67.

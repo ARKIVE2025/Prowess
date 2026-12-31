@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.66-->
+<!--PROWESS_VERSION:0.67-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -385,6 +385,10 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #tableCard.pull{transform:rotate(9deg) translate(10px,6px) scale(.96);filter:brightness(.78) saturate(.8)}
 .glasses.shake{animation:glassShake .5s ease}
 @keyframes glassShake{0%,100%{transform:none}20%{transform:translateX(-4px) rotate(-3deg)}45%{transform:translateX(4px) rotate(3deg)}70%{transform:translateX(-3px)}}
+#app.level3 #bgImg{filter:brightness(.52) sepia(.38) saturate(1.18)}
+#app.level3::after{opacity:.45}
+#app.level3 #s-date .speech{box-shadow:0 12px 30px rgba(0,0,0,.65),0 0 34px rgba(255,120,40,.5)}
+.qcard.commit{border-color:#ffb46b;box-shadow:0 16px 26px rgba(0,0,0,.8),0 0 26px rgba(255,60,40,.7),inset 0 0 0 2px rgba(255,180,107,.5)}
 @media (prefers-reduced-motion:reduce){.glasses.shake{animation:none}#tableCard{transition:none}}
 </style></head>
 <body>
@@ -421,7 +425,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <p>1. Confirm you're over 18, then choose who you're dating.</p>
     <p>2. Answer 4 lifestyle questions honestly. Every answer can cost you a date — their card flips and they're out.</p>
     <p>3. Five dates are dealt from the shuffled deck. Tap a card to read their profile. You get <b>one</b> pick. Choose wisely.</p>
-    <p>4. Date night has 3 levels: <b>Level 1 MEET</b>, <b>Level 2 CONNECT</b>, <b>Level 3 COMMIT</b>. Draw question cards and answer well — good answers raise the Attraction Meter, bad ones cost a champagne glass (you have 3). Clear Level 1 and the lights go lower: Level 2 asks the deeper questions. Level 3 is coming.</p>
+    <p>4. Date night has 3 levels: <b>Level 1 MEET</b>, <b>Level 2 CONNECT</b>, <b>Level 3 COMMIT</b>. Draw question cards and answer well — good answers raise the Attraction Meter, bad ones cost a champagne glass (you have 3). Clear Level 1 and the lights go lower: Level 2 asks the deeper questions. Clear that and Level 3 COMMIT tests real life — conflict, money, family, loyalty. Clear all three and you have earned a mate.</p>
     <p>5. Lose all 3 and the bartender gives you one more shot. Once. Win your date over before they opt out.</p>
     <p style="font-size:11px;opacity:.75">Club band: "Piano Hop Jazz Something" by Antti Luode (CC BY 3.0). Club ambience: "Cafe ambiance" by Marble Toast (CC0).</p>
   </div>
@@ -633,6 +637,62 @@ const DEEP_QUESTIONS=[
   ok:"Simple and stable has its own beauty. I could see that.",
   bad:"Rich and unbothered leaves no room for anybody. I won't be a detail in your life."}
 ];
+
+/* Level 3 COMMIT pool (v0.67): real-life tests, shared deck for all
+   40 dates, tailored by date faith/lifestyle + door answers + why-pick.
+   score 2=lean in (+15), 1=ok (+2, safe does not commit), 0=pull back (-15, -1 glass). */
+const COMMIT_QUESTIONS=[
+ {id:'repair',q:"We had a real fight last night — words neither of us can take back. It's morning. What do you do first?",
+  a:[["I own my part before I defend it, then I come to you to repair — same day, no cold war.",2],["I give us both space, then check in when things cool down.",1],["I wait for you to apologize first. I wasn't the only one wrong.",0]],
+  good:"Repair over pride. That's the whole game, right there — most people never learn it.",
+  ok:"Space is fine. Silence that stretches into days is not. Remember the difference.",
+  bad:"Waiting to be chased after a fight? That's how couples become roommates, then strangers."},
+ {id:'bills',q:"{door}Rent is due, the car needs work, and we're short this month. How do we handle money when it's real?",
+  a:[["One table, one plan — every bill and balance out in the open, we decide together what moves.",2],["We split what's fair and talk before either of us spends big.",1],["Money is my business. I'll handle my side, you handle yours, no questions.",0]],
+  good:"Open books, one team. Money breaks couples who hide — it bonds couples who plan.",
+  ok:"Fair and talking is a start. Just know 'fair' gets tested when one of us earns less.",
+  bad:"Separate money, separate lives. I've seen where that road ends."},
+ {id:'boundaries',q:"Your family loves you — and has opinions about us. Where's the line when they push?",
+  a:[["I honor my family, but our home makes its own decisions. I protect us without disrespecting them.",2],["I'd hear them out, then decide with you privately.",1],["Family comes first, always. You'd have to understand that.",0]],
+  good:"Honor without surrender. That's a grown boundary — I can build inside that.",
+  ok:"Deciding together is right. Just make sure 'privately' doesn't become 'eventually.'",
+  bad:"If your family outranks your partner, there is no partner. There's a guest."},
+ {id:'kidsFuture',q:"{door}Kids, timing, the shape of a family — where do you honestly stand, not where you think I want you?",
+  a:[["Honestly: I want a family built on purpose, and I'd plan the timing with you, not spring it on you.",2],["I'm open to it when life is stable. I'd rather build right than build fast.",1],["Kids, no kids — whatever happens, happens. I don't plan that stuff.",0]],
+  good:"On purpose, together. That's how families are supposed to start.",
+  ok:"Stable first is wisdom. Just don't let 'stable' become a moving target forever.",
+  bad:"'Whatever happens' is how people end up raising kids with strangers. I plan my life."},
+ {id:'faithPressure',q:"{door}Life hits hard — loss, pressure, a season where faith costs you something. What holds you?",
+  a:[["My faith holds me when feelings don't. I pray, I stay honest, and I don't walk away from either of us.",2],["I lean on the people I trust and take it one day at a time.",1],["Honestly, when it gets that hard, I check out until it passes.",0]],
+  good:"*quiet* That's the answer I was listening for. Anybody believes in the sunshine.",
+  ok:"Leaning on people is human. Just lean toward me too, not only away.",
+  bad:"Checking out in the hard season means I carry it alone. I won't sign up for that."},
+ {id:'temptation',q:"{why}We're solid — and somebody from your past slides back in, interested. What happens?",
+  a:[["Nothing to hide: I shut it down and I tell you it happened. Loyalty is what I do when you can't see me.",2],["I ignore it and keep my distance. No need to start drama over nothing.",1],["I'd hear them out. It's just talking — you'd have to trust me.",0]],
+  good:"Shut down and told. That's loyalty with receipts — yes.",
+  ok:"Distance is good. Telling me is better. Secrets grow in the dark.",
+  bad:"'Just talking' is where it always starts. You just told me who you are."},
+ {id:'hardSeason',q:"I lose my job. Or I get sick. Six hard months where I can't carry my half. Who are you then?",
+  a:[["I'm your partner, not your audience. I carry more, I don't keep score, and we come out of it together.",2],["I'd do my best to support you while we figure out a plan.",1],["I'd need you to get back on your feet fast. I can't carry two people.",0]],
+  good:"No scorekeeping. That's not romance — that's covenant. I'm listening with my whole heart.",
+  ok:"'My best' with a plan — I'll take honest over heroic.",
+  bad:"Fast or else? Then love here is conditional on my income. Noted."},
+ {id:'legacy',q:"{why}Last one. A home, a name, something that outlives us — what are we actually building?",
+  a:[["A peaceful home, honest money, faith lived out loud, and kids — ours or mentored — who know they were loved on purpose.",2],["A stable home and a good life we can be proud of, step by step.",1],["Comfort. Nice things, no stress, enjoy it while it lasts.",0]],
+  good:"*takes your hand across the table* Then we're building the same thing. I knew it at the door — I just needed to hear you say it.",
+  ok:"Step by step builds houses. Vision builds homes. We'll work on the vision.",
+  bad:"Comfort fades. If that's the whole blueprint, there's no room in it for a legacy — or for me."}
+];
+function whyMemory(){
+  if(RUN&&RUN.why) return 'You told the Dealer you picked me for '+RUN.why.toLowerCase()+'. ';
+  return '';
+}
+function commitQuestionText(Q){
+  let t=Q.q.replace('{door}',doorMemory()).replace('{why}',whyMemory());
+  if(Q.id==='faithPressure'&&date&&date.faith&&date.faith!=='none') t+=' My '+FAITH_NAMES[date.faith]+' faith is not decoration — it carries me.';
+  if(Q.id==='kidsFuture'&&RUN&&RUN.answers&&RUN.answers.kidsYes) t+=' And I know you already have kids — that matters in this answer.';
+  return t;
+}
 const FAITH_NAMES={christian:'Christian',muslim:'Muslim',jewish:'Jewish',hindu:'Hindu',buddhist:'Buddhist',spiritual:'Spiritual',none:'no set faith'};
 function doorMemory(){
   const bits=[];
@@ -678,6 +738,7 @@ let pool=[], dealt=[], eliminated=new Set(), lifeIdx=0, pendingOut=[], myGender=
 let lifeAnswers=[], doorLocked=false, pendingCorrections=[];
 let date=null, attraction=0, glasses=3, bartenderUsed=false, qOrder=[], qIdx=0, correctCount=0;
 let dateLevel=1, l2Order=[], l2Idx=0, l2Correct=0, l2Answered=0;
+let l3Order=[], l3Idx=0, l3Correct=0, l3Answered=0;
 let missedMate=null, mateUsed=false, mateReason='';
 let playerFaith=null, playerCentral=null;
 let RUN=null, dealTime=0, lastTap=null;
@@ -849,8 +910,9 @@ function answerWhy(id,why){ if(RUN) RUN.why=why; startDate(id); }
 function startDate(id){
   date=CARDS.find(x=>x.id===id); attraction=0; glasses=3; bartenderUsed=false; correctCount=0;
   dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0;
-  document.getElementById('app').classList.remove('level2'); updateLevelTag();
-  if(RUN){ RUN.levelReached=1; RUN.l2Answers=[]; }
+  l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0;
+  document.getElementById('app').classList.remove('level2','level3'); updateLevelTag();
+  if(RUN){ RUN.levelReached=1; RUN.l2Answers=[]; RUN.l3Answers=[]; }
   qOrder=shuffle(QUESTIONS.map((_,i)=>i)); qIdx=0;
   document.getElementById('dateFace').src=date.face;
   const tc=document.getElementById('tableCard');
@@ -864,7 +926,7 @@ function drawGlasses(){
   document.getElementById('glasses').innerHTML=[0,1,2].map(i=>`<img src="${window.PROWESS_ASSETS.a37}" class="${i<glasses?'':'lost'}">`).join('');
 }
 function updateMeter(){ document.getElementById('mFill').style.width=attraction+'%'; const mp=document.getElementById('mPct'); if(mp) mp.textContent=attraction+'%'; }
-function updateLevelTag(){ const el=document.getElementById('levelTag'); if(el) el.textContent=dateLevel===2?'LEVEL 2 · CONNECT':'LEVEL 1 · MEET'; }
+function updateLevelTag(){ const el=document.getElementById('levelTag'); if(el) el.textContent=dateLevel===3?'LEVEL 3 · COMMIT':dateLevel===2?'LEVEL 2 · CONNECT':'LEVEL 1 · MEET'; }
 function dealerCoach(txt){ const el=document.getElementById('dealerLine'); if(el) el.textContent=txt; }
 function reactCue(score){
   const tc=document.getElementById('tableCard');
@@ -888,11 +950,21 @@ function clinkSound(score){
   }catch(e){}
 }
 function drawQCards(){
-  const deep=dateLevel===2;
-  document.getElementById('dateBody').innerHTML='<p class="note">'+(deep?'Level 2 · CONNECT — draw a deeper card':'Draw a question card')+'</p><div class="qcards">'+
-    [0,1,2].map(i=>`<div class="qcard${deep?' deep':''}" onclick="ask()"></div>`).join('')+'</div>';
+  const deep=dateLevel===2, commit=dateLevel===3;
+  document.getElementById('dateBody').innerHTML='<p class="note">'+(commit?'Level 3 · COMMIT — draw a real-life card':deep?'Level 2 · CONNECT — draw a deeper card':'Draw a question card')+'</p><div class="qcards">'+
+    [0,1,2].map(i=>`<div class="qcard${commit?' commit':deep?' deep':''}" onclick="ask()"></div>`).join('')+'</div>';
 }
 function ask(){
+  if(dateLevel===3){
+    if(l3Idx>=l3Order.length){ finishLevel3(); return; }
+    const Q=COMMIT_QUESTIONS[l3Order[l3Idx]];
+    document.getElementById('dateSpeechBox').style.display='block';
+    document.getElementById('spkName').textContent=date.name.toUpperCase();
+    document.getElementById('dateSpeech').textContent='“'+commitQuestionText(Q)+'”';
+    document.getElementById('dateBody').innerHTML = shuffle(Q.a.map((x,i)=>[x[0],i])).map(x=>
+      `<button class="ans" onclick="answerCommit(${x[1]})">${x[0]}</button>`).join('');
+    return;
+  }
   if(dateLevel===2){
     if(l2Idx>=l2Order.length){ finishLevel2(); return; }
     const Q=DEEP_QUESTIONS[l2Order[l2Idx]];
@@ -914,6 +986,7 @@ function ask(){
 function afterAnswer(nextFn){
   if(dateLevel===1 && qIdx>=qOrder.length) finish();
   else if(dateLevel===2 && l2Idx>=l2Order.length) finishLevel2();
+  else if(dateLevel===3 && l3Idx>=l3Order.length) finishLevel3();
   else drawQCards();
 }
 function answer(i){
@@ -973,11 +1046,58 @@ function startLevel2(){
   document.getElementById('dateSpeechBox').style.display='none';
   drawQCards();
 }
+function answerCommit(i){
+  const Q=COMMIT_QUESTIONS[l3Order[l3Idx]]; l3Idx++; l3Answered++;
+  const score=Q.a[i][1];
+  if(RUN){ RUN.l3Answers=RUN.l3Answers||[]; RUN.l3Answers.push({q:Q.id,answer:Q.a[i][0],score:score}); }
+  if(score===2){ l3Correct++; attraction=Math.min(100,attraction+15); }
+  else if(score===1){ attraction=Math.min(100,attraction+2); }
+  else { attraction=Math.max(0,attraction-15); glasses--; drawGlasses(); }
+  updateMeter(); reactCue(score);
+  const line=(score===2?Q.good:score===1?Q.ok:Q.bad)+dateFlavor(score);
+  dealerCoach(score===2?'That is commitment talking. Stay right there.':score===1?'Safe. Level 3 rewards the whole truth, darling.':'That glass cost more here. So did that answer.');
+  if(glasses<=0 && !bartenderUsed){
+    bartenderUsed=true; glasses=1; drawGlasses();
+    say(line+" The bartender slides you one last glass. \"One more shot. Make it count.\"",
+      ()=> afterAnswer(), date.name.toUpperCase());
+  } else if(glasses<=0){
+    say(line, ()=> optOut(), date.name.toUpperCase());
+  } else if(l3Answered===2 && l3Idx<l3Order.length){
+    say(line, ()=> say("Halfway through COMMIT. The crowd is gone quiet — this is the part of the night that decides what morning looks like.", ()=> drawQCards(), 'THE DEALER'), date.name.toUpperCase());
+  } else {
+    say(line, ()=> afterAnswer(), date.name.toUpperCase());
+  }
+}
+function startLevel3(){
+  dateLevel=3; l3Order=shuffle(COMMIT_QUESTIONS.map((_,i)=>i)).slice(0,4); l3Idx=0; l3Correct=0; l3Answered=0;
+  if(RUN) RUN.levelReached=3;
+  document.getElementById('app').classList.add('level3'); updateLevelTag();
+  try{ const band=document.getElementById('clubBand'), amb=document.getElementById('clubAmb');
+    if(band&&!band.paused) fadeTo(band,0.06,2500);
+    if(amb&&!amb.paused) fadeTo(amb,0.025,2500); }catch(e){}
+  dealerCoach('Level 3 · COMMIT. Real life, real stakes. Answer like a partner, not a prospect.');
+  document.getElementById('dateSpeechBox').style.display='none';
+  drawQCards();
+}
 function finishLevel2(){
   if(attraction>=70 && glasses>0){
-    end("LEVEL 2 CLEARED!", `${date.name} holds your gaze as the band softens. “You didn't just charm me — you connected with me.” The Dealer smiles: “Level 3 · COMMIT is coming. Tonight, you earned the right to be tested by it.”`);
+    say(`Level 2 · CONNECT — cleared. ${date.name} is still holding your gaze, and the room just got quieter. Level 3 · COMMIT is not about charm anymore — conflict, money, family, loyalty. Real life. Show me who you are when it costs something.`,
+      ()=> startLevel3(), 'THE DEALER');
   } else {
     say(`“I wanted this to be deeper than it was. I don't think we're connecting.”`, ()=> end("NOT CONNECTED", `${date.name} thanks you for the night, but Level 2 asked for more than the table gave.`), date.name.toUpperCase());
+  }
+}
+function finishLevel3(){
+  const why=(RUN&&RUN.why)?RUN.why:null;
+  if(attraction>=85 && glasses>0){
+    say(`“I came here tonight to be chosen well — and you just showed me character, not just chemistry. Second date. Same table. Don't be late.”`,
+      ()=> end("MATE — SECOND DATE", `${date.name} slides their card across the felt to you — face up, no games. The Dealer's verdict: “You met, you connected, you committed to the truth when it cost you. That is prowess.” ${why?'You picked '+date.name+' for '+why.toLowerCase()+' — and stayed for the character underneath it. That is how a mate is chosen.':''}`),
+      date.name.toUpperCase());
+  } else {
+    const reason=l3Correct===0?'commitment answers never landed':attraction<70?'the real-life answers pulled us apart':'we were close, but close is not commitment';
+    say(`“I felt the chemistry. I even felt the connection. But commitment is where I live — and ${reason}. I have to walk.”`,
+      ()=> end("WALKED AT COMMIT", `${date.name} thanks you for an honest night and walks with respect — Level 3 asked for a partner, and the table gave a prospect. ${why?'You picked '+date.name+' for '+why.toLowerCase()+'. The Dealer notes what you chose for, and where it ended.':''}`),
+      date.name.toUpperCase());
   }
 }
 function say(txt, next, who){
@@ -1071,15 +1191,15 @@ function end(title, txt){
   document.getElementById('endTitle').textContent=title;
   document.getElementById('endText').textContent=txt;
   document.getElementById('endReport').innerHTML=
-    `<b>PROWESS REPORT</b><br>Attraction: ${attraction}% · Glasses left: ${Math.max(glasses,0)}/3<br>Level reached: ${dateLevel===2?'2 · CONNECT':'1 · MEET'}<br>Right answers: ${correctCount}/${QUESTIONS.length}${dateLevel===2?' · Deep answers landed: '+l2Correct+'/'+l2Answered:''} · Bartender save: ${bartenderUsed?'used':'unused'}` + (mateUsed&&missedMate ? `<br>The one that almost got away: ${missedMate.name} — first walked away over your ${mateReason}.` : '') + dealerInsight() + `<br><span style="opacity:.65;font-size:.85em">The Dealer remembers your choices on this device to deal you a better hand.</span>`;
-  if(RUN){ RUN.outcome=title; RUN.attraction=attraction; RUN.mateUsed=mateUsed; RUN.levelReached=dateLevel; RUN.l2Correct=l2Correct; saveRun(); }
-  document.getElementById('app').classList.remove('level2');
+    `<b>PROWESS REPORT</b><br>Attraction: ${attraction}% · Glasses left: ${Math.max(glasses,0)}/3<br>Level reached: ${dateLevel===3?'3 · COMMIT':dateLevel===2?'2 · CONNECT':'1 · MEET'}<br>Right answers: ${correctCount}/${QUESTIONS.length}${dateLevel>=2?' · Deep answers landed: '+l2Correct+'/'+l2Answered:''}${dateLevel===3?' · Commit answers landed: '+l3Correct+'/'+l3Answered:''}${(RUN&&RUN.why)?'<br>You picked for: '+RUN.why:''} · Bartender save: ${bartenderUsed?'used':'unused'}` + (mateUsed&&missedMate ? `<br>The one that almost got away: ${missedMate.name} — first walked away over your ${mateReason}.` : '') + dealerInsight() + `<br><span style="opacity:.65;font-size:.85em">The Dealer remembers your choices on this device to deal you a better hand.</span>`;
+  if(RUN){ RUN.outcome=title; RUN.attraction=attraction; RUN.mateUsed=mateUsed; RUN.levelReached=dateLevel; RUN.l2Correct=l2Correct; RUN.l3Correct=l3Correct; saveRun(); }
+  document.getElementById('app').classList.remove('level2','level3');
   try{ const band=document.getElementById('clubBand'), amb=document.getElementById('clubAmb'); if(band&&!band.paused) fadeTo(band,0.20,2000); if(amb&&!amb.paused) fadeTo(amb,0.13,2000); }catch(e){}
   go('s-end');
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.66';
+const GAME_VERSION='0.67';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -1196,7 +1316,7 @@ function enterClub(){
   startMusic();
   go('s-age');
 }
-function resetRun(){ doorLocked=false; lifeAnswers=[]; lifeIdx=0; date=null; attraction=0; glasses=3; bartenderUsed=false; qOrder=[]; qIdx=0; correctCount=0; dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0; missedMate=null; mateUsed=false; mateReason=''; document.getElementById('app').classList.remove('level2'); updateLevelTag(); }
+function resetRun(){ doorLocked=false; lifeAnswers=[]; lifeIdx=0; date=null; attraction=0; glasses=3; bartenderUsed=false; qOrder=[]; qIdx=0; correctCount=0; dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0; l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0; missedMate=null; mateUsed=false; mateReason=''; document.getElementById('app').classList.remove('level2','level3'); updateLevelTag(); }
 function openMenu(){ document.getElementById('menuOverlay').classList.add('on'); }
 function closeMenu(){ document.getElementById('menuOverlay').classList.remove('on'); }
 function doRestart(){ closeMenu(); resetRun(); go('s-greet'); }

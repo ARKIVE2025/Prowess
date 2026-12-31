@@ -1185,3 +1185,16 @@ Locked composition (s-date):
   then a failed date triggered the mate save and the
   tone line appeared in Diego's return text.
 - Built on 5fa009a, head gated. Markers/CACHE 0.61.
+
+## 31 Dec 2026 — D.L. design ruling: opt-out exchanges stay unwinnable
+
+- D.L. asked why the exchange exists if the player can
+  never win an opt-out back, and ruled: "Keep it as is —
+  the lesson is the point."
+- Standing rule for both builders: the opt-out exchange
+  (v0.61) is a lesson, not a negotiation. No reply —
+  promise, smooth, or grace — ever returns an opted-out
+  card to the pool, and the second-chance save is NOT
+  gated on which reply the player picked. Do not add a
+  win-back path or a conduct gate without D.L. reversing
+  this ruling.

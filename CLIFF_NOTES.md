@@ -1074,3 +1074,19 @@ Locked composition (s-date):
   full-width on phone), clear of the cards.
 - Backdrop: the neon club interior; entry staging unchanged
   (this screen is inside the club).
+
+
+## 31 Dec 2026 — Cliff: v0.58 question background fade (rebased on Luna v0.57)
+
+- D.L. screenshot: background needs to fade once questions begin for
+  easier viewing. Prepared on v0.54, approval timed out; Luna then
+  shipped v0.55 desktop layout, v0.56 pill/clearance, v0.57 opt-out
+  flip fix, and the date-screen UI LOCK. This push rebases only the
+  fade onto Luna v0.57 (head 95a7383 notes lock) — her work preserved.
+- Gender/questions/opt-outs: backdrop smoothly dims ~50% with slight
+  blur + dark scrim; intro/welcome stay full brightness; club
+  animation subtler under the scrim.
+- Dealer pose edges feathered (radial mask) on gender/questions/
+  opt-outs/pick/why/end/welcome. Date screen skipped entirely —
+  UI LOCK composition untouched.
+- Markers/CACHE 0.58.

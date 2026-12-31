@@ -1156,3 +1156,32 @@ Locked composition (s-date):
   and a fresh run deals normally, exit lands on title.
 - Built on 2c1a7a8 (the v0.59 repair merge), head gated
   before pushing. Markers/CACHE 0.60.
+
+## 31 Dec 2026 — Luna: v0.61 opt-out exchanges (D.L.)
+
+- D.L.: there should be a transaction between the player
+  and those who opt out (smoking, drinking, etc.) — and
+  its point is showing some people are not going to change
+  their ways. Built exactly that, exchange-only: nobody
+  gets talked back into the pool.
+- On the opt-out screen, tapping a flipped card now opens
+  an exchange: they say their line, the player picks one
+  of three replies (promise to change / one-drink smooth
+  talk / graceful acceptance), and they answer — firm and
+  final every time, written per reason (kids, smoke,
+  drink, night owl, early riser, both faith outs) so each
+  refusal teaches the same lesson a different way: you
+  can't negotiate a dealbreaker, and nobody at this table
+  changes for anybody. LET THEM GO dims their card;
+  CONTINUE waits until every opt-out has been heard out.
+- Feeds the second-chance save (D.L.'s pick): each
+  exchange is recorded in the run data (card, reason,
+  reply tone), and if that person is the missed mate,
+  their return now nods to how the player handled the
+  walk-out — graceful, promise, and smooth each get their
+  own line.
+- Verified locally before pushing: all five opt-out
+  waves played through (14 exchanges), gating checked,
+  then a failed date triggered the mate save and the
+  tone line appeared in Diego's return text.
+- Built on 5fa009a, head gated. Markers/CACHE 0.61.

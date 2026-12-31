@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.60-->
+<!--PROWESS_VERSION:0.61-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -109,6 +109,15 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #menuCard h3{font-family:Georgia,serif;letter-spacing:.14em;color:#ffd98a;font-size:16px;margin-bottom:6px}
 #menuCard p{font-size:13px;color:#e8dcc4;margin-bottom:14px;line-height:1.45}
 #menuCard .btn{margin-top:9px;width:100%}
+#outTalk{display:none;width:min(92vw,430px);margin-top:16px;background:rgba(12,5,16,.88);border:1.5px solid #ffb46b;border-radius:14px;padding:14px 16px;text-align:center}
+#outTalkLine{font-family:Georgia,serif;font-style:italic;font-size:15.5px;line-height:1.5;color:#ffe9bd}
+#outTalkBtns{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+#outTalkBtns .btn{width:100%;font-size:13.5px;letter-spacing:.04em;padding:11px 10px;text-transform:none}
+#outTalkResp{display:none;font-family:Georgia,serif;font-style:italic;font-size:15.5px;line-height:1.5;color:#ffd98a;margin-top:12px}
+#outTalkDone{width:100%;margin-top:12px}
+#outDeck .dcard{transition:filter .8s ease,opacity .8s ease}
+#outDeck .dcard.gone{filter:grayscale(.75) brightness(.55);opacity:.75}
+#outContinue[disabled]{opacity:.45;pointer-events:none}
 #muteBtn.on{display:flex}
 #updBar{position:absolute;top:0;left:0;right:0;z-index:20;display:none;background:linear-gradient(180deg,#7a1020,#4d0a14);border-bottom:2px solid #ffd98a;color:#ffe9bd;text-align:center;padding:10px 12px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 #updBar.on{display:block}
@@ -430,7 +439,13 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <img class="liveDealer" data-asset="dealerPose" alt="The Dealer flips their cards">
   <p class="card-q" id="outTitle">Opted out</p>
   <div class="deck" id="outDeck"></div>
-  <button class="btn" style="margin-top:20px" onclick="nextLife()">CONTINUE</button>
+  <div id="outTalk">
+    <p id="outTalkLine"></p>
+    <div id="outTalkBtns"></div>
+    <p id="outTalkResp"></p>
+    <button class="btn" id="outTalkDone" style="display:none" onclick="closeOutTalk()">LET THEM GO</button>
+  </div>
+  <button class="btn" id="outContinue" style="margin-top:20px" onclick="nextLife()">CONTINUE</button>
 </section>
 
 <!-- CHOOSE DATE -->
@@ -598,22 +613,25 @@ function answerLife(tag){
   if(tag && tag.indexOf('faith:')===0){ playerFaith=tag.slice(6); nextLife(); return; }
   if(tag && tag.indexOf('central:')===0){ playerCentral=tag.slice(8);
     pool.forEach(c=>{ if(eliminated.has(c.id)) return;
-      if(c.openness==='same' && c.faith!==playerFaith){ c._outQuote=quoteFor(c,'faithSame'); eliminated.add(c.id); pendingOut.push(c); }
-      else if(c.openness==='secular' && playerCentral==='central'){ c._outQuote=quoteFor(c,'faithSecular'); eliminated.add(c.id); pendingOut.push(c); } });
+      if(c.openness==='same' && c.faith!==playerFaith){ c._outQuote=quoteFor(c,'faithSame'); c._outReason='faithSame'; eliminated.add(c.id); pendingOut.push(c); }
+      else if(c.openness==='secular' && playerCentral==='central'){ c._outQuote=quoteFor(c,'faithSecular'); c._outReason='faithSecular'; eliminated.add(c.id); pendingOut.push(c); } });
     tag='faithSame';
-  } else if(tag){ pool.forEach(c=>{ if(c.out && c.out===tag && !eliminated.has(c.id)){ c._outQuote=quoteFor(c,tag); eliminated.add(c.id); pendingOut.push(c);} }); }
+  } else if(tag){ pool.forEach(c=>{ if(c.out && c.out===tag && !eliminated.has(c.id)){ c._outQuote=quoteFor(c,tag); c._outReason=tag; eliminated.add(c.id); pendingOut.push(c);} }); }
   if(RUN) pendingOut.forEach(c=>RUN.eliminated.push({id:c.id,by:tag}));
   if(!missedMate && (tag==='smokeYes'||tag==='drinkYes') && pendingOut.length){
-    missedMate = pendingOut[Math.floor(Math.random()*pendingOut.length)];
+    missedMate = pendingOut[Math.floor(Math.random()*pendingOut.length)]; missedMate._tone=null;
     mateReason = tag==='smokeYes' ? 'smoking' : 'drinking';
   }
   if(pendingOut.length){
     document.getElementById('outTitle').textContent = pendingOut.length+" date(s) opted out!";
+    pendingOut.forEach(c=>{ c._xchg=null; });
     document.getElementById('outDeck').innerHTML = pendingOut.map((c,i)=>`
-      <div class="cwrap"><div class="dcard${c.new?' nc':''}" style="animation-delay:${i*0.12}s" onclick="this.classList.add('out')">
+      <div class="cwrap"><div class="dcard${c.new?' nc':''}" style="animation-delay:${i*0.12}s" onclick="flipOut(this,${i})">
         <div class="face"><img src="${c.card}"></div>
         <div class="back"><img src="${window.PROWESS_ASSETS.a4}"><p>“${c._outQuote||OUT_QUOTES[tag][c.dates]}”</p><p class="outTag">OPTED OUT</p></div>
-      </div><div class="cap">${c.name}</div></div>`).join('') + '<p class="note" style="width:100%">Tap each card to see why they left</p>';
+      </div><div class="cap">${c.name}</div></div>`).join('') + '<p class="note" style="width:100%">Tap each card — hear them out, then answer</p>';
+    document.getElementById('outTalk').style.display='none';
+    const oc=document.getElementById('outContinue'); oc.disabled=true; oc.textContent='HEAR THEM OUT FIRST';
     go('s-out');
   } else nextLife();
 }
@@ -701,6 +719,51 @@ function say(txt, next, who){
   document.getElementById('dateSpeech').textContent=txt;
   document.getElementById('dateBody').innerHTML=`<button class="btn small" onclick='(${next.toString()})()'>CONTINUE</button>`;
 }
+const OUT_RESPONSES = {
+ smokeYes:{ promise:"Baby, I've heard that record before — and it always skips. You shouldn't have to change for me, and I'm not asking you to.", smooth:"One drink won't change the smoke on your clothes, sugar. But you're sweet for offering.", grace:"Now that? That's class. Somebody raised you right — I hope she finds you." },
+ drinkYes:{ promise:"Folks promise that at last call every night. By Friday it's the same story — I know how this movie ends.", smooth:"Offering a drink to the one leaving over drinking? Bold. Points for style — but I'm still going.", grace:"Thank you. Most people argue. You just… understood. That means something." },
+ kidsYes:{ promise:"Change? Your kids aren't a habit you can quit, honey — and I wouldn't respect you if you tried. This just isn't my life.", smooth:"Tempting. But a drink doesn't shrink a family, and I know mine's not ready-made.", grace:"You're a good one. Your kids are lucky — and the right one will see that." },
+ nightOwl:{ promise:"You'd be up at dawn for a week, then miserable by Sunday. I like my mornings, and I like them quiet.", smooth:"Charming. But my sunrise waits for nobody — not even you.", grace:"See? Easy. No fuss. That's rarer than you'd think in this place." },
+ earlyRiser:{ promise:"The night is who I am, love. You'd change for a month and resent me by the second.", smooth:"One drink turns into the whole night with you, I can tell. That's exactly the problem.", grace:"Appreciated. The night owls keep this place alive — one of them is waiting for you." },
+ faithSame:{ promise:"Faith isn't a coat you put on for a date, darling. You either walk it or you don't — and I won't fake mine either.", smooth:"Sweet talk doesn't move my spirit. I know what I believe, and I know what I need beside me.", grace:"Bless you for that. Two people can respect each other and still not be each other's answer." },
+ faithSecular:{ promise:"You can't promise your way into believing, and I won't pretend it doesn't matter to me. It does. It always will.", smooth:"Flattery is a short road, honey. My faith is the long one — and I walk it every day.", grace:"That respect you just showed? Hold onto it. The right person will treasure it." },
+ _default:{ promise:"I've been me too long to start over for a first impression — and you'd feel the same in my shoes.", smooth:"Smooth. But my mind was made up before you opened your mouth. That's not an insult, it's just honest.", grace:"No hard feelings on my side either. That's how grown folks do it." }
+};
+const OUT_REPLIES = [ ['promise',"I can change — just give me a chance."], ['smooth',"At least let me buy you one drink before you go."], ['grace',"I respect that. No hard feelings."] ];
+let outTalkCard=null, outTalkEl=null;
+function flipOut(el,i){
+  el.classList.add('out');
+  const c=pendingOut[i]; if(!c || c._xchg==='done') return;
+  outTalkCard=c; outTalkEl=el;
+  const t=document.getElementById('outTalk');
+  document.getElementById('outTalkLine').innerHTML = "<b style='font-style:normal;color:#ffb46b'>"+c.name.toUpperCase()+":</b> “"+(c._outQuote||'')+"”";
+  document.getElementById('outTalkResp').style.display='none';
+  document.getElementById('outTalkDone').style.display='none';
+  const bb=document.getElementById('outTalkBtns'); bb.style.display='flex';
+  bb.innerHTML = OUT_REPLIES.map(r=>'<button class="btn" onclick="pickReply(\''+r[0]+'\')">“'+r[1]+'”</button>').join('');
+  t.style.display='block';
+  t.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function pickReply(tone){
+  const c=outTalkCard; if(!c) return;
+  c._xchg='done'; c._tone=tone;
+  if(missedMate && c.id===missedMate.id) missedMate._tone=tone;
+  if(RUN){ RUN.exchanges=RUN.exchanges||[]; RUN.exchanges.push({id:c.id, by:c._outReason||c.out||'?', reply:tone}); }
+  const R=(OUT_RESPONSES[c._outReason]||OUT_RESPONSES._default);
+  document.getElementById('outTalkBtns').style.display='none';
+  const resp=document.getElementById('outTalkResp');
+  resp.innerHTML = "<b style='font-style:normal;color:#ffb46b'>"+c.name.toUpperCase()+":</b> “"+R[tone]+"”";
+  resp.style.display='block';
+  document.getElementById('outTalkDone').style.display='block';
+}
+function closeOutTalk(){
+  document.getElementById('outTalk').style.display='none';
+  if(outTalkEl) outTalkEl.classList.add('gone');
+  outTalkCard=null; outTalkEl=null;
+  if(pendingOut.every(c=>c._xchg==='done')){
+    const oc=document.getElementById('outContinue'); oc.disabled=false; oc.textContent='CONTINUE';
+  }
+}
 function optOut(){
   if(missedMate && !mateUsed && date && date.id!==missedMate.id){ showMateSave(); return; }
   say(`“It's been nice talking to you, but I don't feel this is going anywhere.”`, ()=> end("OPTED OUT", `${date.name} has opted to no longer continue conversation.`), date.name.toUpperCase());
@@ -713,7 +776,10 @@ function showMateSave(){
   document.getElementById('mateText').textContent =
     `${m.name} walked away earlier — over your ${mateReason}. One answer, and the door nearly closed on your mate. `
     + `But they've been at the bar all night, watching how you carried yourself — and they've thought it over. `
-    + `They'd like that meeting after all. The question is whether you'll take it.`;
+    + `They'd like that meeting after all. The question is whether you'll take it.`
+    + (m._tone==='grace' ? " And the way you took it when I walked — no begging, no bitterness — that stayed with me."
+      : m._tone==='promise' ? " You promised me the moon at the door. I don't deal in promises — but I remembered you."
+      : m._tone==='smooth' ? " You tried to charm me back at the door. It didn't work… but it wasn't forgettable either." : '');
   document.getElementById('mateBtn').textContent = 'MEET ' + m.name.toUpperCase();
   go('s-mate');
 }
@@ -733,7 +799,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.60';
+const GAME_VERSION='0.61';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

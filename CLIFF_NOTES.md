@@ -1388,3 +1388,25 @@ Locked composition (s-date):
   DOM order swap only; behavior/logging unchanged.
 - Rebased on Luna v0.68 Groq date proof (95ea32e),
   untouched. Markers/CACHE 0.69.
+
+## 31 Dec 2026 — Luna: v0.70 Sophia is LIVE (prowessDate deployed + wired)
+
+- D.L. deployed prowessDate from his Cloud Shell (Luna
+  drove his browser): "Deploy complete!", function at
+  https://us-central1-modals-270fa.cloudfunctions.net/prowessDate
+  (us-central1; GROQ_API_KEY access granted from the
+  existing project secret — nothing new entered).
+- One snag on the way: the repo had no firebase.json
+  (Luna's omission in v0.68). The deploy used the short
+  form {"functions":{"source":"functions"}}; that exact
+  file is now in the repo at backend/date/firebase.json.
+- Smoke test before wiring: real Groq reply in ~1s —
+  in character, delta +45 for a strong answer.
+- PROWESS_AI_URL now holds the function address. Sophia's
+  Level 1 date is live: free-text answers converse, the
+  scripted lines remain as suggestions and fallback.
+  Other dates and Levels 2/3 stay scripted.
+- (Version note: first cut was numbered 0.69; Cliff's
+  opt-out button-order build took 0.69 while this was in
+  flight, so the wiring ships as 0.70 on top of it.)
+- Built on v0.69 392681e, head gated. Markers/CACHE 0.70.

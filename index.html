@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.44-->
+<!--PROWESS_VERSION:0.45-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -558,7 +558,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.44';
+const GAME_VERSION='0.45';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -670,8 +670,8 @@ function hideInstallHelp(){var h=document.getElementById('installHelp');if(h)h.c
 function installInstructions(){
   var ua=navigator.userAgent||'';
   var iOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(iOS)showInstallHelp('To install <b>PROWESS</b>: tap <b>Share</b>, then <b>Add to Home Screen</b>.');
-  else showInstallHelp('To install <b>PROWESS</b>: tap the browser menu <b>\u22ee</b>, then <b>Install app</b> or <b>Add to Home screen</b>.');
+  if(iOS)showInstallHelp('Installing on <b>iPhone</b>:<br>1. Open this page in <b>Safari</b> (Chrome on iPhone can\'t install apps).<br>2. Tap <b>Share</b> \u2b06\ufe0f at the bottom.<br>3. Tap <b>Add to Home Screen</b>, then <b>Add</b>.');
+  else showInstallHelp('Installing on <b>Android</b>:<br>1. Tap the browser menu <b>\u22ee</b>.<br>2. Tap <b>Install app</b> or <b>Add to Home screen</b>.<br>3. Confirm <b>Install</b>.');
 }
 function installApp(){
   if(isStandalone()){showInstallHelp('<b>PROWESS</b> is already installed on this device.');return;}

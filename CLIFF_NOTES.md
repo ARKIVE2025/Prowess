@@ -827,3 +827,13 @@ Cliff — it's yours. Notes here stay append-only.
   manual steps. Button stays visible. Luna v0.43 staging
   (inside only at pick) untouched.
 - Built on Luna v0.43 7778f3e, head rechecked. Markers/CACHE 0.44.
+
+## 31 Dec 2026 — Cliff: v0.45 iPhone install instructions first-class
+
+- D.L. add: "We need instructions for iPhone users as well."
+- iOS tap (no beforeinstallprompt on iPhone) now shows
+  step-by-step Dealer overlay: open in Safari (Chrome on
+  iPhone cannot install), Share -> Add to Home Screen -> Add.
+  Android likewise step-by-step: menu ⋮ -> Install app /
+  Add to Home screen -> Install.
+- Built on v0.44 cf3854a. Markers/CACHE 0.45.

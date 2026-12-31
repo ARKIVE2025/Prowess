@@ -1461,3 +1461,28 @@ Locked composition (s-date):
   L1 gate 35%, always-same-value 34%, reading the date
   100%. JS syntax validated all scripts + sw.js.
   Markers/CACHE 0.72.
+
+## 31 Dec 2026 — Cliff: v0.73 Ace wild card (D.L. approved design)
+
+- One female Ace (Vivienne, "The Wildcard") + one male Ace
+  (Julian, "The Wildcard"): secretly married, seeking one
+  night — temptation test. Names/art proposed here; painted
+  portraits generated in deck style (assets/assets-19.js,
+  precached) — D.L. to review art on phone, flag if off.
+- Rare: ~1 in 4 runs replaces one dealt slot; opt-outs
+  never remove Ace (not in door pool). Magnetic profile
+  with tells: ring tan line, weekends never free.
+- Ace leads player down the path: reactions always
+  lean-in through MEET/CONNECT, attraction climbs easy,
+  feels like winning — while dropping hints (phone
+  buzzing spouse name Daniel/Maya face-down, "my place is
+  complicated", weekends never free, future deflected,
+  ring tan line). Anti-gaming tie: easy answers are a
+  warning sign.
+- COMMIT: reveal — married, ring back on, ending
+  TEMPTATION — NOT A MATE, Dealer verdict temptation vs
+  mate, report lists hints player missed.
+- Choice data: RUN.aceDealt/acePicked/aceRejected/
+  aceHintsShown/aceRevealed. No spoiler in HOW TO PLAY
+  or marketing. Luna Groq/UI LOCK/L2/L3 preserved.
+  Markers/CACHE 0.73.

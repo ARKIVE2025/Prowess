@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.38-->
+<!--PROWESS_VERSION:0.39-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -177,6 +177,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-greet{justify-content:flex-start;padding-top:26px}
 #bgImg{transition:filter .6s ease}
 #bgImg.dim{filter:brightness(.48)}
+.back{justify-content:flex-start;overflow:hidden}.back p:first-of-type{margin-top:2px}.outTag{margin-top:auto;white-space:nowrap;font-size:10px}.cwrap .cap{margin-top:2px}
 </style></head>
 <body>
 <div id="app">
@@ -358,6 +359,8 @@ const OUT_QUOTES = {
  faithSame:{F:"My faith is my foundation. I need someone standing on the same ground.", M:"My faith is my foundation. I need someone standing on the same ground."},
  faithSecular:{F:"I respect your walk. It's just not the road I'm on.", M:"I respect your walk. It's just not the road I'm on."}
 };
+const CARD_QUOTES={"sophia": {"out": "I light up rooms, baby — but I won't dim mine for anybody."}, "emily": {"out": "I'm up with the sun and chasing fire. Night owls burn out on me."}, "jasmine": {"out": "Jazz doesn't do sloppy. If the bottle leads, I'm out.", "faith": "I respect your faith, truly. But if it runs your whole life, we won't harmonize."}, "mia": {"out": "I keep my air clean and my mind clear. Smoke clouds both."}, "aaliyah": {"out": "I'm building my future first. A ready-made family isn't my hand.", "faith": "My faith is my compass. I need a man walking the same direction."}, "liam": {"out": "I've got my pride to raise already. No room for a bigger one yet."}, "jaden": {"out": "I move too fast for hangovers. Drink heavy, lose me.", "faith": "Faith is cool — just not my co-pilot. If it's central for you, I'm out."}, "ethan": {"out": "I'm up before the city. Sleep till noon and you'll miss me."}, "dante": {"out": "I play with fire, not smoke. That habit's a dealbreaker."}, "noah": {"out": "I chart my course at dawn. Night owls drift off my map."}, "valentina": {"out": "A vixen sips, she doesn't stumble. Keep up or step aside."}, "grace": {"out": "Grace rises early and shines. I need a man who meets the morning.", "faith": "God first, always. I need a king who kneels before he leads."}, "chloe": {"out": "Luck favors the early. I'm not waiting on a sleepy king."}, "priya": {"out": "My mornings are sacred. A night owl would dim my pearl."}, "raven": {"out": "Royale doesn't breathe secondhand anything. Smoke and I'm gone."}, "marcus": {"out": "Midas touch, full house already. I'm not adding kids to the pot.", "faith": "Midas is nothing without God. Same faith or no deal."}, "diego": {"out": "Diablo's hot enough without cigarettes. That smoke kills the mood."}, "andre": {"out": "Ace of Hearts, but my table's full. Kids aren't in my hand right now."}, "tyler": {"out": "Tex rides at sunrise. Stay up all night and you'll ride alone."}, "kenji": {"out": "Kingpin moves early and quiet. Late sleepers lose the board."}, "nia": {"out": "The rhythm's mine — I don't miss a beat for anybody."}, "camille": {"out": "Velvet voice, soft heart, firm boundaries. Respect all three."}, "sasha": {"out": "I think three moves ahead. That move? Already counted out.", "faith": "My faith is three moves deep. I can't build on different ground."}, "destiny": {"out": "I'm building an empire, not inheriting a family. Not yet.", "faith": "My hustle is blessed and covered. I need a man under the same covering."}, "rosa": {"out": "I feed people I love — but I'm not raising yours. Lo siento."}, "imani": {"out": "I'm the anchor for everybody at work. Home needs to be my calm."}, "bianca": {"out": "I ink forever for a living. Smoke on your breath? Hard pass.", "faith": "I ink what I believe on skin. Organized faith running the show? Not for me."}, "tanya": {"out": "Top shelf only, honey. If you can't hold your liquor, hold the door."}, "hope": {"out": "I chase sunrises at a run. Sleep in and you'll never catch me."}, "mei": {"out": "I tend quiet gardens and early light. Late nights wilt me."}, "jordan": {"out": "Smooth keys, steady tempo. I don't change my tune for anyone."}, "caleb": {"out": "I build on solid ground. Some foundations I won't move.", "faith": "I build my life on my faith. Different foundation, no house."}, "omar": {"out": "My verses come from somewhere sacred. I protect that source.", "faith": "My poetry prays before it speaks. I need a heart that answers the same call."}, "deshawn": {"out": "Coach's rule: discipline wins. I need a teammate, not a project."}, "victor": {"out": "Vintage taste, clear head. A drunk date is a scratched record."}, "silas": {"out": "I drift light and sober. Heavy drinking anchors me down."}, "kofi": {"out": "The griot rises with the story. Night owls miss the first chapter."}, "ren": {"out": "High score needs a clear head and early start. Game over otherwise.", "faith": "I respect the path. It's just not my game. Central faith and me don't mix."}, "emeka": {"out": "I forge with fire and patience. Smoke just clouds the work."}, "hugo": {"out": "Harvest starts before dawn. A night owl starves my schedule."}};
+function quoteFor(c,tag){const q=CARD_QUOTES[c.id]; if(q&&q[tag])return q[tag]; if(q&&(tag==='faithSame'||tag==='faithSecular')&&q.faith)return q.faith; if(q&&q.out)return q.out; return OUT_QUOTES[tag]?OUT_QUOTES[tag][c.dates]:'';}
 let pool=[], dealt=[], eliminated=new Set(), lifeIdx=0, pendingOut=[], myGender='F';
 let date=null, attraction=0, glasses=3, bartenderUsed=false, qOrder=[], qIdx=0, correctCount=0;
 let missedMate=null, mateUsed=false, mateReason='';
@@ -385,7 +388,7 @@ const DEALER_LINES={
  's-end':"That's the hand. Shuffle up and play again whenever you're ready."};
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');
   const bgEl=document.getElementById('bgImg'), A=window.PROWESS_ASSETS||{};
-  if(bgEl){ const inside=['s-pick','s-why','s-date','s-mate','s-end'].includes(id);
+  if(bgEl){ const inside=!['s-outside','s-how'].includes(id);
     const want=inside?A.a38:A.clubfull;
     if(want && bgEl.getAttribute('src')!==want) bgEl.src=want;
     bgEl.classList.toggle('dim', !inside); }
@@ -411,10 +414,10 @@ function answerLife(tag){
   if(tag && tag.indexOf('faith:')===0){ playerFaith=tag.slice(6); nextLife(); return; }
   if(tag && tag.indexOf('central:')===0){ playerCentral=tag.slice(8);
     pool.forEach(c=>{ if(eliminated.has(c.id)) return;
-      if(c.openness==='same' && c.faith!==playerFaith){ c._outQuote=OUT_QUOTES.faithSame[c.dates]; eliminated.add(c.id); pendingOut.push(c); }
-      else if(c.openness==='secular' && playerCentral==='central'){ c._outQuote=OUT_QUOTES.faithSecular[c.dates]; eliminated.add(c.id); pendingOut.push(c); } });
+      if(c.openness==='same' && c.faith!==playerFaith){ c._outQuote=quoteFor(c,'faithSame'); eliminated.add(c.id); pendingOut.push(c); }
+      else if(c.openness==='secular' && playerCentral==='central'){ c._outQuote=quoteFor(c,'faithSecular'); eliminated.add(c.id); pendingOut.push(c); } });
     tag='faithSame';
-  } else if(tag){ pool.forEach(c=>{ if(c.out && c.out===tag && !eliminated.has(c.id)){ c._outQuote=null; eliminated.add(c.id); pendingOut.push(c);} }); }
+  } else if(tag){ pool.forEach(c=>{ if(c.out && c.out===tag && !eliminated.has(c.id)){ c._outQuote=quoteFor(c,tag); eliminated.add(c.id); pendingOut.push(c);} }); }
   if(RUN) pendingOut.forEach(c=>RUN.eliminated.push({id:c.id,by:tag}));
   if(!missedMate && (tag==='smokeYes'||tag==='drinkYes') && pendingOut.length){
     missedMate = pendingOut[Math.floor(Math.random()*pendingOut.length)];
@@ -425,7 +428,7 @@ function answerLife(tag){
     document.getElementById('outDeck').innerHTML = pendingOut.map((c,i)=>`
       <div class="cwrap"><div class="dcard${c.new?' nc':''}" style="animation-delay:${i*0.12}s" onclick="this.classList.add('out')">
         <div class="face"><img src="${c.card}"></div>
-        <div class="back"><img src="${window.PROWESS_ASSETS.a4}"><p>“${c._outQuote||OUT_QUOTES[tag][c.dates]}”</p><p class="outName"><b>${c.name}</b></p><p class="outTag">OPTED OUT</p></div>
+        <div class="back"><img src="${window.PROWESS_ASSETS.a4}"><p>“${c._outQuote||OUT_QUOTES[tag][c.dates]}”</p><p class="outTag">OPTED OUT</p></div>
       </div><div class="cap">${c.name}</div></div>`).join('') + '<p class="note" style="width:100%">Tap each card to see why they left</p>';
     go('s-out');
   } else nextLife();
@@ -546,7 +549,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.38';
+const GAME_VERSION='0.39';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{

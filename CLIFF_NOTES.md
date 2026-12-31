@@ -727,3 +727,21 @@ Cliff — it's yours. Notes here stay append-only.
   the fixes and needs a reinstall.
 - Built on head 56f83f8 (v0.37); notes appended to the head
   copy with zero deletions. Markers/CACHE at 0.38.
+
+## 31 Dec 2026 — Cliff: v0.39 opt-out quotes/labels/backdrop fix
+
+- D.L. screenshots: identical quote on every opt-out card, intro
+  INSTALL/ENTER/HOW text distracting after ENTER, OPTED OUT label
+  overlapping duplicated name. "Cliff push the fix."
+- Per-character quotes: CARD_QUOTES for all 40 cards in their own
+  voice for their dealbreaker; faith quotes varied for same-faith
+  and secular-preference characters; OUT_QUOTES now fallback only.
+- Backdrop: interior (a38) on every screen after ENTER; outside
+  entrance art only on s-outside/s-how, so painted ENTER/INSTALL/
+  HOW text no longer bleeds behind questions/opt-outs. (Extends
+  Luna v0.37 staging per D.L. screenshot direction; her flow,
+  dimming removal, MVP paint-out, music hooks untouched.)
+- Opt-out layout: duplicate name removed (name once below card),
+  card back overflow hidden, OPTED OUT pill pinned to card bottom.
+- Built on Luna v0.38 c89f6f2, head rechecked before push.
+  Markers/CACHE 0.39.

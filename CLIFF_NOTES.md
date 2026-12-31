@@ -1434,3 +1434,30 @@ Locked composition (s-date):
 - Validated: JS syntax all inline scripts + sw.js; Node
   simulation reaction -> halfway -> next cards, double-tap
   advances once. Markers/CACHE 0.71.
+
+## 31 Dec 2026 — Cliff: v0.72 unique MEET + anti-gaming rule (D.L.)
+
+- D.L. rule, standing: "We want the intelligent computer
+  savvy player not to be able to figure out how to win but
+  win by good answers." Win by reading the person, not
+  cracking a pattern. No score hints in UI/Dealer lines
+  before answering; scoring stays hidden.
+- Level 1 MEET was 2 shared questions, same for every
+  date. Now: each of the 40 dates opens with their own
+  first question in their voice (profile/faith/lifestyle),
+  second card drawn shuffled from a 10-question light pool
+  (no repeat within run, replays differ).
+- Answer order shuffles every draw at every level (L2/L3
+  already shuffled; verified). Pool/L2/L3 answers are
+  plausible trade-offs scored by fit with THIS date's
+  values (DATE_VALUES pref/anti per date; fitScore adjusts
+  L2/L3 base score): the same answer can lean in with one
+  date and pull back with another. L1 pool: pref +50,
+  neutral +25, anti pulls back/glass. Unique first +50.
+- Choice data: RUN.meetQuestions + RUN.l1Answers (id,
+  answer, fit; AI answers flagged) alongside L2/L3 logs.
+  Luna Groq, date UI LOCK, L2/L3 structure preserved.
+- Simulation (20k runs): fixed-position strategy clears
+  L1 gate 35%, always-same-value 34%, reading the date
+  100%. JS syntax validated all scripts + sw.js.
+  Markers/CACHE 0.72.

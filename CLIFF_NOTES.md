@@ -1513,3 +1513,29 @@ Locked composition (s-date):
 - Choice data: RUN.bets/buybacks/events/chipsEnd/
   chipsTaken. Luna Groq, date UI LOCK composition,
   Ace trap preserved. Markers/CACHE 0.74.
+
+## 31 Dec 2026 — Cliff: v0.75 blackjack side game (D.L. approved)
+
+- Blackjack at the date table so it is not just a question
+  simulation: ONE hand per level between question cards
+  (never before Q1, never same beat as a table event or
+  level transition; event fires first, hand next beat).
+- Bet 1/2/3 chips or SKIP HAND; hit/stand/double (double
+  only if chips cover). Dealer stands on all 17s,
+  blackjack pays 3:2 rounded, push returns bet, bust
+  loses. Animated deal/flip on the felt, totals shown,
+  Dealer lines, real chips via CHIP_RULES (bjBets).
+- Date watches HOW you play: cautious dates
+  (stability/peace/family/faith) love the smart stand,
+  thrill dates (romance/freedom/ambition) love the
+  double; reckless bust pulls back. Attraction effect
+  capped +-5 — blackjack cannot farm a level gate.
+- Ace date is suspiciously lucky (19 vs dealer 16, hit
+  makes 21, dealer busts) with a hint line — another
+  tell; COMMIT reveal still fails and takes the stack.
+- Choice data RUN.blackjack (level/bet/stake/cards/
+  actions/result/net/attractionDelta/balance), report
+  line, HOW TO PLAY updated. Luna Groq, date UI LOCK,
+  anti-gaming, chips-extensible preserved. Sim: bust/
+  21/blackjack/push/double/dealer-17 pass, 20k hands
+  avg net -0.035/hand basic strategy. Markers/CACHE 0.75.

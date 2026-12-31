@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.52-->
+<!--PROWESS_VERSION:0.53-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -237,6 +237,28 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-gender .liveDealer,#s-out .liveDealer,#s-why .liveDealer,#s-end .liveDealer{height:min(25vh,250px)}
 #s-out{justify-content:flex-start;padding-top:12px}
 #s-date .liveDealer{position:absolute;left:1%;top:11vh;height:min(25vh,240px);z-index:2;pointer-events:none}
+
+/* v0.53 BLACKJACK TABLE (D.L. standing composition): Dealer behind the
+   semicircular table facing player, felt arc foreground, cards on felt
+   in player spots, date card + shield at player side. Red/gold brand. */
+#s-date{padding:64px 14px 156px;justify-content:flex-start}
+#s-date .liveDealer{left:50%;transform:translateX(-50%);top:52px;height:min(33vh,320px);z-index:2}
+#tableArc{left:-32%;right:-32%;bottom:-24vh;height:62vh;z-index:1;background:radial-gradient(ellipse at 50% 0%,#d21a28 0%,#9c101c 50%,#5f0a10 100%);box-shadow:inset 0 26px 44px rgba(255,120,110,.28),inset 0 -40px 70px rgba(0,0,0,.55),0 -18px 44px rgba(0,0,0,.5)}
+#tableArc::before{content:'';position:absolute;left:14%;right:14%;top:9%;height:46%;border:2px solid rgba(255,217,138,.4);border-radius:50%;border-bottom-color:transparent}
+#tableArc::after{content:'PROWESS';position:absolute;left:0;right:0;top:15%;text-align:center;letter-spacing:.5em;font-size:13px;color:rgba(255,217,138,.45)}
+#s-date .speech{margin-top:min(29vh,280px);max-width:min(88vw,520px);z-index:4}
+#dateBody{margin-top:6px;z-index:4}
+#s-date .speech[style*="none"] + #dateBody{margin-top:min(31vh,300px)}
+#s-date .note{display:inline-block;background:rgba(20,4,6,.82);color:#ffd98a;padding:5px 14px;border-radius:999px;font-size:13.5px;margin-top:4px}
+.qcards{gap:14px;margin:14px 0 6px;transform:perspective(900px) rotateX(8deg);transform-origin:50% 100%}
+.qcard{width:min(21vw,84px);box-shadow:0 16px 22px rgba(0,0,0,.72),0 3px 0 rgba(0,0,0,.45)}
+.qcard:nth-child(1){transform:rotate(-4deg) translateY(4px)}
+.qcard:nth-child(3){transform:rotate(4deg) translateY(4px)}
+#tableCard{right:4%;bottom:21vh;width:min(20vw,82px);z-index:3}
+#pmShield{left:10px;bottom:20vh;width:56px;z-index:3}
+#s-pick .liveDealer{height:min(33vh,320px)}
+#s-pick .pickTable::before{content:'';position:absolute;left:16%;right:16%;top:7%;height:40%;border:2px solid rgba(255,217,138,.38);border-radius:50%;border-bottom-color:transparent}
+#s-pick .pickTable::after{content:'PROWESS';position:absolute;left:0;right:0;top:11%;text-align:center;letter-spacing:.5em;font-size:13px;color:rgba(255,217,138,.42)}
 </style></head>
 <body>
 <div id="app">
@@ -624,7 +646,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.52';
+const GAME_VERSION='0.53';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

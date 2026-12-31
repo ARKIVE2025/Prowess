@@ -951,3 +951,20 @@ Cliff — it's yours. Notes here stay append-only.
   (25vh), date scene (25vh at table side); welcome already
   large greeter. Bubble remains for her line on every screen.
 - Built on v0.51 ff5700a, head rechecked. Markers/CACHE 0.52.
+
+## 31 Dec 2026 — Cliff: v0.53 blackjack table composition (standing rule)
+
+- D.L. screenshot: date screen speech bubble covered Dealer (torso/hand
+  only), question cards floated mid-screen, red table empty. "Cards
+  should be in table, dealer above table" + "The setup should be a
+  blackjack table."
+- STANDING COMPOSITION: Dealer behind semicircular table facing
+  player, fully visible above felt; table arc foreground; cards laid
+  on felt in player spots; date card + shield at player side; speech
+  bubble below her, never covering her face. Red/gold PROWESS felt,
+  blackjack geometry (arc line + PROWESS felt marking).
+- Date: Dealer centered 33vh above table, speech under her, 3 question
+  cards fanned on felt, date card right on table, shield left.
+  Pick/dealing gets same felt markings, Dealer 33vh behind table.
+- Staging/flow/audio untouched. Built on v0.52 ce28f6b, head
+  rechecked. Markers/CACHE 0.53.

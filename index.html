@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.86-->
+<!--PROWESS_VERSION:0.87-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -493,6 +493,24 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-how .card-q,#s-exit .card-q{background:rgba(8,4,2,.85)}
 #s-greet .sub,#s-greet .badges span{background:rgba(8,4,2,.78);border-radius:999px;padding:4px 14px;text-shadow:0 1px 4px #000}
 @media(min-width:900px) and (min-height:560px){#s-login .liveDealer{height:min(22vh,220px)}}
+
+/* v0.87 screenshot faults (D.L. Level 2 Nia): HUD safe margins at
+   360-430px (attraction/glasses/shield clipped), reaction felt cards. */
+#s-date .hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto;gap:4px 6px;padding:0 10px;box-sizing:border-box}
+#s-date .meter{grid-column:1;grid-row:1;justify-self:start;width:auto;min-width:0;max-width:150px;font-size:10px;letter-spacing:.08em;padding:5px 8px;box-sizing:border-box}
+#s-date .chipBox{grid-column:2;grid-row:1;align-self:start}
+#s-date .glassBox{grid-column:3;grid-row:1;justify-self:end;font-size:10px;letter-spacing:.08em;padding:5px 8px;box-sizing:border-box}
+#s-date .glasses img{width:24px;height:32px}
+#s-date .levelTag{grid-column:1/4;grid-row:2;justify-self:center;font-size:10.5px;padding:5px 12px}
+#pmShield{left:18px;bottom:21vh;width:52px}
+#tableCard{right:5%;bottom:20vh;width:min(24vw,96px)}
+.sayFelt{display:flex;gap:12px;justify-content:center;align-items:flex-end;margin:14px 0 4px;transform:perspective(900px) rotateX(8deg);transform-origin:50% 100%}
+.sayFelt .qcard{width:min(17vw,68px);pointer-events:none}
+.sayFelt .qcard:nth-child(1){transform:rotate(-5deg) translateY(4px)}
+.sayFelt .qcard.answered{transform:translateY(-10px);outline:3px solid #ffd98a;box-shadow:0 18px 28px rgba(0,0,0,.75),0 0 26px rgba(255,190,90,.8)}
+.sayFelt .qcard:nth-child(3){transform:rotate(5deg) translateY(4px)}
+.sayFelt .bjStake{margin-bottom:6px}
+@media(min-width:900px){#s-date .meter{max-width:210px;font-size:11px}#s-date .glassBox{font-size:11px}.sayFelt .qcard{width:84px}}
 </style></head>
 <body>
 <div id="app">
@@ -954,10 +972,12 @@ function deepQuestionText(Q){
   if(Q.id==='faithDaily'&&date&&date.faith&&date.faith!=='none') t+=' Mine is '+FAITH_NAMES[date.faith]+' — I don\'t hide it.';
   return t;
 }
-function dateFlavor(score){
+function dateFlavor(score,glassLost){
+  /* v0.87 (D.L. screenshot): flavor text must agree with the actual
+     glass delta — a pull-back that cost a glass never says untouched. */
   if(!date) return '';
   if(score===2) return ' '+date.name+' leans in across the table.';
-  if(score===0) return ' '+date.name+' pulls back, glass untouched.';
+  if(score===0) return glassLost?' '+date.name+' pulls back — and a glass is gone.':' '+date.name+' pulls back, glass untouched.';
   return '';
 }
 
@@ -1228,10 +1248,12 @@ function drawGlasses(){
 function updateMeter(){ document.getElementById('mFill').style.width=attraction+'%'; const mp=document.getElementById('mPct'); if(mp) mp.textContent=attraction+'%'; }
 function updateLevelTag(){ const el=document.getElementById('levelTag'); if(el) el.textContent=dateLevel===3?'LEVEL 3 · COMMIT':dateLevel===2?'LEVEL 2 · CONNECT':'LEVEL 1 · MEET'; }
 function dealerCoach(txt){ const el=document.getElementById('dealerLine'); if(el) el.textContent=txt; }
-function reactCue(score){
+function reactCue(score,glassLost){
   const tc=document.getElementById('tableCard');
   if(tc){ tc.classList.remove('lean','pull'); void tc.offsetWidth; tc.classList.add(score===2?'lean':score===0?'pull':'lean'); if(score===1) tc.classList.remove('lean'); }
-  if(score===0){ const g=document.getElementById('glasses'); if(g){ g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); } }
+  /* v0.87: glasses shake only when a glass was actually lost —
+     events/blackjack pull-backs with no glass delta stay still. */
+  if(score===0&&glassLost){ const g=document.getElementById('glasses'); if(g){ g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); } }
   clinkSound(score);
 }
 let _ac=null;
@@ -1406,7 +1428,8 @@ function answerEvent(id,i){
   else if(score===1){ attraction=Math.min(100,attraction+2); }
   else { attraction=Math.max(0,attraction-8); chips=Math.max(0,chips-CHIP_RULES.eventLoss);
     if(ev.risky){ glasses--; drawGlasses(); } }
-  drawChips(); updateMeter(); reactCue(score);
+  drawChips(); updateMeter(); reactCue(score,score===0&&ev.risky);
+  dealerCoach(score===2?'That landed with '+date.name+'. The room noticed too.':score===1?'Steady. '+date.name+' is still reading you.':(ev.risky?'Careful — that cost a glass. '+date.name+' felt it.':'Careful — '+date.name+' pulled back, but your glasses survived.'));
   eventMemory.push(ev.memory);
   if(RUN){ RUN.events=RUN.events||[]; RUN.events.push({id:id,level:dateLevel,choice:i<0?'timeout':ev.a[i][0],score:score}); }
   const line=((score===2?ev.good:score===1?ev.ok:ev.bad).replace(/\{name\}/g,date.name))+(date.ace?aceHint():'');
@@ -1542,7 +1565,7 @@ function bjSettle(){
   if(bj.actions.includes('stand')&&pt<17&&style==='thrill') delta-=2;
   delta=Math.max(-CHIP_RULES.bjAttractionCap,Math.min(CHIP_RULES.bjAttractionCap,delta));
   attraction=Math.max(0,Math.min(100,attraction+delta)); updateMeter();
-  reactCue(delta>=3?2:delta<=-2?0:1);
+  reactCue(delta>=3?2:delta<=-2?0:1,false);
   if(RUN){ RUN.blackjack=RUN.blackjack||[]; RUN.blackjack.push({level:dateLevel,bet:bj.bet,stake:bj.stake,
     player:bj.player.map(c=>c.r+c.s),dealer:bj.dealer.map(c=>c.r+c.s),actions:bj.actions.slice(),
     result:result,net:net,attractionDelta:delta,balance:chips}); }
@@ -1634,10 +1657,10 @@ function applyAiResult(playerText, reply, delta){
   if(RUN){ RUN.l1Answers=RUN.l1Answers||[]; RUN.l1Answers.push({id:Q.id,answer:playerText,fit:delta>=25?2:delta<=-10?0:1,ai:true}); RUN.aiExchanges=RUN.aiExchanges||[]; RUN.aiExchanges.push({id:date.id, q:Q.q, said:playerText, reply:reply, delta:delta}); }
   settleBet(delta>=25?2:delta<=-10?0:1); attraction=Math.max(0, Math.min(100, attraction+delta)); updateMeter();
   if(delta>=25){
-    correctCount++; reactCue(2);
+    correctCount++; reactCue(2,false); dealerCoach('That landed with '+date.name+'. Keep being that honest.');
     say(reply, ()=> afterAnswer(), date.name.toUpperCase());
   } else if(delta<=-10){
-    glasses--; drawGlasses(); reactCue(0);
+    glasses--; drawGlasses(); reactCue(0,true); dealerCoach('Careful — that cost a glass. '+date.name+' felt it.');
     if(glasses<=0 && !bartenderUsed){
       say(reply, ()=>{ bartenderUsed=true; glasses=1; drawGlasses();
         say(myGender==='M'
@@ -1650,7 +1673,7 @@ function applyAiResult(playerText, reply, delta){
       say(reply, ()=> afterAnswer(), date.name.toUpperCase());
     }
   } else {
-    reactCue(1);
+    reactCue(1,false); dealerCoach('Safe answer. '+date.name+' wants the deeper one.');
     say(reply, ()=> afterAnswer(), date.name.toUpperCase());
   }
 }
@@ -1667,15 +1690,15 @@ function answer(i){
   const fit=date.ace?2:(Q.a[i]&&Array.isArray(Q.a[i])?valueFit(Q.a[i][1]):(i===Q.good?2:0));
   if(RUN){ RUN.l1Answers=RUN.l1Answers||[]; RUN.l1Answers.push({id:Q.id,answer:Array.isArray(Q.a[i])?Q.a[i][0]:Q.a[i],fit:fit}); } settleBet(fit);
   if(fit===1){
-    attraction=Math.min(100, attraction+25); updateMeter(); reactCue(1);
+    attraction=Math.min(100, attraction+25); updateMeter(); reactCue(1,false); dealerCoach('Safe answer. '+date.name+' is still deciding.');
     say("Noted. "+date.name+" is still deciding what that answer says about you.", ()=> afterAnswer(), date.name.toUpperCase());
   } else if(fit===2){
-    correctCount++; attraction=Math.min(100, attraction+50); updateMeter(); reactCue(2);
+    correctCount++; attraction=Math.min(100, attraction+50); updateMeter(); reactCue(2,false); dealerCoach('That landed with '+date.name+'. Keep being that honest.');
     const useGreat = Q.greatTxt && correctCount>1;
     say((useGreat ? Q.greatTxt : Q.goodTxt)+(date.ace?aceHint():''), ()=> afterAnswer(),
         (!useGreat && qIdx===1) ? date.name.toUpperCase() : 'THE DEALER');
   } else {
-    glasses--; drawGlasses(); reactCue(0);
+    glasses--; drawGlasses(); reactCue(0,true); dealerCoach('Careful — that cost a glass. '+date.name+' felt it.');
     if(glasses<=0 && !bartenderUsed){
       bartenderUsed=true; glasses=1; drawGlasses();
       say(myGender==='M'
@@ -1696,9 +1719,9 @@ function answerDeep(i){
   if(score===2){ l2Correct++; attraction=Math.min(100,attraction+15); }
   else if(score===1){ attraction=Math.min(100,attraction+5); }
   else { attraction=Math.max(0,attraction-10); glasses--; drawGlasses(); }
-  updateMeter(); reactCue(score);
-  const line=(score===2?Q.good:score===1?Q.ok:Q.bad)+dateFlavor(score)+(date.ace?aceHint():'');
-  dealerCoach(score===2?'That landed. Keep being that honest.':score===1?'Safe answer. Deeper wins tables, darling.':'Careful — you felt that glass shake. So did they.');
+  updateMeter(); reactCue(score,score===0);
+  const line=(score===2?Q.good:score===1?Q.ok:Q.bad)+dateFlavor(score,score===0)+(date.ace?aceHint():'');
+  dealerCoach(score===2?'That landed with '+date.name+'. Keep being that honest.':score===1?'Safe answer. '+date.name+' wants deeper, darling.':'Careful — that cost a glass. '+date.name+' felt it.');
   if(glasses<=0 && !bartenderUsed){
     bartenderUsed=true; glasses=1; drawGlasses();
     say(line+" The bartender slides you one last glass. \"One more shot. Make it count.\"",
@@ -1731,9 +1754,9 @@ function answerCommit(i){
   if(score===2){ l3Correct++; attraction=Math.min(100,attraction+15); }
   else if(score===1){ attraction=Math.min(100,attraction+2); }
   else { attraction=Math.max(0,attraction-15); glasses--; drawGlasses(); }
-  updateMeter(); reactCue(score);
-  const line=(score===2?Q.good:score===1?Q.ok:Q.bad)+dateFlavor(score);
-  dealerCoach(score===2?'That is commitment talking. Stay right there.':score===1?'Safe. Level 3 rewards the whole truth, darling.':'That glass cost more here. So did that answer.');
+  updateMeter(); reactCue(score,score===0);
+  const line=(score===2?Q.good:score===1?Q.ok:Q.bad)+dateFlavor(score,score===0);
+  dealerCoach(score===2?'That is commitment talking, and '+date.name+' heard it. Stay right there.':score===1?'Safe. '+date.name+' needs the whole truth at Level 3, darling.':'That cost a glass here. '+date.name+' felt that answer.');
   if(glasses<=0 && !bartenderUsed){
     bartenderUsed=true; glasses=1; drawGlasses();
     say(line+" The bartender slides you one last glass. \"One more shot. Make it count.\"",
@@ -1787,7 +1810,11 @@ function say(txt, next, who){
      callbacks containing single quotes (e.g. 'THE DEALER') truncated
      the attribute and left CONTINUE dead (D.L. stall, Dec 31). */
   _sayNext=(typeof next==='function')?next:null;
-  document.getElementById('dateBody').innerHTML='<button class="btn small" id="sayContinue" onclick="sayContinue()">CONTINUE</button>';
+  /* v0.87 (D.L. screenshot): reaction screen keeps cards on the felt —
+     answered card raised center, chips beside, no empty red table. */
+  const felt='<div class="sayFelt" aria-hidden="true"><div class="qcard"></div><div class="qcard answered"></div><div class="qcard"></div>'+
+    '<span class="bjStake">🪙 '+(typeof chips!=='undefined'?chips:0)+' CHIPS</span></div>';
+  document.getElementById('dateBody').innerHTML=felt+'<button class="btn small" id="sayContinue" onclick="sayContinue()">CONTINUE</button>';
 }
 function sayContinue(){
   const next=_sayNext; _sayNext=null;
@@ -1889,7 +1916,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.86';
+const GAME_VERSION='0.87';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

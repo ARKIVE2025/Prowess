@@ -1722,3 +1722,23 @@ Locked composition (s-date):
   Hosting / custom authDomain on same domain — Luna/D.L.
   decision, hosting NOT migrated unilaterally. Guest MEET and
   Luna Groq preserved. Markers/CACHE 0.86.
+
+## 31 Dec 2026 — Cliff: v0.87 screenshot faults (D.L. Level 2 Nia)
+- D.L. screenshot: Nia reaction said "glass untouched" while Dealer
+  said "glass shake" and glasses showed 2/3; HUD clipped both sides,
+  shield clipped, empty felt on reaction, Dealer said generic "they".
+- Root cause: dateFlavor(score) hardcoded "glass untouched" for every
+  pull-back, but Level 2/3 pull-backs decrement glasses; reactCue
+  shook glasses on any score 0 even with no glass delta.
+- Fix: dateFlavor(score,glassLost) and reactCue(score,glassLost) take
+  the ACTUAL glass delta at every call site — L1/AI/deep/commit bad
+  answers lose a glass (text "a glass is gone", shake on), risky
+  table events lose a glass, non-risky events and blackjack never do
+  (text "glass untouched", no shake). Dealer coach lines name the
+  date and state the true glass outcome at every level/event.
+- HUD: grid with safe margins at 360-430px — attraction left, chips
+  center, glasses right, level tag centered on row 2; shield moved
+  inside felt (left 18px), date card larger center-right.
+- Reaction screen: say() keeps three cards on the felt (answered
+  card raised/gold) + chips pill above CONTINUE — no empty table.
+- Luna Groq + auth diagnostic preserved. Markers/CACHE 0.87.

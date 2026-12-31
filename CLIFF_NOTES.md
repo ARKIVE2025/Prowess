@@ -659,3 +659,36 @@ Cliff — it's yours. Notes here stay append-only.
     was clipped out of view on short screens. #s-greet is now
     top-anchored and scrolls naturally.
 - Markers/CACHE at 0.35.
+
+## 31 Dec 2026 — Cliff: v0.36 deck expansion + faith system + choice data v1 (D.L. approved, "Push")
+
+- WHY: same answers kept dealing the same person — shuffle was fine, but
+  10/deck + fixed eliminations left <=5 survivors most runs.
+- DECK: +10 Queens +10 Kings = 40 cards (20/deck). New Queens: Nia,
+  Camille, Sasha, Destiny, Rosa, Imani, Bianca, Tanya, Hope, Mei. New
+  Kings: Jordan, Caleb, Omar, Deshawn, Victor, Silas, Kofi, Ren, Emeka,
+  Hugo. Art keys a39-a58 in assets/assets-13.js + assets-14.js
+  (440x754 jpeg ~45-63KB, card=face like a27-a36). Script tags + SW
+  precache added. Dealbreaker tags balanced 3-4/tag/deck, 4 no-out/deck.
+- ART RULES (D.L.): painted illustration matching newer cards, NOT photo;
+  everyday people, NOT all beauty queens/kings; all out at a nightclub,
+  holding nothing; mixed framing (face close-up sometimes enough).
+- FAITH SYSTEM (D.L. pick): every card faith+openness (same/open/secular).
+  Two questions appended to LIFE: "What is your faith?" then "How central
+  is faith in your life?" (skipped if None). Same-faith flips on mismatch,
+  secular flips if player central, open never flips. Respectful quotes.
+  Balance/deck ~Christian 6, Muslim 3, Jewish 2, Hindu 1, Buddhist 1-2,
+  Spiritual 3-4, None 3. Adjustments from proposal: Nia muslim/open,
+  Deshawn spiritual/open, Emeka muslim/open (counts). Spiritual player
+  counts as different faith vs same-faith cards.
+- SIMULATION: all answer combos (deck x kids/smoke/drink/schedule x faith
+  x centrality) — worst case 5 survivors both decks. dealPick also has
+  second-chance fill (random opted-out reconsider to reach 5) as safety.
+- CHOICE DATA v1 (D.L.: game centered on why they made the pick): local
+  only, localStorage prowessRuns (cap 50): answers, eliminations+by what,
+  dealt ids, second-chance, profile taps+dwell, pick+position+time-to-pick,
+  WHY question after pick ("What drew you to {name}?" look/vibe/profile/
+  shared faith/shared lifestyle/just a feeling), outcome. Report adds one
+  Dealer insight line from stored runs + consent footer. No backend.
+- Luna's opening-question flow work untouched: LIFE changes additive only
+  (appended questions, reused answerLife/opt-out screen). Markers/CACHE 0.36.

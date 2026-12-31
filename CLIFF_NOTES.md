@@ -860,3 +860,26 @@ Cliff — it's yours. Notes here stay append-only.
   startMusic tap also resumes a paused track. stopMusic src
   removal only in applyUpdate reload (no double-play).
 - Built on v0.46 4059812. Markers/CACHE 0.47.
+
+## 31 Dec 2026 — Cliff: v0.48 pick screen UI fix
+
+- D.L. screenshot "Ui issues": Dealer pose clipped at top,
+  name labels truncated ("Sophia — The …"), 5th card + hint
+  hidden behind Dealer bubble.
+- Layout only, scoped to #s-pick: top-aligned scrollable
+  screen with 132px bottom padding (Dealer bubble never
+  covers content), smaller Dealer pose/title/cards, tighter
+  gaps, name labels wrap to two lines (no ellipsis), hint on
+  a readable pill. Entry-at-picking staging, flow, functions
+  untouched.
+- Flagged, not fixed here: white-face cards (Sophia, bottom
+  card in screenshot) mismatch painted card art — art pass
+  needed separately.
+- Built on v0.47 12137cb, head rechecked. Markers/CACHE 0.48.
+
+- STANDING RULE (D.L. Dec 31): "The dealer is the star of
+  the game. She should be in every shot." Dealer portrait +
+  line on EVERY screen (outside, how, age, exit, greet,
+  gender, life, out, pick, date, mate, why, end, install
+  overlay), prominent larger portrait. Do not remove her
+  from any screen in future builds.

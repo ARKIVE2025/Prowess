@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.47-->
+<!--PROWESS_VERSION:0.48-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -185,6 +185,27 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #bgImg{transition:filter .6s ease}
 #bgImg.dim{filter:brightness(1)}
 .back{justify-content:flex-start;overflow:hidden}.back p:first-of-type{margin-top:2px}.outTag{margin-top:auto;white-space:nowrap;font-size:10px}.cwrap .cap{margin-top:2px}
+
+/* v0.48 pick layout (D.L. screenshot): all 5 cards, full names, hint above Dealer bubble */
+#s-pick{justify-content:flex-start;padding:10px 12px 132px;overflow-y:auto}
+#s-pick .dealerPose{width:62px!important;margin-bottom:6px}
+#s-pick .card-q{font-size:min(6.4vw,26px);margin-bottom:10px;padding:7px 18px}
+#s-pick .deck{gap:10px 14px;max-width:420px}
+#s-pick .dcard{width:min(24vw,96px)}
+#s-pick .dcard.nc{width:min(21.5vw,86px)}
+#s-pick .cwrap{gap:4px}
+#s-pick .cap{white-space:normal;overflow:visible;text-overflow:clip;max-width:31vw;font-size:12px;line-height:1.25;text-align:center;margin-top:2px;padding:3px 8px}
+#s-pick .note{margin-top:10px;max-width:340px;line-height:1.45;background:rgba(8,4,2,.72);padding:6px 12px;border-radius:12px}
+
+/* v0.48 Dealer is the star (D.L.): present every shot, larger portrait */
+#dealer{left:8px;right:8px;bottom:8px;max-width:none;padding:8px 18px 8px 8px;border-width:2px;box-shadow:0 10px 30px rgba(0,0,0,.65),0 0 22px rgba(255,180,107,.35)}
+#dealer .av{width:64px;height:64px;border-width:3px;box-shadow:0 0 16px rgba(255,180,107,.55)}
+#dealer b{font-size:12.5px}
+#dealer p{font-size:14.5px}
+.screen{padding-bottom:152px}
+#s-pick{padding-bottom:156px}
+#installHelp .box img.dealerFace{width:84px;height:84px;object-fit:cover;object-position:top;border-radius:50%;border:3px solid #e8c37a;display:block;margin:0 auto 8px}
+#verLabel{right:auto;left:10px;bottom:auto;top:10px;z-index:7}
 </style></head>
 <body>
 <div id="app">
@@ -204,7 +225,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <button class="hit hitHow" onclick="go('s-how')" aria-label="How to play">HOW TO PLAY</button>
     <div id="verLabel" aria-label="Game version"></div>
   </div>
-  <div id="installHelp" role="dialog" aria-label="Install PROWESS"><div class="box"><span class="dealerTag">THE DEALER</span><div id="installHelpTxt"></div><button onclick="hideInstallHelp()">GOT IT</button></div></div>
+  <div id="installHelp" role="dialog" aria-label="Install PROWESS"><div class="box"><img class="dealerFace" data-asset="a3" alt="The Dealer"><span class="dealerTag">THE DEALER</span><div id="installHelpTxt"></div><button onclick="hideInstallHelp()">GOT IT</button></div></div>
   <div id="iosHint">To download PROWESS: tap <b>Share</b>, then <b>Add to Home Screen</b>.<button onclick="dismissIosHint()" aria-label="Dismiss">✕</button></div>
 </section>
 
@@ -385,6 +406,9 @@ function dealerInsight(){ try{ const runs=JSON.parse(localStorage.getItem('prowe
   return `<br><i>The Dealer: "${runs.length} nights at my table. I'm learning your type."</i>`; }catch(e){ return ''; } }
 
 const DEALER_LINES={
+ 's-outside':"I'm The Dealer. This is my table — step up when you're ready.",
+ 's-how':"Listen close. One pick, no take-backs — that's the game.",
+ 's-exit':"Not tonight, sweetheart. Come back when you're grown.",
  's-age':"House rules first. Over 18, or the night ends here.",
  's-greet':"Let's see how good you really are.",
  's-gender':"Queens or Kings — tell me which deck to deal from.",
@@ -558,7 +582,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.47';
+const GAME_VERSION='0.48';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

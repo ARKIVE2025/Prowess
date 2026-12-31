@@ -937,3 +937,17 @@ Cliff — it's yours. Notes here stay append-only.
   Opt-outs stay at door/entrance art (no table there).
   Staging/flow untouched.
 - Built on v0.50 b40c04b, head rechecked. Markers/CACHE 0.51.
+
+## 31 Dec 2026 — Cliff: v0.52 LIVE Dealer large in scene (standing rule)
+
+- D.L.: "This is why the live dealer was supposed to be in the
+  game not the small dealer at bottom." STANDING RULE: Dealer
+  is LARGE/live in the scene (at the player's red table), the
+  bottom bubble is only her line — never her whole presence.
+- Pick/dealing: Dealer prominent upper scene (31vh, fades into
+  table), title over table edge, 5 cards laid on red table in
+  front of her, full names, hint clear of bubble.
+- Same principle: questions (27vh), gender/opt-out/why/end
+  (25vh), date scene (25vh at table side); welcome already
+  large greeter. Bubble remains for her line on every screen.
+- Built on v0.51 ff5700a, head rechecked. Markers/CACHE 0.52.

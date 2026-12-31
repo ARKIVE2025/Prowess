@@ -590,3 +590,13 @@ Cliff — it's yours. Notes here stay append-only.
   PNG-only manifest, and icon-192.png at exactly 54,549 bytes —
   Cliff's spec. Icon handoff closed. Head: 0b77b59 (icon art),
   on top of 7d1f38d (wiring + greeter crop + notes restore).
+
+## 30 Dec 2026 — Luna: v0.31, painted version line hidden
+
+- User: remove the "MVP Version" at the bottom of the intro. It
+  isn't a game element — it's painted into the club artwork
+  itself ("MVP v0.19" in the render's footer). The scene's
+  bottom fade is strengthened to solid black across the footer
+  band, so the painted line disappears into the street shadow.
+  A future clean render without the footer text can retire
+  this. Markers/CACHE at 0.31.

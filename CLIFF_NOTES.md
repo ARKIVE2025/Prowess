@@ -812,3 +812,18 @@ Cliff — it's yours. Notes here stay append-only.
   all stand. The bleed concern is moot since v0.41 — the new
   intro art has no painted buttons.
 - Markers/CACHE at 0.43.
+
+## 31 Dec 2026 — Cliff: v0.44 INSTALL APP tap always responds
+
+- D.L.: "Tap to install doesn't work." Cause: v0.41 made the
+  intro INSTALL pill always visible, but installApp() silently
+  returned when Chrome had not fired beforeinstallprompt
+  (already installed / in-app browser / prompt not ready).
+- Fix: tap always responds — native prompt when available;
+  already-installed (standalone) shows Dealer message;
+  otherwise Dealer overlay with manual steps (Android: menu
+  ⋮ -> Install app / Add to Home screen; iOS: Share ->
+  Add to Home Screen). Dismissing native prompt also shows
+  manual steps. Button stays visible. Luna v0.43 staging
+  (inside only at pick) untouched.
+- Built on Luna v0.43 7778f3e, head rechecked. Markers/CACHE 0.44.

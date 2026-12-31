@@ -1625,3 +1625,10 @@ Locked composition (s-date):
   domains -> add arkive2025.github.io. Until then gate shows
   clear setup message and guest MEET still plays (no lockout,
   no fake login). Luna Groq preserved. Markers/CACHE 0.80.
+
+## 31 Dec 2026 — Cliff: v0.81 glasses HUD unblocked (D.L.)
+- Screenshot: gear + music buttons overlapped GLASSES HUD
+  top-right, count hidden. On date screen both buttons now
+  drop below the HUD row; attraction/level/chips/glasses
+  fully visible phone + desktop. UI LOCK otherwise preserved.
+  Markers/CACHE 0.81.

@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.80-->
+<!--PROWESS_VERSION:0.81-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -467,6 +467,10 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #acctChip{display:none;align-items:center;gap:8px;margin:10px auto;color:#f3d27a;font-size:14px;justify-content:center}
 #acctChip img{width:30px;height:30px;border-radius:50%;border:1px solid #d4af37}
 #loginMsg{min-height:22px;color:#ffb3c2;font-size:13px}
+/* v0.81 glasses unblocked (D.L. screenshot): gear/music drop below HUD on date screen */
+#app[data-screen="s-date"] #muteBtn,#app[data-screen="s-date"] #menuBtn{top:84px}
+#app[data-screen="s-date"] .hud{padding:0 12px}
+@media(min-width:900px){#app[data-screen="s-date"] #muteBtn,#app[data-screen="s-date"] #menuBtn{top:88px}}
 </style></head>
 <body>
 <div id="app">
@@ -987,7 +991,7 @@ const DEALER_LINES={
  's-date':"Your date is seated. Draw a card — mind your glasses.",
  's-mate':"Hold on — not everyone left.",
  's-end':"That's the hand. Shuffle up and play again whenever you're ready."};
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');
+function go(id){document.getElementById('app').dataset.screen=id;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');
   document.getElementById('app').classList.toggle('questionFade', ['s-gender','s-life','s-out'].includes(id));
   const bgEl=document.getElementById('bgImg'), A=window.PROWESS_ASSETS||{};
   if(bgEl){ const inside=['s-pick','s-date','s-mate','s-end'].includes(id);
@@ -1843,7 +1847,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.80';
+const GAME_VERSION='0.81';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

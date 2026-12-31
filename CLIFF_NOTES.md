@@ -1220,3 +1220,34 @@ Locked composition (s-date):
   panel's LET THEM GO button clears it at max scroll.
   Standard desktop and phone compositions unchanged.
 - Built on 357a759, head gated. Markers/CACHE 0.62.
+
+## 31 Dec 2026 — Cliff: v0.63 opt-out SKIP option (D.L.)
+
+- D.L.: player may not want to communicate with those who
+  opted out — option to skip hearing them out needed.
+- SKIP — DON'T HEAR THEM OUT button beside CONTINUE on the
+  opt-out screen: advances to next question/pick without
+  flipping or exchanging. Hearing them out stays optional;
+  CONTINUE still unlocks after every exchange (v0.61
+  lesson intact for players who choose it, unwinnable
+  ruling untouched).
+- Choice data: RUN.outSkips logs heard vs skipped ids per
+  opt-out screen. Dealer acknowledges skip without
+  guilt-trip. Hint updated. Date screen UI LOCK untouched.
+- Built on Luna v0.62 5f9978b, head rechecked.
+  Markers/CACHE 0.63.
+
+## 31 Dec 2026 — Cliff: v0.64 live intro video (D.L. approved)
+
+- Animated loop of the exact entrance art (crowd walking
+  forward into the club, neon flicker, disco ball,
+  reflections), 540x960 muted mp4 ~909KB, as
+  assets/assets-18.js data URI (introVideo) — binary push
+  route is text-only, split-asset pattern used.
+- Outside screen: autoplay muted loop playsinline over
+  still clubfull (poster/fallback), ENTER/INSTALL/HOW +
+  version + Dealer bubble above; pauses leaving intro or
+  tab hidden, resumes on return; prefers-reduced-motion
+  keeps still image.
+- assets-18 NOT in SW precache (weight) — runtime cache.
+  Markers/CACHE 0.64. Date UI LOCK untouched.

@@ -1742,3 +1742,15 @@ Locked composition (s-date):
 - Reaction screen: say() keeps three cards on the felt (answered
   card raised/gold) + chips pill above CONTINUE — no empty table.
 - Luna Groq + auth diagnostic preserved. Markers/CACHE 0.87.
+
+## 31 Dec 2026 — Cliff: v0.88 Valentina distinct art (D.L.)
+- D.L.: Valentina and Destiny looked too much alike; approved new
+  Valentina test art (short platinum bob, emerald dress) and directed
+  wire in + push.
+- New art in assets/assets-20.js (key `valentina`, 583x1004 deck
+  size, ~101KB JPEG data URI, precached); Valentina card+face point
+  to @@valentina@@, profile description updated to match. No other
+  card, gameplay, Groq, or auth changes.
+- Old Valentina art a27 remains in assets-9.js, now unreferenced —
+  cleanup flagged for Luna (snapshot push cannot delete/trim it).
+- Markers/CACHE 0.88.

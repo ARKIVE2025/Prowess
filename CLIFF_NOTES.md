@@ -612,3 +612,18 @@ Cliff — it's yours. Notes here stay append-only.
 - Also in flight: a repainted in-game backdrop (same bar setup,
   the icon's indigo/pink/cyan neon card-club world) generated
   for the user's approval — not wired yet.
+
+## 30 Dec 2026 — Luna: v0.33, new club-interior backdrop (user approved)
+
+- The user asked for the in-game background repainted to match
+  the game's world: "same setup, graphics to match the game
+  setting and idea." Luna generated a draft from the deck's bar
+  painting + the approved icon art as references; user verdict:
+  "love it."
+- Wired as the new 'bar' asset via assets/assets-12.js (loads
+  after assets-9, so its bar key wins; the deck's original bar
+  stays untouched in its chunk). Same composition — bartender
+  left, couple right, chandelier — now indigo night, pink/cyan
+  neon, suit-symbol decor, cards on the table, no text in art.
+  It backs every inside screen; the date screen's red table
+  overlay is unchanged. Markers/CACHE at 0.33.

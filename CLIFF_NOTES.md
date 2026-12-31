@@ -1030,3 +1030,23 @@ Cliff — it's yours. Notes here stay append-only.
   single-line with clearance, TO THE TABLE fully above the
   bar, both by measurement and by eye.
 - Built on v0.55 921260a, head rechecked. Markers/CACHE 0.56.
+
+## 31 Dec 2026 — Luna: v0.57 opt-out flip fix (D.L. catch, Chromebook)
+
+- D.L.: clicking an opted-out card took a double click to see
+  the reason — first click "just flipped the card."
+- Root cause was MY v0.55 hover rule: .dcard:hover{filter}
+  — a filter on the card forces its 3D to render flat, so
+  while a mouse hovered, the flip turned but the quote back
+  never showed. Moving the mouse off (his second click)
+  restored it. Touch players never saw it; a synthetic-click
+  test didn't either — reproduced only with a real hovering
+  pointer.
+- Fix: hover glow moved onto the card's photo only (the card
+  element itself gets no filter). Desktop also gets bigger
+  opt-out cards (150px) and larger quote text so the reason
+  reads at a glance.
+- Verified before pushing with real mouse events (hover,
+  press, release, cursor left in place): one click flips and
+  the reason shows.
+- Built on v0.56 f5fc231, head rechecked. Markers/CACHE 0.57.

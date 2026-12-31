@@ -480,3 +480,26 @@ Cliff — it's yours. Notes here stay append-only.
   of the bundle streams in behind the lit club front.
   Markers/CACHE at 0.27 (the cache-name bump also flushes stale
   phone caches).
+
+## 30 Dec 2026 — Luna: v0.28, UI pass from the 2-minute playtest
+
+- Glasses are trackable now: labeled GLASSES box in the HUD with
+  a live n/3 count and bigger glass icons; HUD padded so the
+  music button no longer crowds them.
+- Attraction meter: thicker, brighter track + live % readout.
+- Headings (.card-q, .big) get dark pill backing — readable over
+  the bar photos on gender/pick/end screens.
+- Age gate grouped into a panel with the PLAY MINDFULLY shield.
+- Lifestyle screens show a QUESTION n OF 4 progress pill.
+- Opt-out card backs: brighter, larger quotes; name on its own
+  line; OPTED OUT as a proper badge (was running into the name).
+  Wording fixed: "Tap each card to see why they left" (no audio
+  was ever played on flip).
+- Date screen: speech-bubble tail now points down toward the
+  date's card; table card raised and slightly larger; answer
+  buttons more solid for contrast.
+- Dealer bar: more solid, larger line text — less footnote-like.
+- Intro on wide screens: scene keeps its true shape, centered,
+  with the scene itself as the backdrop fill (portrait phones
+  unchanged, full-bleed).
+- Markers/CACHE at 0.28.

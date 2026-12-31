@@ -1198,3 +1198,25 @@ Locked composition (s-date):
   gated on which reply the player picked. Do not add a
   win-back path or a conduct gate without D.L. reversing
   this ruling.
+
+## 31 Dec 2026 — Luna: v0.62 Dealer bar no longer covers cards (D.L. catch)
+
+- D.L., playing on his Chromebook: the Dealer bar covered
+  the bottom-row cards on the pick table — the name labels
+  for Destiny and Raven were hidden behind it. Same fault
+  on the opt-out screen (labels + the hear-them-out hint
+  under the bar). Cause: at shorter windows the deck
+  composition (Dealer figure + two card rows) runs taller
+  than the space above the fixed bar.
+- Fix: bottom padding on both screens so the last row
+  always scrolls clear, plus a short-window composition
+  (placed last in the sheet so it wins): below 720px tall
+  (or below 900px wide under 820px tall) the Dealer figure
+  steps down and the pick deck deals one wide row of
+  smaller cards; the opt-out cards shrink to match.
+- Measured before pushing at seven window sizes from
+  390x844 to 1366x768: every card label and the hint now
+  rest above the bar with no scrolling, and the exchange
+  panel's LET THEM GO button clears it at max scroll.
+  Standard desktop and phone compositions unchanged.
+- Built on 357a759, head gated. Markers/CACHE 0.62.

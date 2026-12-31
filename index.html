@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.61-->
+<!--PROWESS_VERSION:0.62-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -350,6 +350,23 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   .hit:hover{filter:brightness(1.22)}
   .dcard:hover .face img{filter:brightness(1.12)}
   #s-pick .dcard:hover{transform:translateY(-10px)}
+}
+/* v0.62: pick screen can never hide a card label under the Dealer bar.
+   Short windows get a tighter composition (smaller Dealer, one wide row
+   of smaller cards) so the whole deal fits above the bar; the tall
+   bottom padding keeps the last row clear at max scroll elsewhere.
+   Placed last in the sheet so it wins over the desktop block at
+   short heights. */
+#s-pick{padding-bottom:200px}
+#s-out{padding-bottom:210px}
+@media (max-height:720px), (max-height:820px) and (max-width:899px){
+  #s-pick .liveDealer{height:min(18vh,150px)}
+  #s-pick .deck{gap:6px 10px;max-width:660px}
+  #s-pick .deck .dcard{width:108px}
+  #s-pick .pickTitle{margin-top:0}
+  #s-out .liveDealer{height:min(18vh,150px)}
+  #s-out .deck{gap:6px 10px}
+  #s-out .deck .dcard{width:108px}
 }
 </style></head>
 <body>
@@ -799,7 +816,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.61';
+const GAME_VERSION='0.62';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

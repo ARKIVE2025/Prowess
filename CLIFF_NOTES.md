@@ -899,3 +899,25 @@ Cliff — it's yours. Notes here stay append-only.
 - Staging/flow untouched: interior only s-pick/s-why/s-date/
   s-mate/s-end. Built on v0.48 1d187e7, head rechecked.
   Markers/CACHE 0.49.
+
+## 31 Dec 2026 — Cliff: v0.50 club audio (intro fade + jazz band + ambience)
+
+- D.L.: intro music fades out once player enters club; club
+  audio loop + faint jazzy live-band music inside. Thriving
+  city jazzy nightclub.
+- Entering club = first inside screen (s-pick, entry-at-picking
+  staging stands). Intro fades 2.5s; band fades in to 0.20,
+  crowd/glasses ambience to 0.13. Back outside (restart/how):
+  crossfade back to intro. Mute + pause-on-leave/play-on-return
+  cover all three layers; stopMusic (update reload) clears all.
+- Sources/licenses: band = "Piano Hop Jazz Something" by
+  Antti Luode, CC BY 3.0, via Wikimedia Commons
+  (commons.wikimedia.org/wiki/File:Piano_Hop_Jazz_Something_(Antti_Luode).mp3),
+  45s segment, lowpassed, crossfade loop. Ambience = "Cafe
+  ambiance" by Marble Toast, CC0, via Wikimedia Commons
+  (commons.wikimedia.org/wiki/File:Cafe_ambiance.ogg), 39s
+  segment, crossfade loop. Credit also in HOW TO PLAY.
+  Pixabay was bot-blocked; no unclear/copyrighted audio used.
+- assets/assets-17.js (clubBand + clubAmb data URIs, ~733KB),
+  precached. Built on v0.49 07c8bad, head rechecked.
+  Markers/CACHE 0.50.

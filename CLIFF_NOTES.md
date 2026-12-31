@@ -705,3 +705,25 @@ Cliff — it's yours. Notes here stay append-only.
   pick screen onward: pick, why-you-picked, date, missed-mate,
   end. The Dealer greets you at the door; you step in when the
   cards are yours to choose. Markers/CACHE at 0.37.
+
+## 31 Dec 2026 — Luna: v0.38, intro cleaned + ENTER measured + music hooks
+
+- User asks, all three done:
+  - DIMMING REMOVED: the intro scene's dark fade overlay is
+    deleted — the art shows as painted, top to bottom.
+  - MVP LINE REMOVED FROM THE ART ITSELF: the painted footer
+    ("MVP vo.19 – the night starts outside…") is painted out
+    of clubfull (street stretched over it, feathered seam), so
+    no overlay is needed to hide it anymore. assets-11.js.
+  - ENTER POSITION MEASURED, not guessed: the old hit areas
+    sat ~10 points too high (ENTER tap zone at 50.5% vs the
+    painted word at 61.4% of the art). All three zones moved
+    to the measured spots: ENTER 56.5%, INSTALL 67%,
+    HOW TO PLAY 78.5% (pulse outline rides the ENTER zone).
+- MUSIC: lock-screen pause (v0.32) extended with blur/freeze
+  hooks — every stop signal the phone offers now pauses the
+  track, resuming on return only if it was playing. If a
+  phone still plays after this, its installed copy predates
+  the fixes and needs a reinstall.
+- Built on head 56f83f8 (v0.37); notes appended to the head
+  copy with zero deletions. Markers/CACHE at 0.38.

@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.37-->
+<!--PROWESS_VERSION:0.38-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -89,13 +89,12 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
    Real buttons ride invisibly on the painted ones; ENTER breathes gold once lit. */
 #s-outside .sceneWrap{position:absolute;inset:0;overflow:hidden}
 .sceneFull{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
-.sceneWrap::after{content:'';position:absolute;left:0;right:0;bottom:0;height:17%;background:linear-gradient(to bottom,transparent,rgba(0,0,0,.88) 52%,#000 82%);pointer-events:none}
 #s-outside{padding:0;justify-content:flex-start}
 .sceneImg{width:100%;display:block;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 99%);mask-image:linear-gradient(to bottom,#000 80%,transparent 99%)}
 .hit{position:absolute;background:transparent;border:none;cursor:pointer;padding:0}
-.hitEnter{left:15%;top:50.5%;width:68%;height:11%}
-.hitInstall{left:15%;top:61.5%;width:68%;height:11%}
-.hitHow{left:26%;top:72.5%;width:40%;height:6%}
+.hitEnter{left:20%;top:56.5%;width:60%;height:10%}
+.hitInstall{left:23%;top:67%;width:48%;height:8.5%}
+.hitHow{left:27%;top:78.5%;width:46%;height:7.5%}
 .hit:active{background:rgba(255,180,80,.14);border-radius:16px}
 #s-outside.lit .hitEnter{animation:hitPulse 2.8s ease-in-out infinite;border-radius:18px}
 @keyframes hitPulse{0%,100%{box-shadow:0 0 0 rgba(255,170,60,0)}50%{box-shadow:0 0 26px rgba(255,170,60,.35),inset 0 0 18px rgba(255,170,60,.18)}}
@@ -547,7 +546,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.37';
+const GAME_VERSION='0.38';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{
@@ -618,6 +617,9 @@ let wasPlayingBeforeHide=false;
 document.addEventListener('visibilitychange',()=>{ const a=document.getElementById('bgm'); if(!a) return;
   if(document.hidden){ wasPlayingBeforeHide = musicOn && !a.paused; a.pause(); }
   else if(wasPlayingBeforeHide && musicOn){ a.play().catch(()=>{}); wasPlayingBeforeHide=false; } });
+window.addEventListener('blur',()=>{ const a=document.getElementById('bgm'); if(a&&musicOn&&!a.paused){ wasPlayingBeforeHide=true; a.pause(); } });
+window.addEventListener('focus',()=>{ const a=document.getElementById('bgm'); if(a&&wasPlayingBeforeHide&&musicOn){ a.play().catch(()=>{}); wasPlayingBeforeHide=false; } });
+document.addEventListener('freeze',()=>{ const a=document.getElementById('bgm'); if(a) a.pause(); });
 window.addEventListener('beforeunload', ()=>{ const b=document.getElementById('bgm'); try{ b.pause(); }catch(e){} });
 
 function enterClub(){

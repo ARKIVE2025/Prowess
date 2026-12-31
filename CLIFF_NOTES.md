@@ -692,3 +692,16 @@ Cliff — it's yours. Notes here stay append-only.
   Dealer insight line from stored runs + consent footer. No backend.
 - Luna's opening-question flow work untouched: LIFE changes additive only
   (appended questions, reused answerLife/opt-out screen). Markers/CACHE 0.36.
+
+## 31 Dec 2026 — Luna: v0.37, you enter the club when the picking starts
+
+- User direction: "The player should not enter the club until
+  they begin picking mate." Built on Cliff's v0.36 head
+  (6f95c3a, rechecked; his deck/faith/choice work untouched).
+- The backdrop now has two states, switched in go(): OUTSIDE
+  (the club entrance art, dimmed) for the door screens — age
+  gate, Dealer's welcome, gender, lifestyle questions, and the
+  opt-out reveal — and INSIDE (the neon interior) from the
+  pick screen onward: pick, why-you-picked, date, missed-mate,
+  end. The Dealer greets you at the door; you step in when the
+  cards are yours to choose. Markers/CACHE at 0.37.

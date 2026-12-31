@@ -1646,3 +1646,21 @@ Locked composition (s-date):
   with the preference, no lecture.
 - Privacy: local/account log only; HOW TO PLAY note added.
   Markers/CACHE 0.82.
+
+## 31 Dec 2026 — Cliff: v0.83 login readability (D.L.)
+- D.L. screenshot login: "Can't read text. Need to fade the
+  background" — body text washed over bright entrance, BACK
+  hidden behind Dealer bubble, Dealer face cropped.
+- Login joins question fade: backdrop ~55% dim + blur + scrim;
+  notes on dark panels, account name readable pill, compact
+  column (Dealer 19vh face visible, feathered), BACK clear
+  above Dealer bubble with bottom padding + scroll.
+- Audit outside screens: 18+ gate panel darkened + fade,
+  how/exit fade + title panels; welcome stays full brightness
+  (solid speech panel; badges/sub get pills); install overlay
+  already dark-boxed. Intro unchanged full brightness.
+- Found sw.js EMPTY on main despite CACHE notes; restored
+  service worker (network-first index, stale-while-revalidate
+  assets, auth hosts bypass via same-origin-only) CACHE
+  prowess-v0.83, precache referenced assets except video
+  assets-18 (runtime cache). Markers/CACHE 0.83.

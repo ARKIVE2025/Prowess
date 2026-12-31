@@ -761,3 +761,25 @@ Cliff — it's yours. Notes here stay append-only.
 - Node stub test: hidden pauses, visible resumes, muted stays
   silent, pagehide stops, no ReferenceError.
 - Built on v0.39 e9934da, head rechecked. Markers/CACHE 0.40.
+
+## 31 Dec 2026 — Cliff: v0.41 new club intro image + visible buttons
+
+- D.L. supplied new 70s nightclub entrance art, approved with
+  gold neon PROWESS / blue THE CLUB sign added to marquee:
+  "Approve — wire as intro and push."
+- New art is clubfull in assets/assets-15.js (960x1722 jpeg,
+  ~391KB, comparable to old). assets-11.js (v0.25 portrait
+  entrance) now unreferenced — cleanup for Luna (snapshot push
+  cannot delete); precache swaps 11 -> 15.
+- New art has no painted buttons, so controls are now VISIBLE:
+  ENTER prominent gold/neon button lower third (top 71%),
+  INSTALL APP + HOW TO PLAY pills below (top 81.5%), clear of
+  sign/faces. Same functions (enterClub/installApp/s-how).
+  Boot fade-in + ENTER pulse kept; interior backdrop after
+  ENTER (v0.39) unchanged; mute stays.
+- Built on v0.40 c630c1d, head rechecked. Markers/CACHE 0.41.
+- D.L. add: remove dimming effects at beginning — outside
+  screen loads full brightness: dark overlay deleted, boot
+  power-up dim-to-lit scene animation + glow disabled, bgImg
+  dim neutralized, screen starts lit, buttons visible
+  immediately. Music start unchanged.

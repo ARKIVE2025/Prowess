@@ -1774,3 +1774,15 @@ Locked composition (s-date):
 - Chip stack visual restored: stacked discs in HUD grow/shrink with
   balance, bet stack in bet bar, reaction felt stack pill.
 - Markers/CACHE 0.89.
+
+## 31 Dec 2026 — Cliff: v0.90 one reshuffle, 3 chips (D.L.)
+- D.L. approved: ONE reshuffle costs 3 chips. SHUFFLE AGAIN on pick
+  screen, disabled after use or chips<3, deducts 3 (balance carries
+  into date — chipsReset no longer refunds), new 5 from survivors
+  only (opt-outs stay out, door answers count), Ace chance re-rolled,
+  exact same five avoided when pool allows, highlight/profile reset,
+  Dealer line, choice data RUN.reshuffle + RUN.handsSeen.
+- Art pass list (note only, do NOT regenerate unapproved): white-face
+  cards mismatch painted deck — Jasmine, Emily, Mia seen in D.L.
+  screenshot; Sophia, Liam also known from earlier screenshots.
+- Markers/CACHE 0.90.

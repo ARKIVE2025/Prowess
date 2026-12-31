@@ -1251,3 +1251,26 @@ Locked composition (s-date):
   keeps still image.
 - assets-18 NOT in SW precache (weight) — runtime cache.
   Markers/CACHE 0.64. Date UI LOCK untouched.
+
+## 31 Dec 2026 — Cliff: v0.65 back button for door questions (D.L.)
+
+- D.L.: player may accidentally click the wrong option — back
+  button needed at the beginning questions.
+- ← BACK on gender (to greeter), every lifestyle/faith
+  question (to previous question; Q1 back to gender), and
+  the opt-out screen (back to the question that caused it).
+- Door state is now rebuilt from recorded answers
+  (recomputeDoor): changing an answer truncates later
+  answers and recalculates opt-outs/pool/missed-mate from
+  scratch — no stale eliminations or duplicates. Exchange/
+  skip records from truncated questions are pruned.
+- Choice data: RUN.corrections logs changed answers
+  (question, from, to; gender changes carried into new run).
+- No back past the pick: doorLocked at dealPick, back/answer
+  handlers refuse after; why/date/end unchanged, date UI
+  LOCK, staging/fade/video/audio untouched.
+- Simulated answer-change path in Node (kids/smoke/faith
+  corrections, back from opt-out, faith-none skip, deal 5
+  unique, back blocked after pick): all pass. JS syntax
+  validated. Built on v0.64 0947259, head rechecked.
+  Markers/CACHE 0.65.

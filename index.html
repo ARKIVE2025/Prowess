@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.64-->
+<!--PROWESS_VERSION:0.65-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -29,6 +29,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 .sub{color:#ffb46b;letter-spacing:.35em;font-size:12px;margin:6px 0 26px}
 .btn{display:block;width:min(78vw,320px);margin:9px auto;padding:15px 18px;background:linear-gradient(180deg,#3a1408,#200a04);border:2px solid #ffb46b;border-radius:12px;color:#ffd98a;font-family:inherit;font-size:19px;letter-spacing:.14em;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.55)}
 .btn:active{transform:scale(.97)}
+.btn.backBtn{width:auto;min-width:150px;font-size:15px;padding:11px 22px;opacity:.92;background:linear-gradient(180deg,#241016,#140a10)}
 .btn.small{width:auto;display:inline-block;font-size:15px;padding:10px 18px;margin:6px}
 .card-q{font-size:min(7.4vw,30px);line-height:1.3;max-width:620px;margin-bottom:22px;text-shadow:0 2px 10px #000}
 .badges{position:absolute;top:12px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;font-size:11px;letter-spacing:.2em;color:#ffcf87}
@@ -443,6 +444,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <p class="card-q">CHOOSE<br>Your Gender</p>
   <button class="btn" onclick="setPool('F')">FEMALE</button>
   <button class="btn" onclick="setPool('M')">MALE</button>
+  <button class="btn backBtn" onclick="go('s-greet')">← BACK</button>
 </section>
 
 <!-- LIFESTYLE QUESTIONS -->
@@ -452,6 +454,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <div id="lifeBtns"></div>
   <p class="note" id="lifeNote"></p>
   <p class="lifeProg" id="lifeProg"></p>
+  <button class="btn backBtn" onclick="backLife()">← BACK</button>
 </section>
 
 <!-- OPT-OUT REVEAL -->
@@ -466,6 +469,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <button class="btn" id="outTalkDone" style="display:none" onclick="closeOutTalk()">LET THEM GO</button>
   </div>
   <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px">
+    <button class="btn backBtn" onclick="backFromOut()">← BACK</button>
     <button class="btn" id="outSkip" onclick="skipOut()">SKIP — DON'T HEAR THEM OUT</button>
     <button class="btn" id="outContinue" onclick="nextLife()">CONTINUE</button>
   </div>
@@ -587,11 +591,12 @@ const OUT_QUOTES = {
 const CARD_QUOTES={"sophia": {"out": "I light up rooms, baby — but I won't dim mine for anybody."}, "emily": {"out": "I'm up with the sun and chasing fire. Night owls burn out on me."}, "jasmine": {"out": "Jazz doesn't do sloppy. If the bottle leads, I'm out.", "faith": "I respect your faith, truly. But if it runs your whole life, we won't harmonize."}, "mia": {"out": "I keep my air clean and my mind clear. Smoke clouds both."}, "aaliyah": {"out": "I'm building my future first. A ready-made family isn't my hand.", "faith": "My faith is my compass. I need a man walking the same direction."}, "liam": {"out": "I've got my pride to raise already. No room for a bigger one yet."}, "jaden": {"out": "I move too fast for hangovers. Drink heavy, lose me.", "faith": "Faith is cool — just not my co-pilot. If it's central for you, I'm out."}, "ethan": {"out": "I'm up before the city. Sleep till noon and you'll miss me."}, "dante": {"out": "I play with fire, not smoke. That habit's a dealbreaker."}, "noah": {"out": "I chart my course at dawn. Night owls drift off my map."}, "valentina": {"out": "A vixen sips, she doesn't stumble. Keep up or step aside."}, "grace": {"out": "Grace rises early and shines. I need a man who meets the morning.", "faith": "God first, always. I need a king who kneels before he leads."}, "chloe": {"out": "Luck favors the early. I'm not waiting on a sleepy king."}, "priya": {"out": "My mornings are sacred. A night owl would dim my pearl."}, "raven": {"out": "Royale doesn't breathe secondhand anything. Smoke and I'm gone."}, "marcus": {"out": "Midas touch, full house already. I'm not adding kids to the pot.", "faith": "Midas is nothing without God. Same faith or no deal."}, "diego": {"out": "Diablo's hot enough without cigarettes. That smoke kills the mood."}, "andre": {"out": "Ace of Hearts, but my table's full. Kids aren't in my hand right now."}, "tyler": {"out": "Tex rides at sunrise. Stay up all night and you'll ride alone."}, "kenji": {"out": "Kingpin moves early and quiet. Late sleepers lose the board."}, "nia": {"out": "The rhythm's mine — I don't miss a beat for anybody."}, "camille": {"out": "Velvet voice, soft heart, firm boundaries. Respect all three."}, "sasha": {"out": "I think three moves ahead. That move? Already counted out.", "faith": "My faith is three moves deep. I can't build on different ground."}, "destiny": {"out": "I'm building an empire, not inheriting a family. Not yet.", "faith": "My hustle is blessed and covered. I need a man under the same covering."}, "rosa": {"out": "I feed people I love — but I'm not raising yours. Lo siento."}, "imani": {"out": "I'm the anchor for everybody at work. Home needs to be my calm."}, "bianca": {"out": "I ink forever for a living. Smoke on your breath? Hard pass.", "faith": "I ink what I believe on skin. Organized faith running the show? Not for me."}, "tanya": {"out": "Top shelf only, honey. If you can't hold your liquor, hold the door."}, "hope": {"out": "I chase sunrises at a run. Sleep in and you'll never catch me."}, "mei": {"out": "I tend quiet gardens and early light. Late nights wilt me."}, "jordan": {"out": "Smooth keys, steady tempo. I don't change my tune for anyone."}, "caleb": {"out": "I build on solid ground. Some foundations I won't move.", "faith": "I build my life on my faith. Different foundation, no house."}, "omar": {"out": "My verses come from somewhere sacred. I protect that source.", "faith": "My poetry prays before it speaks. I need a heart that answers the same call."}, "deshawn": {"out": "Coach's rule: discipline wins. I need a teammate, not a project."}, "victor": {"out": "Vintage taste, clear head. A drunk date is a scratched record."}, "silas": {"out": "I drift light and sober. Heavy drinking anchors me down."}, "kofi": {"out": "The griot rises with the story. Night owls miss the first chapter."}, "ren": {"out": "High score needs a clear head and early start. Game over otherwise.", "faith": "I respect the path. It's just not my game. Central faith and me don't mix."}, "emeka": {"out": "I forge with fire and patience. Smoke just clouds the work."}, "hugo": {"out": "Harvest starts before dawn. A night owl starves my schedule."}};
 function quoteFor(c,tag){const q=CARD_QUOTES[c.id]; if(q&&q[tag])return q[tag]; if(q&&(tag==='faithSame'||tag==='faithSecular')&&q.faith)return q.faith; if(q&&q.out)return q.out; return OUT_QUOTES[tag]?OUT_QUOTES[tag][c.dates]:'';}
 let pool=[], dealt=[], eliminated=new Set(), lifeIdx=0, pendingOut=[], myGender='F';
+let lifeAnswers=[], doorLocked=false, pendingCorrections=[];
 let date=null, attraction=0, glasses=3, bartenderUsed=false, qOrder=[], qIdx=0, correctCount=0;
 let missedMate=null, mateUsed=false, mateReason='';
 let playerFaith=null, playerCentral=null;
 let RUN=null, dealTime=0, lastTap=null;
-function newRun(g){ RUN={t:Date.now(),deck:g,answers:{},eliminated:[],dealt:[],secondChance:[],taps:[],pick:null,why:null,outcome:null}; }
+function newRun(g){ RUN={t:Date.now(),deck:g,answers:{},eliminated:[],dealt:[],secondChance:[],taps:[],pick:null,why:null,outcome:null,corrections:pendingCorrections}; pendingCorrections=[]; }
 function saveRun(){ if(!RUN||RUN._saved) return; RUN._saved=true; try{ const runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]'); runs.push(RUN); localStorage.setItem('prowessRuns',JSON.stringify(runs.slice(-50))); }catch(e){} }
 function dealerInsight(){ try{ const runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]').filter(r=>r.pick); if(runs.length<2) return '';
   const bent=runs.filter(r=>r.pickFaith && r.answers.faith && r.pickFaith!==r.answers.faith && r.answers.central==='central').length;
@@ -631,10 +636,50 @@ document.addEventListener('visibilitychange',function(){const iv=window.__introV
   if(document.hidden) iv.pause();
   else if(document.getElementById('s-outside').classList.contains('on')) iv.play().catch(function(){});});
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function setPool(g){ myGender=g; const want = g==='M' ? 'F' : 'M'; pool = CARDS.filter(c=>c.dates===want && c.art); lifeIdx=0; eliminated=new Set(); missedMate=null; mateUsed=false; mateReason=''; playerFaith=null; playerCentral=null; newRun(want); showLife(); }
+function setPool(g){
+  if(RUN && myGender && lifeAnswers.length && g!==myGender) pendingCorrections=(RUN.corrections||[]).concat([{q:'gender',from:myGender,to:g}]);
+  myGender=g; const want = g==='M' ? 'F' : 'M';
+  pool = CARDS.filter(c=>c.dates===want && c.art);
+  lifeIdx=0; lifeAnswers=[]; doorLocked=false; eliminated=new Set(); pendingOut=[];
+  missedMate=null; mateUsed=false; mateReason=''; playerFaith=null; playerCentral=null;
+  newRun(want); showLife();
+}
+/* Rebuild door state from recorded answers before index `upto` (exclusive).
+   Back-button corrections therefore never leave stale eliminations. */
+function recomputeDoor(upto){
+  const toneById={}; pool.forEach(c=>{ if(c._tone) toneById[c.id]=c._tone; });
+  eliminated=new Set(); playerFaith=null; playerCentral=null;
+  missedMate=null; mateReason='';
+  if(RUN){ RUN.answers={}; RUN.eliminated=[]; }
+  for(let i=0;i<Math.min(upto,lifeAnswers.length);i++){
+    const rec=lifeAnswers[i]; if(!rec) continue;
+    const tag=rec.tag;
+    if(RUN && tag) RUN.answers[tag.indexOf(':')>0?tag.split(':')[0]:tag]=tag.indexOf(':')>0?tag.split(':')[1]:true;
+    if(tag && tag.indexOf('faith:')===0){ playerFaith=tag.slice(6); continue; }
+    let outs=[];
+    if(tag && tag.indexOf('central:')===0){
+      playerCentral=tag.slice(8);
+      pool.forEach(c=>{ if(eliminated.has(c.id)) return;
+        if(c.openness==='same' && c.faith!==playerFaith){ c._outQuote=quoteFor(c,'faithSame'); c._outReason='faithSame'; eliminated.add(c.id); outs.push(c); }
+        else if(c.openness==='secular' && playerCentral==='central'){ c._outQuote=quoteFor(c,'faithSecular'); c._outReason='faithSecular'; eliminated.add(c.id); outs.push(c); } });
+      if(RUN) outs.forEach(c=>RUN.eliminated.push({id:c.id,by:'faithSame'}));
+    } else if(tag){
+      pool.forEach(c=>{ if(c.out && c.out===tag && !eliminated.has(c.id)){ c._outQuote=quoteFor(c,tag); c._outReason=tag; eliminated.add(c.id); outs.push(c); } });
+      if(RUN) outs.forEach(c=>RUN.eliminated.push({id:c.id,by:tag}));
+      if(!missedMate && (tag==='smokeYes'||tag==='drinkYes') && outs.length){
+        missedMate=outs[0]; missedMate._tone=toneById[missedMate.id]||null;
+        mateReason = tag==='smokeYes' ? 'smoking' : 'drinking';
+      }
+    }
+  }
+}
 function showLife(){
-  if(lifeIdx<LIFE.length && LIFE[lifeIdx].q.indexOf('How central')===0 && playerFaith==='none'){ lifeIdx++; }
-  if(lifeIdx>=LIFE.length){ dealPick(); return; }
+  if(lifeIdx<LIFE.length && LIFE[lifeIdx].q.indexOf('How central')===0){
+    recomputeDoor(lifeIdx);
+    if(playerFaith==='none'){ lifeIdx++; }
+  }
+  if(lifeIdx>=LIFE.length){ recomputeDoor(LIFE.length); dealPick(); return; }
+  recomputeDoor(lifeIdx);
   const L=LIFE[lifeIdx];
   document.getElementById('lifeQ').textContent=L.q;
   document.getElementById('lifeProg').textContent='QUESTION '+(lifeIdx+1)+' OF '+LIFE.length;
@@ -642,28 +687,45 @@ function showLife(){
   document.getElementById('lifeBtns').innerHTML = L.btns.map(b=>`<button class="btn" onclick="answerLife('${b[1]||''}')">${b[0]}</button>`).join('');
   go('s-life');
 }
+function backLife(){
+  if(doorLocked) return;
+  if(lifeIdx<=0){ go('s-gender'); return; }
+  lifeIdx--;
+  /* centrality is skipped when faith is none — step over it going back too */
+  if(LIFE[lifeIdx].q.indexOf('How central')===0){ recomputeDoor(lifeIdx); if(playerFaith==='none') lifeIdx--; }
+  showLife();
+}
+function backFromOut(){
+  if(doorLocked) return;
+  document.getElementById('outTalk').style.display='none';
+  outTalkCard=null; outTalkEl=null;
+  showLife(); /* lifeIdx still points at the question that caused this opt-out */
+}
 function answerLife(tag){
-  pendingOut=[];
-  if(RUN && tag) RUN.answers[tag.indexOf(':')>0?tag.split(':')[0]:tag]=tag.indexOf(':')>0?tag.split(':')[1]:true;
-  if(tag && tag.indexOf('faith:')===0){ playerFaith=tag.slice(6); nextLife(); return; }
-  if(tag && tag.indexOf('central:')===0){ playerCentral=tag.slice(8);
-    pool.forEach(c=>{ if(eliminated.has(c.id)) return;
-      if(c.openness==='same' && c.faith!==playerFaith){ c._outQuote=quoteFor(c,'faithSame'); c._outReason='faithSame'; eliminated.add(c.id); pendingOut.push(c); }
-      else if(c.openness==='secular' && playerCentral==='central'){ c._outQuote=quoteFor(c,'faithSecular'); c._outReason='faithSecular'; eliminated.add(c.id); pendingOut.push(c); } });
-    tag='faithSame';
-  } else if(tag){ pool.forEach(c=>{ if(c.out && c.out===tag && !eliminated.has(c.id)){ c._outQuote=quoteFor(c,tag); c._outReason=tag; eliminated.add(c.id); pendingOut.push(c);} }); }
-  if(RUN) pendingOut.forEach(c=>RUN.eliminated.push({id:c.id,by:tag}));
-  if(!missedMate && (tag==='smokeYes'||tag==='drinkYes') && pendingOut.length){
-    missedMate = pendingOut[Math.floor(Math.random()*pendingOut.length)]; missedMate._tone=null;
-    mateReason = tag==='smokeYes' ? 'smoking' : 'drinking';
+  if(doorLocked) return;
+  tag = tag || null;
+  const prev = lifeAnswers[lifeIdx];
+  if(prev && prev.tag!==tag && RUN){ RUN.corrections=RUN.corrections||[]; RUN.corrections.push({q:lifeIdx,from:prev.tag,to:tag}); }
+  /* Re-answering truncates later answers + their exchange/skip records */
+  lifeAnswers.length=lifeIdx;
+  if(RUN){
+    if(RUN.exchanges) RUN.exchanges=RUN.exchanges.filter(e=>e.q===undefined||e.q<lifeIdx);
+    if(RUN.outSkips) RUN.outSkips=RUN.outSkips.filter(e=>e.q===undefined||e.q<lifeIdx);
   }
+  recomputeDoor(lifeIdx);
+  const before=new Set(eliminated);
+  lifeAnswers[lifeIdx]={tag:tag};
+  recomputeDoor(lifeIdx+1);
+  pendingOut=pool.filter(c=>eliminated.has(c.id)&&!before.has(c.id));
+  if(tag && tag.indexOf('faith:')===0){ nextLife(); return; }
   if(pendingOut.length){
     document.getElementById('outTitle').textContent = pendingOut.length+" date(s) opted out!";
     pendingOut.forEach(c=>{ c._xchg=null; });
+    const outTag = (tag && tag.indexOf('central:')===0) ? 'faithSame' : tag;
     document.getElementById('outDeck').innerHTML = pendingOut.map((c,i)=>`
       <div class="cwrap"><div class="dcard${c.new?' nc':''}" style="animation-delay:${i*0.12}s" onclick="flipOut(this,${i})">
         <div class="face"><img src="${c.card}"></div>
-        <div class="back"><img src="${window.PROWESS_ASSETS.a4}"><p>“${c._outQuote||OUT_QUOTES[tag][c.dates]}”</p><p class="outTag">OPTED OUT</p></div>
+        <div class="back"><img src="${window.PROWESS_ASSETS.a4}"><p>“${c._outQuote||OUT_QUOTES[outTag][c.dates]}”</p><p class="outTag">OPTED OUT</p></div>
       </div><div class="cap">${c.name}</div></div>`).join('') + '<p class="note" style="width:100%">Tap a card to hear them out — or skip and keep moving</p>';
     document.getElementById('outTalk').style.display='none';
     const oc=document.getElementById('outContinue'); oc.disabled=true; oc.textContent='HEAR THEM OUT FIRST';
@@ -672,6 +734,7 @@ function answerLife(tag){
 }
 function nextLife(){ lifeIdx++; showLife(); }
 function dealPick(){
+  doorLocked=true; /* no back past the pick — one chance (D.L.) */
   const survivors = pool.filter(c=>!eliminated.has(c.id));
   dealt = shuffle(survivors).slice(0,5);
   if(dealt.length<5){ const back=shuffle(pool.filter(c=>eliminated.has(c.id))); while(dealt.length<5 && back.length){ const c=back.pop(); dealt.push(c); if(RUN) RUN.secondChance.push(c.id); } }
@@ -783,7 +846,7 @@ function pickReply(tone){
   const c=outTalkCard; if(!c) return;
   c._xchg='done'; c._tone=tone;
   if(missedMate && c.id===missedMate.id) missedMate._tone=tone;
-  if(RUN){ RUN.exchanges=RUN.exchanges||[]; RUN.exchanges.push({id:c.id, by:c._outReason||c.out||'?', reply:tone}); }
+  if(RUN){ RUN.exchanges=RUN.exchanges||[]; RUN.exchanges.push({id:c.id, by:c._outReason||c.out||'?', reply:tone, q:lifeIdx}); }
   const R=(OUT_RESPONSES[c._outReason]||OUT_RESPONSES._default);
   document.getElementById('outTalkBtns').style.display='none';
   const resp=document.getElementById('outTalkResp');
@@ -802,7 +865,7 @@ function closeOutTalk(){
 function skipOut(){
   const heard=pendingOut.filter(c=>c._xchg==='done').map(c=>c.id);
   const skipped=pendingOut.filter(c=>c._xchg!=='done').map(c=>c.id);
-  if(RUN){ RUN.outSkips=RUN.outSkips||[]; RUN.outSkips.push({heard:heard, skipped:skipped}); }
+  if(RUN){ RUN.outSkips=RUN.outSkips||[]; RUN.outSkips.push({heard:heard, skipped:skipped, q:lifeIdx}); }
   document.getElementById('outTalk').style.display='none';
   outTalkCard=null; outTalkEl=null;
   nextLife();
@@ -843,7 +906,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.64';
+const GAME_VERSION='0.65';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -960,7 +1023,7 @@ function enterClub(){
   startMusic();
   go('s-age');
 }
-function resetRun(){ date=null; attraction=0; glasses=3; bartenderUsed=false; qOrder=[]; qIdx=0; correctCount=0; missedMate=null; mateUsed=false; mateReason=''; }
+function resetRun(){ doorLocked=false; lifeAnswers=[]; lifeIdx=0; date=null; attraction=0; glasses=3; bartenderUsed=false; qOrder=[]; qIdx=0; correctCount=0; missedMate=null; mateUsed=false; mateReason=''; }
 function openMenu(){ document.getElementById('menuOverlay').classList.add('on'); }
 function closeMenu(){ document.getElementById('menuOverlay').classList.remove('on'); }
 function doRestart(){ closeMenu(); resetRun(); go('s-greet'); }

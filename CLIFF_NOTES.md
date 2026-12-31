@@ -793,3 +793,22 @@ Cliff — it's yours. Notes here stay append-only.
   GAME_VERSION constant in JS (single source — bump the constant
   and the label follows; never hardcode the label).
 - Built on v0.41 f643ea0, head rechecked. Markers/CACHE 0.42.
+
+## 31 Dec 2026 — Luna: v0.43, entry-at-picking restored (D.L. direction)
+
+- D.L. caught it on his phone: the door questions were showing
+  the club interior. Cause: Cliff's v0.39 changed the go()
+  staging line to "inside on everything except s-outside/
+  s-how" (to stop the old painted-button bleed). That spent
+  D.L.'s standing rule — the player does not enter the club
+  until choosing their date.
+- One line restored on top of Cliff's v0.42 (head 05f6d1c,
+  rechecked at push time): inside = s-pick, s-why, s-date,
+  s-mate, s-end. Everything before the pick — age gate,
+  Dealer welcome, gender, lifestyle + faith questions,
+  opt-out reveal, under-18 exit — plays against the entrance
+  art. Nothing else of Cliff's touched: his v0.39 quotes,
+  v0.40 music fix, v0.41 intro/buttons, v0.42 version pill
+  all stand. The bleed concern is moot since v0.41 — the new
+  intro art has no painted buttons.
+- Markers/CACHE at 0.43.

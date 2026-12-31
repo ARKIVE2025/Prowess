@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.42-->
+<!--PROWESS_VERSION:0.43-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -390,7 +390,7 @@ const DEALER_LINES={
  's-end':"That's the hand. Shuffle up and play again whenever you're ready."};
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');
   const bgEl=document.getElementById('bgImg'), A=window.PROWESS_ASSETS||{};
-  if(bgEl){ const inside=!['s-outside','s-how'].includes(id);
+  if(bgEl){ const inside=['s-pick','s-why','s-date','s-mate','s-end'].includes(id);
     const want=inside?A.a38:A.clubfull;
     if(want && bgEl.getAttribute('src')!==want) bgEl.src=want;
     bgEl.classList.toggle('dim', !inside); }
@@ -551,7 +551,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.42';
+const GAME_VERSION='0.43';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

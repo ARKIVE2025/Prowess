@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.83-->
+<!--PROWESS_VERSION:0.84-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -1887,7 +1887,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.83';
+const GAME_VERSION='0.84';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -2039,16 +2039,23 @@ function reflectAuth(u){window.__prowessUser=u||null;
     if(ma)ma.textContent='Signed in as '+(u.displayName||'player'); if(mb)mb.textContent='SIGN OUT';
     mergeGuestRuns(u.uid); if(RUN){RUN.uid=u.uid;RUN.guest=false;}
     authMsg('');
+    /* v0.84 sign-in loop fix (D.L.): redirect sign-in reloads the page and
+       boot lands on ENTER; reflectAuth only updated buttons, never navigated.
+       Intent saved before popup/redirect tells success where to go. */
+    var intent='';try{intent=sessionStorage.getItem('prowessAuthIntent')||'';sessionStorage.removeItem('prowessAuthIntent');}catch(e){}
+    if(intent==='login'){go('s-age');}
+    else if(intent==='connect'&&!pendingConnect){go('s-age');}
     if(pendingConnect){pendingConnect=false;document.getElementById('loginGate').classList.remove('on');go('s-date');
       say('Level 1 \u00b7 MEET \u2014 cleared, and now you have a name at my table. Lights lower. Level 2 \u00b7 CONNECT asks the deeper questions. Answer like you mean it.',function(){startLevel2();},'THE DEALER');}
   }else{chip.style.display='none';cont.style.display='none';gb.style.display='';so.style.display='none';
     if(ma)ma.textContent='Playing as guest \u2014 MEET only'; if(mb)mb.textContent='SIGN IN WITH GOOGLE';}}
-function authError(e){var c=(e&&e.code)||'';
+function authError(e){try{sessionStorage.removeItem('prowessAuthIntent');}catch(x){} var c=(e&&e.code)||'';
   if(c==='auth/unauthorized-domain'||c==='auth/operation-not-allowed')
     authMsg('Google sign-in is not switched on for this site yet (Firebase console: enable Google provider + add arkive2025.github.io to authorized domains). Guest MEET still plays.');
   else if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')authMsg('Sign-in closed \u2014 tap again when ready.');
   else authMsg('Sign-in hit a snag ('+(c||'unknown')+'). Try again, or play guest MEET.');}
 function signInGoogle(){authMsg('Opening Google sign-in\u2026');
+  try{sessionStorage.setItem('prowessAuthIntent',pendingConnect?'connect':'login');}catch(e){}
   try{var provider=new firebase.auth.GoogleAuthProvider();
     var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
     if(standalone){firebase.auth().signInWithRedirect(provider);return;}
@@ -2056,7 +2063,7 @@ function signInGoogle(){authMsg('Opening Google sign-in\u2026');
       if(e&&['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))
         firebase.auth().signInWithRedirect(provider).catch(authError); else authError(e);});
   }catch(e){authError(e);}}
-function signOutGoogle(){firebase.auth().signOut().catch(authError);}
+function signOutGoogle(){try{sessionStorage.removeItem('prowessAuthIntent');}catch(e){} firebase.auth().signOut().catch(authError);}
 function menuAuth(){closeMenu(); if(window.__prowessUser)signOutGoogle(); else go('s-login');}
 function playGuest(){authMsg('');go('s-age');}
 function guestEnd(){pendingConnect=false;document.getElementById('loginGate').classList.remove('on');

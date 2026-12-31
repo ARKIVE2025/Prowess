@@ -1664,3 +1664,19 @@ Locked composition (s-date):
   assets, auth hosts bypass via same-origin-only) CACHE
   prowess-v0.83, precache referenced assets except video
   assets-18 (runtime cache). Markers/CACHE 0.83.
+
+## 31 Dec 2026 — Cliff: v0.84 Google sign-in loop fix (D.L.)
+- D.L.: logged out, signed back in, after Google auth it went
+  back to ENTER instead of continuing into the club.
+- Root cause: redirect sign-in (standalone PWA / popup-blocked)
+  reloads the page, boot always lands on s-outside (ENTER), and
+  reflectAuth only updated login buttons — it never navigated.
+  Popup success also just sat on the login screen.
+- Fix: signInGoogle saves intent (login/connect) in
+  sessionStorage before popup/redirect; on auth success
+  reflectAuth consumes it and goes straight to s-age (18+).
+  CONNECT-gate popup keeps pendingConnect resume into Level 2;
+  CONNECT redirect loses in-memory date state, so it lands at
+  18+ signed in for a fresh full run. Intent cleared on
+  error/sign-out. Guest MEET limit + Luna Groq preserved.
+  Markers/CACHE 0.84.

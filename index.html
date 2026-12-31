@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.33-->
+<!--PROWESS_VERSION:0.34-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -173,6 +173,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   #s-outside{background-image:var(--asset-clubfull);background-size:cover;background-position:center}
 }
 .greeterPose{width:min(84vw,360px);aspect-ratio:5/5.1;object-fit:cover;object-position:top center;border:none;border-radius:0;box-shadow:none;margin-bottom:12px;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 99%);mask-image:linear-gradient(to bottom,#000 78%,transparent 99%)}
+.greeterPose{width:min(66vw,280px)}
 </style></head>
 <body>
 <div id="app">
@@ -493,7 +494,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.33';
+const GAME_VERSION='0.34';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{

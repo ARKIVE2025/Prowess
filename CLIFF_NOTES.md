@@ -627,3 +627,16 @@ Cliff — it's yours. Notes here stay append-only.
   neon, suit-symbol decor, cards on the table, no text in art.
   It backs every inside screen; the date screen's red table
   overlay is unchanged. Markers/CACHE at 0.33.
+
+## 30 Dec 2026 — Luna: v0.34, backdrop wired to the RIGHT key (a38)
+
+- Root cause of "I don't see it": the live game reads its
+  backdrop from asset key a38 (Cliff's split-build naming), not
+  the 'bar' key Luna's v0.33 chunk overrode. The new art was
+  sitting in a key nothing reads — invisible on every device,
+  not an iPhone fault. (The iPhone probe did confirm the game's
+  other images render fine there.)
+- assets-12.js now overrides a38 with the approved neon
+  interior. Greeter image slightly smaller for short screens.
+  Markers/CACHE at 0.34. Lesson logged: check the live key
+  names before wiring an override.

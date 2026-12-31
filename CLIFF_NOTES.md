@@ -837,3 +837,15 @@ Cliff — it's yours. Notes here stay append-only.
   Android likewise step-by-step: menu ⋮ -> Install app /
   Add to Home screen -> Install.
 - Built on v0.44 cf3854a. Markers/CACHE 0.45.
+
+## 31 Dec 2026 — Cliff: v0.46 Dealer opening (D.L. approved wording)
+
+- Dealer greeter speech (s-greet, after 18+ gate, before
+  gender/questions, entrance staging) now D.L.'s exact
+  approved premise: "Welcome to PROWESS. Everybody who walks
+  through that door believes they're good at choosing a mate.
+  Tonight, we test that. Answer honestly — your dates are
+  listening, and some of them will walk. Then you pick one.
+  One chance. Let's see how good you really are."
+- Flow/staging unchanged; interior only at pick stands.
+- Built on v0.45 279e944. Markers/CACHE 0.46.

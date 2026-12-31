@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.45-->
+<!--PROWESS_VERSION:0.46-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -242,7 +242,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <div class="badges"><span>♛ PLAY MINDFULLY</span><span>KLEARA STUDIOS</span></div>
   <div class="sub">A GAME OF CARDS &amp; CHEMISTRY</div>
   <img class="greeterPose" data-asset="a3" alt="The Dealer">
-  <div class="speech" style="max-width:520px"><b>THE DEALER</b><br>You're in. I'll be running your table tonight — a few house questions first, then I deal. Answer honestly. The deck remembers.</div>
+  <div class="speech" style="max-width:520px"><b>THE DEALER</b><br>Welcome to PROWESS. Everybody who walks through that door believes they're good at choosing a mate. Tonight, we test that. Answer honestly — your dates are listening, and some of them will walk. Then you pick one. One chance. Let's see how good you really are.</div>
   <button class="btn" onclick="go('s-gender')">TO THE TABLE</button>
 </section>
 
@@ -386,7 +386,7 @@ function dealerInsight(){ try{ const runs=JSON.parse(localStorage.getItem('prowe
 
 const DEALER_LINES={
  's-age':"House rules first. Over 18, or the night ends here.",
- 's-greet':"Welcome to my table. The deck decides who you meet tonight.",
+ 's-greet':"Let's see how good you really are.",
  's-gender':"Queens or Kings — tell me which deck to deal from.",
  's-life':"Answer honestly. Every answer can cost you a date.",
  's-out':"They flipped their own cards. Nothing personal — that's the game.",
@@ -558,7 +558,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.45';
+const GAME_VERSION='0.46';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

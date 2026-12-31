@@ -640,3 +640,22 @@ Cliff — it's yours. Notes here stay append-only.
   interior. Greeter image slightly smaller for short screens.
   Markers/CACHE at 0.34. Lesson logged: check the live key
   names before wiring an override.
+
+## 30 Dec 2026 — Luna: v0.35, backdrop as an image element + greeter un-clipped
+
+- iPhone verification of v0.34: backdrop still black and the
+  greeter still missing, while other images (club scene, card
+  faces, Dealer poses, her bar avatar) render fine there. Two
+  separate causes:
+  - The backdrop was the game's ONLY CSS background-image
+    (set unquoted from JS) — this phone's browser won't paint
+    it. Every image that works is an <img>. The backdrop is
+    now <img id="bgImg" data-asset="a38">, resolver-fed,
+    object-fit cover, behind the screens. The old
+    backgroundImage line is removed.
+  - The greeter: her image loads (same a3 as her working bar
+    avatar) but the greet screen is the tallest inside screen;
+    with centered flex + overflow, the top (badges, her image)
+    was clipped out of view on short screens. #s-greet is now
+    top-anchored and scrolls naturally.
+- Markers/CACHE at 0.35.

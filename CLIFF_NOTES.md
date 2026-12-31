@@ -849,3 +849,14 @@ Cliff — it's yours. Notes here stay append-only.
   One chance. Let's see how good you really are."
 - Flow/staging unchanged; interior only at pick stands.
 - Built on v0.45 279e944. Markers/CACHE 0.46.
+
+## 31 Dec 2026 — Cliff: v0.47 music pause on leave, play on return
+
+- D.L.: "Pause on leave, play on return." pagehide previously
+  ran stopMusic (src removed), so returning could not resume.
+- Now pauseMusic/resumeMusic: hide/blur/pagehide/freeze/
+  beforeunload pause only (src + position kept); visible/
+  focus/pageshow/resume resume if was playing and not muted.
+  startMusic tap also resumes a paused track. stopMusic src
+  removal only in applyUpdate reload (no double-play).
+- Built on v0.46 4059812. Markers/CACHE 0.47.

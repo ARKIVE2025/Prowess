@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.46-->
+<!--PROWESS_VERSION:0.47-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -558,7 +558,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.46';
+const GAME_VERSION='0.47';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -598,7 +598,7 @@ setTimeout(checkUpdate, 4000);
 let musicStarted=false;
 let musicOn=true; /* v0.40: was referenced by hide/blur handlers but never defined — ReferenceError killed the pause */
 function startMusic(){
-  if(musicStarted) return;
+  if(musicStarted){ const b=document.getElementById('bgm'); if(b&&b.paused&&musicOn&&!b.muted&&b.getAttribute('src')) b.play().catch(()=>{}); return; }
   musicStarted=true; /* set before play() so load + first tap can't race a second start */
   const bgm=document.getElementById('bgm');
   rampVolume(bgm);
@@ -625,17 +625,25 @@ function stopMusic(){
 window.addEventListener('load', startMusic);
 document.addEventListener('pointerdown', startMusic);
 document.addEventListener('keydown', startMusic);
-/* Kill the track the moment the page goes away, so a refresh or the
-   one-tap update reload never leaves the old copy playing under the new. */
-window.addEventListener('pagehide', stopMusic);
+/* Pause on leave, play on return (D.L. Dec 31): leaving/minimizing/
+   locking pauses only — src + position kept so return resumes the
+   same track. stopMusic (src removal) is only for the update reload,
+   so the old copy never plays under the new one. */
 let wasPlayingBeforeHide=false;
-document.addEventListener('visibilitychange',()=>{ const a=document.getElementById('bgm'); if(!a) return;
-  if(document.hidden){ wasPlayingBeforeHide = musicOn && !a.paused; a.pause(); }
-  else if(wasPlayingBeforeHide && musicOn && !a.muted){ a.play().catch(()=>{}); wasPlayingBeforeHide=false; } });
-window.addEventListener('blur',()=>{ const a=document.getElementById('bgm'); if(a&&musicOn&&!a.paused){ wasPlayingBeforeHide=true; a.pause(); } });
-window.addEventListener('focus',()=>{ const a=document.getElementById('bgm'); if(a&&wasPlayingBeforeHide&&musicOn&&!a.muted&&!document.hidden){ a.play().catch(()=>{}); wasPlayingBeforeHide=false; } });
-document.addEventListener('freeze',()=>{ const a=document.getElementById('bgm'); if(a) a.pause(); });
-window.addEventListener('beforeunload', ()=>{ const b=document.getElementById('bgm'); try{ b.pause(); }catch(e){} });
+function pauseMusic(){ const a=document.getElementById('bgm'); if(!a) return;
+  if(!a.paused) wasPlayingBeforeHide = musicOn && !a.muted;
+  try{ a.pause(); }catch(e){} }
+function resumeMusic(){ const a=document.getElementById('bgm'); if(!a) return;
+  if(wasPlayingBeforeHide && musicOn && !a.muted && !document.hidden && a.getAttribute('src')){
+    a.play().catch(()=>{}); wasPlayingBeforeHide=false; } }
+window.addEventListener('pagehide', pauseMusic);
+window.addEventListener('pageshow', resumeMusic);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) pauseMusic(); else resumeMusic(); });
+window.addEventListener('blur', pauseMusic);
+window.addEventListener('focus', resumeMusic);
+document.addEventListener('freeze', pauseMusic);
+document.addEventListener('resume', resumeMusic);
+window.addEventListener('beforeunload', pauseMusic);
 
 function enterClub(){
   startMusic();

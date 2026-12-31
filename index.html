@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.28-->
+<!--PROWESS_VERSION:0.29-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -210,7 +210,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <div class="gatePanel">
     <img data-asset="a4" style="width:84px">
     <p class="card-q">OVER 18?</p>
-    <button class="btn" onclick="go('s-gender')">YES</button>
+    <button class="btn" onclick="go('s-greet')">YES</button>
     <button class="btn" onclick="go('s-exit')">NO</button>
   </div>
 </section>
@@ -218,6 +218,16 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <img data-asset="a4" style="width:110px;margin-bottom:14px">
   <p class="card-q">Please Exit</p>
   <button class="btn" onclick="go('s-outside')">BACK</button>
+</section>
+
+
+<!-- GREETER: the Dealer welcomes you inside (restored in v0.29) -->
+<section class="screen" id="s-greet">
+  <div class="badges"><span>♛ PLAY MINDFULLY</span><span>KLEARA STUDIOS</span></div>
+  <div class="sub">A GAME OF CARDS &amp; CHEMISTRY</div>
+  <img class="dealerPose" data-asset="a3" alt="The Dealer" style="width:min(62vw,250px)">
+  <div class="speech" style="max-width:520px"><b>THE DEALER</b><br>You're in. I'll be running your table tonight — a few house questions first, then I deal. Answer honestly. The deck remembers.</div>
+  <button class="btn" onclick="go('s-gender')">TO THE TABLE</button>
 </section>
 
 <!-- GENDER -->
@@ -336,6 +346,7 @@ let missedMate=null, mateUsed=false, mateReason='';
 
 const DEALER_LINES={
  's-age':"House rules first. Over 18, or the night ends here.",
+ 's-greet':"Welcome to my table. The deck decides who you meet tonight.",
  's-gender':"Queens or Kings — tell me which deck to deal from.",
  's-life':"Answer honestly. Every answer can cost you a date.",
  's-out':"They flipped their own cards. Nothing personal — that's the game.",
@@ -480,7 +491,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.28';
+const GAME_VERSION='0.29';
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{

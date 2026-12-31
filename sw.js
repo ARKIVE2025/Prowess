@@ -4,7 +4,7 @@
    index/navigation is NETWORK-FIRST so the in-game one-tap
    update check always sees the fresh live version; the cache
    is only an offline fallback. */
-const CACHE = 'prowess-v0.84';
+const CACHE = 'prowess-v0.85';
 const PRECACHE = [
   './',
   './index.html',

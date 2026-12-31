@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.84-->
+<!--PROWESS_VERSION:0.85-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -1887,7 +1887,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.84';
+const GAME_VERSION='0.85';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -2002,7 +2002,9 @@ window.addEventListener('beforeunload', pauseMusic);
 
 function enterClub(){
   startMusic();
-  go('s-login');
+  /* v0.85: already signed in (boot/persisted) — ENTER goes straight
+     to the 18+ gate, never back through the login screen. */
+  if(window.__prowessUser) go('s-age'); else go('s-login');
 }
 function resetRun(){ doorLocked=false; lifeAnswers=[]; lifeIdx=0; date=null; attraction=0; glasses=3; bartenderUsed=false; qOrder=[]; qIdx=0; correctCount=0; dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0; l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0; missedMate=null; mateUsed=false; mateReason=''; document.getElementById('app').classList.remove('level2','level3'); updateLevelTag(); }
 function openMenu(){ document.getElementById('menuOverlay').classList.add('on'); }
@@ -2029,48 +2031,91 @@ function authMsg(t){['loginMsg','gateMsg'].forEach(function(id){var e=document.g
 function mergeGuestRuns(uid){try{var runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]');var changed=false;
   runs.forEach(function(r){if(!r.uid){r.uid=uid;r.guest=false;r.mergedToAccount=true;changed=true;}});
   if(changed)localStorage.setItem('prowessRuns',JSON.stringify(runs));}catch(e){}}
+/* v0.85 sign-in loop fix v2 (D.L. video): v0.84 sessionStorage intent
+   did not survive his phone path — Android Chrome/PWA sign-in runs in a
+   custom tab / fresh browsing context, the page reloads to ENTER, and
+   sessionStorage from the pre-auth context is gone, so reflectAuth had
+   no intent to consume and never navigated. Robust now, no single
+   point of failure:
+   - intent in localStorage with timestamp (survives context switch)
+   - ANY null->user auth transition while on outside/login screens
+     navigates to the 18+ gate (explicit sign-out suppresses)
+   - popup promise resolution navigates directly, not listener-only
+   - getRedirectResult handled on boot; pageshow/focus/visibility
+     re-check currentUser against a fresh intent
+   - signed in at boot: ENTER skips login (enterClub) */
+var _authBaseline=false,_authPrevUser=null,_authSignedOut=false,_authWatch=null;
+function _intentSet(kind){try{localStorage.setItem('prowessAuthIntent',JSON.stringify({k:kind,t:Date.now()}));}catch(e){}
+  try{sessionStorage.setItem('prowessAuthIntent',kind);}catch(e){}}
+function _intentGet(){try{var raw=localStorage.getItem('prowessAuthIntent');if(raw){var o=JSON.parse(raw);
+    if(o&&o.k&&(Date.now()-o.t)<600000)return o.k;}}catch(e){}
+  try{return sessionStorage.getItem('prowessAuthIntent')||'';}catch(e){return '';}}
+function _intentClear(){try{localStorage.removeItem('prowessAuthIntent');}catch(e){}
+  try{sessionStorage.removeItem('prowessAuthIntent');}catch(e){}}
+function _curScreen(){var a=document.getElementById('app');return (a&&a.dataset&&a.dataset.screen)||'';}
+function _authNavigate(){_intentClear();_authSignedOut=false;
+  if(_authWatch){clearInterval(_authWatch);_authWatch=null;}
+  if(pendingConnect){pendingConnect=false;var g=document.getElementById('loginGate');if(g)g.classList.remove('on');go('s-date');
+    say('Level 1 \u00b7 MEET \u2014 cleared, and now you have a name at my table. Lights lower. Level 2 \u00b7 CONNECT asks the deeper questions. Answer like you mean it.',function(){startLevel2();},'THE DEALER');}
+  else go('s-age');}
 function reflectAuth(u){window.__prowessUser=u||null;
   var chip=document.getElementById('acctChip'),cont=document.getElementById('loginContinue'),
       gb=document.getElementById('googleBtn'),so=document.getElementById('signOutBtn'),
       ma=document.getElementById('menuAcct'),mb=document.getElementById('menuAuthBtn');
+  var wasUser=_authPrevUser, first=!_authBaseline; _authBaseline=true; _authPrevUser=u||null;
   if(u){document.getElementById('acctName').textContent=u.displayName||'Signed in';
     var pic=document.getElementById('acctPic'); if(u.photoURL){pic.src=u.photoURL;pic.style.display='';}else pic.style.display='none';
     chip.style.display='flex';cont.style.display='';gb.style.display='none';so.style.display='';
     if(ma)ma.textContent='Signed in as '+(u.displayName||'player'); if(mb)mb.textContent='SIGN OUT';
     mergeGuestRuns(u.uid); if(RUN){RUN.uid=u.uid;RUN.guest=false;}
     authMsg('');
-    /* v0.84 sign-in loop fix (D.L.): redirect sign-in reloads the page and
-       boot lands on ENTER; reflectAuth only updated buttons, never navigated.
-       Intent saved before popup/redirect tells success where to go. */
-    var intent='';try{intent=sessionStorage.getItem('prowessAuthIntent')||'';sessionStorage.removeItem('prowessAuthIntent');}catch(e){}
-    if(intent==='login'){go('s-age');}
-    else if(intent==='connect'&&!pendingConnect){go('s-age');}
-    if(pendingConnect){pendingConnect=false;document.getElementById('loginGate').classList.remove('on');go('s-date');
-      say('Level 1 \u00b7 MEET \u2014 cleared, and now you have a name at my table. Lights lower. Level 2 \u00b7 CONNECT asks the deeper questions. Answer like you mean it.',function(){startLevel2();},'THE DEALER');}
+    var intent=_intentGet(), scr=_curScreen();
+    var onDoor=['s-outside','s-login',''].includes(scr);
+    /* Navigate when: fresh intent exists (returning from Google), or a
+       real sign-in transition happened while standing at the door.
+       Boot with a persisted user and no intent stays on the intro —
+       ENTER then skips login. Explicit sign-out never navigates. */
+    if(!_authSignedOut&&((intent&&onDoor)||(!first&&!wasUser&&onDoor)||pendingConnect)) _authNavigate();
   }else{chip.style.display='none';cont.style.display='none';gb.style.display='';so.style.display='none';
     if(ma)ma.textContent='Playing as guest \u2014 MEET only'; if(mb)mb.textContent='SIGN IN WITH GOOGLE';}}
-function authError(e){try{sessionStorage.removeItem('prowessAuthIntent');}catch(x){} var c=(e&&e.code)||'';
+function authError(e){_intentClear(); var c=(e&&e.code)||'';
   if(c==='auth/unauthorized-domain'||c==='auth/operation-not-allowed')
     authMsg('Google sign-in is not switched on for this site yet (Firebase console: enable Google provider + add arkive2025.github.io to authorized domains). Guest MEET still plays.');
   else if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')authMsg('Sign-in closed \u2014 tap again when ready.');
   else authMsg('Sign-in hit a snag ('+(c||'unknown')+'). Try again, or play guest MEET.');}
-function signInGoogle(){authMsg('Opening Google sign-in\u2026');
-  try{sessionStorage.setItem('prowessAuthIntent',pendingConnect?'connect':'login');}catch(e){}
+function _authWatchdog(){if(_authWatch)clearInterval(_authWatch);var n=0;
+  _authWatch=setInterval(function(){n++;
+    try{var u=firebase.auth().currentUser;
+      if(u&&_intentGet()){reflectAuth(u);return;}}catch(e){}
+    if(n>120){clearInterval(_authWatch);_authWatch=null;}},500);}
+function signInGoogle(){authMsg('Opening Google sign-in\u2026');_authSignedOut=false;
+  _intentSet(pendingConnect?'connect':'login');_authWatchdog();
   try{var provider=new firebase.auth.GoogleAuthProvider();
     var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
-    if(standalone){firebase.auth().signInWithRedirect(provider);return;}
-    firebase.auth().signInWithPopup(provider).catch(function(e){
+    if(standalone){firebase.auth().signInWithRedirect(provider).catch(authError);return;}
+    firebase.auth().signInWithPopup(provider).then(function(res){
+      if(res&&res.user)reflectAuth(res.user);
+    }).catch(function(e){
       if(e&&['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))
         firebase.auth().signInWithRedirect(provider).catch(authError); else authError(e);});
   }catch(e){authError(e);}}
-function signOutGoogle(){try{sessionStorage.removeItem('prowessAuthIntent');}catch(e){} firebase.auth().signOut().catch(authError);}
+function signOutGoogle(){_authSignedOut=true;_intentClear();
+  if(_authWatch){clearInterval(_authWatch);_authWatch=null;}
+  firebase.auth().signOut().then(function(){_authSignedOut=false;}).catch(authError);}
 function menuAuth(){closeMenu(); if(window.__prowessUser)signOutGoogle(); else go('s-login');}
 function playGuest(){authMsg('');go('s-age');}
 function guestEnd(){pendingConnect=false;document.getElementById('loginGate').classList.remove('on');
   end('MEET CLEARED \u2014 GUEST',date.name+' wanted to keep going. Guests stop at MEET; sign in with Google next time for CONNECT and COMMIT.');}
+function _authRecheck(){try{var u=firebase.auth().currentUser;
+  if(u&&_intentGet()&&!_authSignedOut)reflectAuth(u);}catch(e){}}
+window.addEventListener('pageshow',_authRecheck);
+window.addEventListener('focus',_authRecheck);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)_authRecheck();});
 try{firebase.initializeApp(PROWESS_FIREBASE_CONFIG);
   firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
-  firebase.auth().getRedirectResult().catch(authError);
+  firebase.auth().getRedirectResult().then(function(res){
+    if(res&&res.user)reflectAuth(res.user); else _authRecheck();
+  }).catch(authError);
   firebase.auth().onAuthStateChanged(reflectAuth);
 }catch(e){authMsg('Google sign-in unavailable right now \u2014 guest MEET still plays.');}
 </script>

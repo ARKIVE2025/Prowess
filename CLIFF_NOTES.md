@@ -1680,3 +1680,23 @@ Locked composition (s-date):
   18+ signed in for a fresh full run. Intent cleared on
   error/sign-out. Guest MEET limit + Luna Groq preserved.
   Markers/CACHE 0.84.
+
+## 31 Dec 2026 — Cliff: v0.85 sign-in loop fix v2 (D.L. video)
+- v0.84 STILL looped on D.L. phone video: ENTER -> WHO'S AT MY
+  TABLE -> SIGN IN WITH GOOGLE -> choose account -> back at ENTER
+  v0.84, repeat. Root cause v2: sessionStorage intent does not
+  survive his Android Chrome/PWA sign-in path (custom tab / fresh
+  browsing context, page reloads to ENTER, pre-auth sessionStorage
+  gone), so reflectAuth had no intent and never navigated.
+- Robust, no single point of failure: intent in localStorage
+  with timestamp; ANY null->user auth transition while on
+  outside/login navigates to 18+ gate (explicit sign-out
+  suppresses, boot persisted user stays intro); popup promise
+  resolution navigates directly; getRedirectResult handled on
+  boot; pageshow/focus/visibility re-check + 60s watchdog poll
+  currentUser against fresh intent; signed in at boot, ENTER
+  skips login straight to 18+. CONNECT pending resume kept.
+- Mocked auth sims pass: boot signed-in, D.L. loop path with
+  session intent lost, redirect return, popup-then, explicit
+  sign-out no nav, guest, back-to-outside no hijack.
+  Markers/CACHE 0.85.

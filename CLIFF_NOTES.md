@@ -1486,3 +1486,30 @@ Locked composition (s-date):
   aceHintsShown/aceRevealed. No spoiler in HOW TO PLAY
   or marketing. Luna Groq/UI LOCK/L2/L3 preserved.
   Markers/CACHE 0.73.
+
+## 31 Dec 2026 — Cliff: v0.74 chips + table events (D.L. "Wire both in")
+
+- Gamification so it is not just a question simulation.
+  CHIPS: start 10 (HUD stack on date screen), bet 0/1/3
+  before each answer (tap chip), lean-in wins double
+  (+bet chips, +2 attraction per chip), ok pushes,
+  pull-back loses the bet. 5 chips buy back a glass,
+  once per level. End stack = Dealer verdict in report.
+  Ace: easy wins tempt big bets, COMMIT reveal takes
+  the stack (house keeps it).
+- Chips are EXTENSIBLE by design: CHIP_RULES config +
+  chipsReset/placeBet/settleBet/buyGlass/chipVerdict
+  API — D.L. has a bigger chips plan later; do not
+  hardcode amounts elsewhere.
+- TABLE EVENTS: ~1 per level between questions (never
+  before first question, never during transitions):
+  ex walks in, favorite song/dance floor, stranger
+  drink, family text, spill, Dealer 10-second truth
+  (timed, timeout = safe), slow song, friend check-in.
+  3 plausible choices shuffled, scored by fit with
+  THIS date's values (anti-gaming), consequences
+  attraction/chips (risky events can cost a glass),
+  date reacts and remembers (report callback).
+- Choice data: RUN.bets/buybacks/events/chipsEnd/
+  chipsTaken. Luna Groq, date UI LOCK composition,
+  Ace trap preserved. Markers/CACHE 0.74.

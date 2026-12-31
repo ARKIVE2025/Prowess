@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PROWESS — MVP</title>
-<!--PROWESS_VERSION:0.73-->
+<!--PROWESS_VERSION:0.74-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -178,6 +178,15 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 .hud{padding:0 64px 0 12px}
 .meter .bar{height:12px;background:#4a2410}
 #mPct{float:right;color:#ffd98a;font-weight:700}
+.chipBox{background:rgba(0,0,0,.55);border:1px solid #ffd98a;border-radius:20px;padding:4px 10px;font-size:11px;letter-spacing:.1em;color:#ffd98a;white-space:nowrap}
+.betBar{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px auto;flex-wrap:wrap}
+.betBar .note{margin:0}
+.betBtn{width:44px;height:44px;border-radius:50%;border:3px dashed #fff3d6;background:radial-gradient(circle,#b91c1c 55%,#7f1d1d);color:#fff;font-weight:800;cursor:pointer;font-family:inherit}
+.betBtn.sel{outline:3px solid #ffd98a;transform:scale(1.12)}
+.betBtn:disabled{opacity:.35}
+.evtTag{text-align:center;color:#ffd98a;letter-spacing:.2em;font-size:12px;margin:4px}
+#evtTimer{height:6px;background:#4a2410;width:min(88vw,560px);margin:4px auto;border-radius:3px;overflow:hidden}
+#evtTimerFill{height:100%;background:#ffd98a;width:100%}
 .glassBox{background:rgba(0,0,0,.55);border:1px solid #ffb46b;border-radius:9px;padding:6px 9px;font-size:11px;letter-spacing:.12em;text-align:left}
 #glassCount{float:right;color:#ffd98a;font-weight:700;margin-left:10px}
 .glasses{margin-top:4px}
@@ -431,6 +440,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <p>2. Answer 4 lifestyle questions honestly. Every answer can cost you a date — their card flips and they're out.</p>
     <p>3. Five dates are dealt from the shuffled deck. Tap a card to read their profile. You get <b>one</b> pick. Choose wisely.</p>
     <p>4. Date night has 3 levels: <b>Level 1 MEET</b>, <b>Level 2 CONNECT</b>, <b>Level 3 COMMIT</b>. Draw question cards and answer well — good answers raise the Attraction Meter, bad ones cost a champagne glass (you have 3). Clear Level 1 and the lights go lower: Level 2 asks the deeper questions. Clear that and Level 3 COMMIT tests real life — conflict, money, family, loyalty. Clear all three and you have earned a mate.</p>
+    <p>5. <b>Chips:</b> you start the date with 10 chips. Before each answer, bet 0, 1 or 3 on how well you read your date — lean-in wins double, pull-back loses the bet. 5 chips can buy back a glass, once per level. And watch the room: table events happen live between questions.</p>
     <p>5. Lose all 3 and the bartender gives you one more shot. Once. Win your date over before they opt out.</p>
     <p style="font-size:11px;opacity:.75">Club band: "Piano Hop Jazz Something" by Antti Luode (CC BY 3.0). Club ambience: "Cafe ambiance" by Marble Toast (CC0).</p>
   </div>
@@ -513,7 +523,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <section class="screen" id="s-date">
   <div class="hud">
     <div class="meter">ATTRACTION <span id="mPct">0%</span><div class="bar"><div class="fill" id="mFill"></div></div></div>
-    <div class="levelTag" id="levelTag">LEVEL 1 · MEET</div>
+    <div class="levelTag" id="levelTag">LEVEL 1 · MEET</div><div class="chipBox" id="chipBox">🪙 <span id="chipCount">10</span></div>
     <div class="glassBox">GLASSES <span id="glassCount">3/3</span><div class="glasses" id="glasses"></div></div>
   </div>
   <img class="liveDealer" data-asset="dealerPose" alt="The Dealer hosts your date">
@@ -614,10 +624,10 @@ function aceHint(){
   return ' '+h;
 }
 function aceReveal(){
-  dateLevel=3; if(RUN){ RUN.levelReached=3; RUN.aceRevealed=true; }
+  dateLevel=3; if(RUN){ RUN.levelReached=3; RUN.aceRevealed=true; RUN.chipsTaken=chips; } chips=0; drawChips();
   updateLevelTag();
   say("“I should stop you before this goes further. I'm married. Tonight was never going to be more than tonight — that's all I came for.” The ring comes out of their pocket and back onto that tan-lined finger.",
-    ()=> end("TEMPTATION — NOT A MATE","The Dealer's verdict: “"+date.name+" gave you every right answer because they wanted one night, not a mate. Easy answers are a warning sign — a real connection makes you work a little. Temptation feels like winning. A mate feels like truth.”"),
+    ()=> end("TEMPTATION — NOT A MATE","The Dealer's verdict: “"+date.name+" gave you every right answer because they wanted one night, not a mate. Easy answers are a warning sign — a real connection makes you work a little. Temptation feels like winning. A mate feels like truth. And the chips you won reading a married stranger? The house keeps those.”"),
     date.name.toUpperCase());
 }
 /* v0.68 Groq date proof: when this holds the deployed prowessDate
@@ -656,7 +666,7 @@ function valueFit(value){ const v=date&&DATE_VALUES[date.id]; if(!v||!value) ret
 function fitScore(base,value){ const f=valueFit(value); return f===2?Math.min(2,base+1):f===0?Math.max(0,base-1):base; }
 const FIRST_QUESTIONS={
 sophia:{q:"I light up rooms, baby — what do you bring to one?",a:["A plan for the whole night, start to finish.","Energy that matches yours — and eyes only on you.","A quiet corner and deep talk, away from the noise.","Good questions. I let the other person shine."],good:1,goodTxt:"Ooh, matching my energy AND focused? Sophia likes that combination."},
-emily:{q:"I'm fire and drive. What are you chasing right now?",a:["Peace. I've done enough chasing.","A goal I'm building toward every single day.","Whatever the weekend brings.","Someone to slow me down."],good:1,goodTxt:"Fire recognizes fire. Emily's already leaning in."},
+emily:{q:"I'm fire and drive. What are you chasing right now?",a:["Peace. I've done enough chasing.","A goal I am building toward every single day.","Whatever the weekend brings.","Someone to slow me down."],good:1,goodTxt:"Fire recognizes fire. Emily's already leaning in."},
 jasmine:{q:"Jazz keeps it light and moving. How do you like a night to flow?",a:["Planned out, reservations and all.","Wherever the music takes us — no script.","Home early, I protect my rest.","Deep conversation in a quiet booth."],good:1,goodTxt:"No script? That's Jazz's favorite kind of night."},
 mia:{q:"I prefer cozy over crowded. What does a good night look like to you?",a:["The loudest room in the city.","Books, art, and one real conversation.","A packed party with everybody I know.","Spontaneous — I decide at midnight."],good:1,goodTxt:"Mia smiles like you just described her favorite evening."},
 aaliyah:{q:"Ace values authenticity. Tell me something real, not rehearsed.",a:["I have my whole life figured out.","I'm still becoming who I want to be — and I own that.","I never show weakness on a first date.","Whatever you want to hear, I can say it."],good:1,goodTxt:"Real over rehearsed. Aaliyah respects that more than polish."},
@@ -667,7 +677,7 @@ dante:{q:"Daredevil doesn't do fear. What's the bravest thing you've done for lo
 noah:{q:"Navigator observes first. What have you noticed about me so far?",a:["Your outfit. Sharp.","You listen more than you talk — and miss nothing.","Honestly, I was checking my phone.","That you're out of my league."],good:1,goodTxt:"You actually see people. Noah's quiet confidence warms."},
 valentina:{q:"Vixen lives for the dance floor. Can you keep up with me?",a:["I watch from the table.","Try me — first song, I'm right beside you.","Dancing isn't really my thing.","Only if nobody's looking."],good:1,goodTxt:"Right beside her? Valentina's smirk says game on."},
 grace:{q:"Gigi sings soul and protects her mornings. What does your Sunday look like?",a:["Sleeping off Saturday, every week.","Worship, family, and a slow start with purpose.","Brunch and errands, nothing special.","Work — Sundays too."],good:1,goodTxt:"Purpose on Sunday. Grace's laugh softens into something real."},
-chloe:{q:"Lucky comes alive after dark. What's your best night story?",a:["I don't really go out.","One spontaneous night that turned legendary — I'll tell you over this drink.","Every night's the same, honestly.","I was home by nine."],good:1,goodTxt:"Legendary and spontaneous — Chloe is all in for that story."},
+chloe:{q:"Lucky comes alive after dark. What's your best night story?",a:["I do not really go out.","One spontaneous night that turned legendary — I'll tell you over this drink.","Every night's the same, honestly.","I was home by nine."],good:1,goodTxt:"Legendary and spontaneous — Chloe is all in for that story."},
 priya:{q:"Pearl values calm and meaning. What brings you peace?",a:["Noise and crowds.","Early mornings, quiet, and people who mean what they say.","Winning. Peace is for later.","My phone, mostly."],good:1,goodTxt:"Mean what you say. Priya's thoughtful eyes stay on you."},
 raven:{q:"Royale talks deep into the night. What's a question you wish people asked you?",a:["What I do for work.","What I'm still healing from — and what it taught me.","How much I make.","Nothing. Small talk is fine."],good:1,goodTxt:"Deep water. Raven's half-smile says you may swim here."},
 marcus:{q:"Midas built his life. What does a man owe the woman beside him?",a:["Nice things and good times.","Leadership, provision, and faith at the center.","Space — lots of it.","Whatever she asks for."],good:1,goodTxt:"Faith at the center. Marcus sits up straighter — respect."},
@@ -675,7 +685,7 @@ diego:{q:"Diablo grins and the night goes anywhere. Where would you take it?",a:
 andre:{q:"Ace of Hearts is family-minded. What does home mean to you?",a:["Wherever I crash.","People who show up for each other, every time.","A place to escape people.","Just an address."],good:1,goodTxt:"Show up every time. Andre's gentleman smile deepens."},
 tyler:{q:"Tex is happier outdoors. City lights or open sky?",a:["City, always — I need the buzz.","Open sky, early morning, somebody I like beside me.","Indoors with the curtains closed.","Doesn't matter, I never go out."],good:1,goodTxt:"Open sky and good company — Tyler tips his hat to that."},
 kenji:{q:"Kingpin says little, misses nothing. What do you notice first in a person?",a:["Their looks.","How they treat people who can't do anything for them.","Their car.","Their followers."],good:1,goodTxt:"Character over surface. Kenji's observant eyes approve."},
-nia:{q:"The Rhythm reads a room like a playlist. What's your song tonight?",a:["Something slow — I'm winding down.","Upbeat with a groove. I'm here to move and connect.","Silence. I don't do music.","Whatever's trending."],good:1,goodTxt:"Groove and connection — Nia's gap-tooth smile flashes."},
+nia:{q:"The Rhythm reads a room like a playlist. What's your song tonight?",a:["Something slow — I'm winding down.","Upbeat with a groove. I am here to move and connect.","Silence. I don't do music.","Whatever's trending."],good:1,goodTxt:"Groove and connection — Nia's gap-tooth smile flashes."},
 camille:{q:"Velvet believes chemistry is a slow song. How do you court a woman?",a:["Fast — I don't waste time.","Unhurried. Attention, patience, and letting it build.","With grand gestures only.","I let her do the chasing."],good:1,goodTxt:"Unhurried attention. Camille melts a little — that's her tempo."},
 sasha:{q:"The Strategist thinks three moves ahead. What's your opening move with me?",a:["Flattery. Lots of it.","Respect your mind first — ask what you're building.","Play hard to get.","Impress you with what I own."],good:1,goodTxt:"Respect the mind. Sasha's dry wit turns warm — good move."},
 destiny:{q:"The Hustle built hers from nothing. Partner or project — which are you?",a:["I need someone to fix me up.","Partner. I bring my own, and I build with you.","I compete with my woman.","I coast — she can carry it."],good:1,goodTxt:"Partner, not project. Destiny's confidence meets yours."},
@@ -684,14 +694,14 @@ imani:{q:"The Anchor stays calm in storms. What keeps you steady?",a:["Avoiding 
 bianca:{q:"The Sparkler lives loud and honest. Can you handle a woman exactly as she is?",a:["I'd want her to tone it down.","Exactly as she is — that's the whole point.","Only in private.","Depends who's watching."],good:1,goodTxt:"Exactly as she is. Bianca's playful grin turns genuine."},
 tanya:{q:"Top Shelf reads a man in one drink. What does yours say about you?",a:["That I'm trying to impress you.","That I know what I like — and I tip well.","That I'll order whatever you order.","That I'm nervous and hiding it."],good:1,goodTxt:"Knows what he likes. Tanya laughs — she read you right."},
 hope:{q:"Sunrise runs toward purpose. Where is your life headed?",a:["Nowhere in particular.","Forward — goals, discipline, and mornings that mean something.","In circles, lately.","Wherever someone takes me."],good:1,goodTxt:"Forward with discipline. Hope's bright eyes light up."},
-mei:{q:"The Garden grows things slowly. How do you love — fast or rooted?",a:["Fast. Intensity or nothing.","Rooted. Patient, consistent, and deep over time.","Only when it's convenient.","I don't really do love."],good:1,goodTxt:"Rooted and patient. Mei's quiet hands relax — she believes you."},
+mei:{q:"The Garden grows things slowly. How do you love — fast or rooted?",a:["Fast. Intensity or nothing.","Rooted. Patient, consistent, and deep over time.","Only when it's convenient.","I do not really do love."],good:1,goodTxt:"Rooted and patient. Mei's quiet hands relax — she believes you."},
 jordan:{q:"The Smooth plays slow grooves. What tempo is your life right now?",a:["Frantic. Always rushing.","Grown and grounded — steady tempo, no games.","Stuck on repeat.","Whatever tempo she's playing."],good:1,goodTxt:"Steady, no games. Jordan nods like a man hearing his own song."},
 caleb:{q:"The Builder designs on purpose. What's the foundation of your life?",a:["Luck and timing.","Faith first — everything else gets built on that.","Money. Then maybe meaning.","I haven't thought about it."],good:1,goodTxt:"Faith first. Caleb's thoughtful face opens — same blueprint."},
 omar:{q:"The Poet says what others only think. Say something true about tonight.",a:["Nice place. Good music.","I came hoping to meet someone real — and the night is delivering.","I'm just passing time.","You look good. That's enough, right?"],good:1,goodTxt:"Words with weight. Omar's expressive eyes hold yours."},
 deshawn:{q:"The Coach builds people up. How do you treat the woman beside you?",a:["I compete with her.","I push her to level up and celebrate her louder than anyone.","I keep her humble.","I focus on myself first."],good:1,goodTxt:"Celebrate her loudest. Deshawn's big grin says teammate found."},
 victor:{q:"The Vintage believes classic was better. What do you miss about old-school romance?",a:["Nothing — new is better.","Manners, intention, and a story for every song.","It was all too slow.","Romance is overrated."],good:1,goodTxt:"Manners and intention. Victor raises his glass to you."},
 silas:{q:"The Drifter's seen every road. What could make a man stay?",a:["Nothing. Freedom forever.","One person who feels like home.","A bigger paycheck.","Getting tired of the road."],good:1,goodTxt:"Feels like home. Silas's lopsided smile turns sincere."},
-kofi:{q:"The Griot gathers people round a story. What story shaped you?",a:["I don't really have one.","The people who raised me — their lessons still guide me.","A lucky break once.","Stories are for old folks."],good:1,goodTxt:"Roots and lessons. Kofi's wise smile welcomes you to the circle."},
+kofi:{q:"The Griot gathers people round a story. What story shaped you?",a:["I do not really have one.","The people who raised me — their lessons still guide me.","A lucky break once.","Stories are for old folks."],good:1,goodTxt:"Roots and lessons. Kofi's wise smile welcomes you to the circle."},
 ren:{q:"The Neon hunts high scores. What game are you trying to win in life?",a:["None. I just drift.","Building something fun with someone serious about it too.","Beating everybody else.","Looking like I'm winning."],good:1,goodTxt:"Fun and serious. Ren's playful grin approves that combo."},
 emeka:{q:"The Forge commits like iron. When you choose, how do you choose?",a:["Quickly, and I change my mind often.","Slowly, with patience — then all the way.","Whoever chooses me first.","I avoid choosing."],good:1,goodTxt:"Slow, then all the way. Emeka's quiet strength recognizes itself."},
 hugo:{q:"The Harvest feeds people he loves. How do you show love?",a:["Words, mostly.","I show up, I provide, I put food on the table and mean it.","Grand gestures on holidays.","I keep it to myself."],good:1,goodTxt:"Show up and provide. Hugo's kind face beams — that's his language."}};
@@ -727,7 +737,7 @@ const DEEP_QUESTIONS=[
   ok:"Private is fine. Just don't make me guess where you stand when it matters.",
   bad:"So faith is your emergency contact? I need more than that beside me."},
  {id:'patterns',q:"What pattern from your past are you done repeating?",
-  a:[["Choosing potential over character — I look at who someone is now, not who I hope they'll become.",2],["Rushing. I move slower now and let people show me who they are.",1],["I don't really have patterns. My exes were the problem.",0]],
+  a:[["Choosing potential over character — I look at who someone is now, not who I hope they'll become.",2],["Rushing. I move slower now and let people show me who they are.",1],["I do not really have patterns. My exes were the problem.",0]],
   good:"*leans in* You did the work. I can hear it — that's rare at this table.",
   ok:"Slower is good. Just don't make me wait forever to know where I stand.",
   bad:"Every ex was the problem? Then the common denominator just sat down across from me."},
@@ -758,7 +768,7 @@ const DEEP_QUESTIONS=[
   bad:"Laugh at my expense and you've chosen your side. It isn't mine."},
  {id:'future',q:"Five years from now, what does a good life look like — honestly, not the brochure?",
   a:[["Peace at home, purpose in my work, and one person who knows the real me. Building, not just surviving.",2],["Stable, happy, maybe a home of our own. Nothing flashy.",1],["Rich and unbothered. Everything else is details.",0]],
-  good:"Peace, purpose, and being known. You just described the life I'm building too.",
+  good:"Peace, purpose, and being known. You just described the life I am building too.",
   ok:"Simple and stable has its own beauty. I could see that.",
   bad:"Rich and unbothered leaves no room for anybody. I won't be a detail in your life."}
 ];
@@ -851,18 +861,19 @@ const LIFE = [
 const OUT_QUOTES = {
  kidsYes:{F:"I really don't want a ready made family. Thanks but no thanks", M:"I have enough already."},
  smokeYes:{F:"Health is a priority for me. Maybe you will find someone else who also smokes.", M:"A female smoker? Didn't know they still existed."},
- drinkYes:{F:"I don't really drink. I don't trust you if you do.", M:"Drink but don't get drunk. I think you probably do the latter"},
+ drinkYes:{F:"I do not really drink. I don't trust you if you do.", M:"Drink but don't get drunk. I think you probably do the latter"},
  nightOwl:{F:"I need my man up early.", M:"I need my woman up early cooking me breakfast."},
  earlyRiser:{F:"I don't go to bed till 3 a.m.", M:"I don't go to bed till 3 a.m."},
  faithSame:{F:"My faith is my foundation. I need someone standing on the same ground.", M:"My faith is my foundation. I need someone standing on the same ground."},
  faithSecular:{F:"I respect your walk. It's just not the road I'm on.", M:"I respect your walk. It's just not the road I'm on."}
 };
-const CARD_QUOTES={"sophia": {"out": "I light up rooms, baby — but I won't dim mine for anybody."}, "emily": {"out": "I'm up with the sun and chasing fire. Night owls burn out on me."}, "jasmine": {"out": "Jazz doesn't do sloppy. If the bottle leads, I'm out.", "faith": "I respect your faith, truly. But if it runs your whole life, we won't harmonize."}, "mia": {"out": "I keep my air clean and my mind clear. Smoke clouds both."}, "aaliyah": {"out": "I'm building my future first. A ready-made family isn't my hand.", "faith": "My faith is my compass. I need a man walking the same direction."}, "liam": {"out": "I've got my pride to raise already. No room for a bigger one yet."}, "jaden": {"out": "I move too fast for hangovers. Drink heavy, lose me.", "faith": "Faith is cool — just not my co-pilot. If it's central for you, I'm out."}, "ethan": {"out": "I'm up before the city. Sleep till noon and you'll miss me."}, "dante": {"out": "I play with fire, not smoke. That habit's a dealbreaker."}, "noah": {"out": "I chart my course at dawn. Night owls drift off my map."}, "valentina": {"out": "A vixen sips, she doesn't stumble. Keep up or step aside."}, "grace": {"out": "Grace rises early and shines. I need a man who meets the morning.", "faith": "God first, always. I need a king who kneels before he leads."}, "chloe": {"out": "Luck favors the early. I'm not waiting on a sleepy king."}, "priya": {"out": "My mornings are sacred. A night owl would dim my pearl."}, "raven": {"out": "Royale doesn't breathe secondhand anything. Smoke and I'm gone."}, "marcus": {"out": "Midas touch, full house already. I'm not adding kids to the pot.", "faith": "Midas is nothing without God. Same faith or no deal."}, "diego": {"out": "Diablo's hot enough without cigarettes. That smoke kills the mood."}, "andre": {"out": "Ace of Hearts, but my table's full. Kids aren't in my hand right now."}, "tyler": {"out": "Tex rides at sunrise. Stay up all night and you'll ride alone."}, "kenji": {"out": "Kingpin moves early and quiet. Late sleepers lose the board."}, "nia": {"out": "The rhythm's mine — I don't miss a beat for anybody."}, "camille": {"out": "Velvet voice, soft heart, firm boundaries. Respect all three."}, "sasha": {"out": "I think three moves ahead. That move? Already counted out.", "faith": "My faith is three moves deep. I can't build on different ground."}, "destiny": {"out": "I'm building an empire, not inheriting a family. Not yet.", "faith": "My hustle is blessed and covered. I need a man under the same covering."}, "rosa": {"out": "I feed people I love — but I'm not raising yours. Lo siento."}, "imani": {"out": "I'm the anchor for everybody at work. Home needs to be my calm."}, "bianca": {"out": "I ink forever for a living. Smoke on your breath? Hard pass.", "faith": "I ink what I believe on skin. Organized faith running the show? Not for me."}, "tanya": {"out": "Top shelf only, honey. If you can't hold your liquor, hold the door."}, "hope": {"out": "I chase sunrises at a run. Sleep in and you'll never catch me."}, "mei": {"out": "I tend quiet gardens and early light. Late nights wilt me."}, "jordan": {"out": "Smooth keys, steady tempo. I don't change my tune for anyone."}, "caleb": {"out": "I build on solid ground. Some foundations I won't move.", "faith": "I build my life on my faith. Different foundation, no house."}, "omar": {"out": "My verses come from somewhere sacred. I protect that source.", "faith": "My poetry prays before it speaks. I need a heart that answers the same call."}, "deshawn": {"out": "Coach's rule: discipline wins. I need a teammate, not a project."}, "victor": {"out": "Vintage taste, clear head. A drunk date is a scratched record."}, "silas": {"out": "I drift light and sober. Heavy drinking anchors me down."}, "kofi": {"out": "The griot rises with the story. Night owls miss the first chapter."}, "ren": {"out": "High score needs a clear head and early start. Game over otherwise.", "faith": "I respect the path. It's just not my game. Central faith and me don't mix."}, "emeka": {"out": "I forge with fire and patience. Smoke just clouds the work."}, "hugo": {"out": "Harvest starts before dawn. A night owl starves my schedule."}};
+const CARD_QUOTES={"sophia": {"out": "I light up rooms, baby — but I won't dim mine for anybody."}, "emily": {"out": "I'm up with the sun and chasing fire. Night owls burn out on me."}, "jasmine": {"out": "Jazz doesn't do sloppy. If the bottle leads, I'm out.", "faith": "I respect your faith, truly. But if it runs your whole life, we won't harmonize."}, "mia": {"out": "I keep my air clean and my mind clear. Smoke clouds both."}, "aaliyah": {"out": "I am building my future first. A ready-made family isn't my hand.", "faith": "My faith is my compass. I need a man walking the same direction."}, "liam": {"out": "I've got my pride to raise already. No room for a bigger one yet."}, "jaden": {"out": "I move too fast for hangovers. Drink heavy, lose me.", "faith": "Faith is cool — just not my co-pilot. If it's central for you, I'm out."}, "ethan": {"out": "I'm up before the city. Sleep till noon and you'll miss me."}, "dante": {"out": "I play with fire, not smoke. That habit's a dealbreaker."}, "noah": {"out": "I chart my course at dawn. Night owls drift off my map."}, "valentina": {"out": "A vixen sips, she doesn't stumble. Keep up or step aside."}, "grace": {"out": "Grace rises early and shines. I need a man who meets the morning.", "faith": "God first, always. I need a king who kneels before he leads."}, "chloe": {"out": "Luck favors the early. I'm not waiting on a sleepy king."}, "priya": {"out": "My mornings are sacred. A night owl would dim my pearl."}, "raven": {"out": "Royale doesn't breathe secondhand anything. Smoke and I'm gone."}, "marcus": {"out": "Midas touch, full house already. I'm not adding kids to the pot.", "faith": "Midas is nothing without God. Same faith or no deal."}, "diego": {"out": "Diablo's hot enough without cigarettes. That smoke kills the mood."}, "andre": {"out": "Ace of Hearts, but my table's full. Kids aren't in my hand right now."}, "tyler": {"out": "Tex rides at sunrise. Stay up all night and you'll ride alone."}, "kenji": {"out": "Kingpin moves early and quiet. Late sleepers lose the board."}, "nia": {"out": "The rhythm's mine — I don't miss a beat for anybody."}, "camille": {"out": "Velvet voice, soft heart, firm boundaries. Respect all three."}, "sasha": {"out": "I think three moves ahead. That move? Already counted out.", "faith": "My faith is three moves deep. I can't build on different ground."}, "destiny": {"out": "I am building an empire, not inheriting a family. Not yet.", "faith": "My hustle is blessed and covered. I need a man under the same covering."}, "rosa": {"out": "I feed people I love — but I'm not raising yours. Lo siento."}, "imani": {"out": "I'm the anchor for everybody at work. Home needs to be my calm."}, "bianca": {"out": "I ink forever for a living. Smoke on your breath? Hard pass.", "faith": "I ink what I believe on skin. Organized faith running the show? Not for me."}, "tanya": {"out": "Top shelf only, honey. If you can't hold your liquor, hold the door."}, "hope": {"out": "I chase sunrises at a run. Sleep in and you'll never catch me."}, "mei": {"out": "I tend quiet gardens and early light. Late nights wilt me."}, "jordan": {"out": "Smooth keys, steady tempo. I don't change my tune for anyone."}, "caleb": {"out": "I build on solid ground. Some foundations I won't move.", "faith": "I build my life on my faith. Different foundation, no house."}, "omar": {"out": "My verses come from somewhere sacred. I protect that source.", "faith": "My poetry prays before it speaks. I need a heart that answers the same call."}, "deshawn": {"out": "Coach's rule: discipline wins. I need a teammate, not a project."}, "victor": {"out": "Vintage taste, clear head. A drunk date is a scratched record."}, "silas": {"out": "I drift light and sober. Heavy drinking anchors me down."}, "kofi": {"out": "The griot rises with the story. Night owls miss the first chapter."}, "ren": {"out": "High score needs a clear head and early start. Game over otherwise.", "faith": "I respect the path. It's just not my game. Central faith and me don't mix."}, "emeka": {"out": "I forge with fire and patience. Smoke just clouds the work."}, "hugo": {"out": "Harvest starts before dawn. A night owl starves my schedule."}};
 function quoteFor(c,tag){const q=CARD_QUOTES[c.id]; if(q&&q[tag])return q[tag]; if(q&&(tag==='faithSame'||tag==='faithSecular')&&q.faith)return q.faith; if(q&&q.out)return q.out; return OUT_QUOTES[tag]?OUT_QUOTES[tag][c.dates]:'';}
 let pool=[], dealt=[], eliminated=new Set(), lifeIdx=0, pendingOut=[], myGender='F';
 let lifeAnswers=[], doorLocked=false, pendingCorrections=[];
 let date=null, attraction=0, glasses=3, bartenderUsed=false, qOrder=[], qIdx=0, correctCount=0;
 let dateLevel=1, l2Order=[], l2Idx=0, l2Correct=0, l2Answered=0;
+let chips=10, currentBet=0, chipBuybacks={}, eventDone={}, eventAt={}, eventMemory=[], _evtTimer=null;
 let aiHistory=[];
 let l3Order=[], l3Idx=0, l3Correct=0, l3Answered=0;
 let missedMate=null, mateUsed=false, mateReason='';
@@ -1036,10 +1047,10 @@ function chooseDate(id){
 function answerWhy(id,why){ if(RUN) RUN.why=why; startDate(id); }
 function startDate(id){
   date=findCard(id); aceHintsShown=[]; attraction=0; glasses=3; bartenderUsed=false; correctCount=0; aiHistory=[];
-  dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0;
+  dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0; chipsReset(); scheduleEvent(1);
   l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0;
   document.getElementById('app').classList.remove('level2','level3'); updateLevelTag();
-  if(RUN){ RUN.levelReached=1; RUN.l2Answers=[]; RUN.l3Answers=[]; }
+  if(RUN){ RUN.levelReached=1; RUN.l2Answers=[]; RUN.l3Answers=[]; RUN.bets=[]; RUN.buybacks=[]; RUN.events=[]; }
   qOrder=[FIRST_QUESTIONS[date.id], shuffle(MEET_POOL.slice())[0]]; qIdx=0;
   if(RUN){ RUN.meetQuestions=qOrder.map(Q=>Q.id); RUN.l1Answers=[]; }
   document.getElementById('dateFace').src=date.face;
@@ -1077,10 +1088,181 @@ function clinkSound(score){
     else tone(1318,0,0.25,0.035);
   }catch(e){}
 }
+/* Chips + table events (v0.74, D.L. gamification). Chips state is
+   deliberately extensible — CHIP_RULES + chipsReset/placeBet/settleBet/
+   buyGlass/chipVerdict are the API surface for D.L.'s bigger chips
+   plan later; do not hardcode amounts elsewhere. */
+const CHIP_RULES={start:10,bets:[0,1,3],buybackCost:5,bonusPerChip:2,eventWin:2,eventLoss:2};
+function chipsReset(){ chips=CHIP_RULES.start; currentBet=0; chipBuybacks={}; eventDone={}; eventAt={}; eventMemory=[]; drawChips(); }
+function drawChips(){ const el=document.getElementById('chipCount'); if(el) el.textContent=chips; }
+function betBarHTML(){
+  return '<div class="betBar"><span class="note">Bet on your read:</span>'+CHIP_RULES.bets.map(n=>
+    `<button class="betBtn${n===currentBet?' sel':''}" id="bet${n}" ${n>chips?'disabled':''} onclick="placeBet(${n})">${n}</button>`).join('')+'</div>';
+}
+function placeBet(n){ if(n>chips) return; currentBet=n;
+  CHIP_RULES.bets.forEach(b=>{ const el=document.getElementById('bet'+b); if(el) el.classList.toggle('sel',b===n); }); }
+function settleBet(score){
+  const bet=currentBet; currentBet=0; if(!bet) return;
+  let delta=0;
+  if(score===2){ delta=bet; attraction=Math.min(100,attraction+bet*CHIP_RULES.bonusPerChip); }
+  else if(score===0){ delta=-bet; }
+  chips=Math.max(0,chips+delta); drawChips(); updateMeter();
+  if(RUN){ RUN.bets=RUN.bets||[]; RUN.bets.push({level:dateLevel,bet:bet,score:score,delta:delta,balance:chips}); }
+  if(delta>0) dealerCoach('Chips won. You read that right — the stack grows.');
+  else if(delta<0) dealerCoach('Chips gone. Confidence is not the same as reading the person.');
+}
+function buyGlass(){
+  if(glasses>=3||glasses<=0||chips<CHIP_RULES.buybackCost||chipBuybacks[dateLevel]) return;
+  chips-=CHIP_RULES.buybackCost; chipBuybacks[dateLevel]=true; glasses++; drawChips(); drawGlasses();
+  if(RUN){ RUN.buybacks=RUN.buybacks||[]; RUN.buybacks.push({level:dateLevel,cost:CHIP_RULES.buybackCost,balance:chips}); }
+  dealerCoach('Glass bought back. Once per level, darling — spend the rest on reading, not recovering.');
+  drawQCards();
+}
+function chipVerdict(){
+  if(date&&date.ace&&RUN&&RUN.aceRevealed) return 'the house kept the temptation stack';
+  if(chips>=20) return 'sharp reader — the stack says so';
+  if(chips>=10) return 'held your own at the table';
+  if(chips>0) return 'the table taught you something';
+  return 'broke — confidence outran the read';
+}
+/* Table events: live moments between questions, ~1 per level, never
+   before the first question or during a level transition. Choices are
+   plausible trade-offs scored by fit with THIS date's values and
+   shuffled (anti-gaming rule) — reading the person, not the pattern. */
+const TABLE_EVENTS=[
+ {id:'ex',title:'THE EX WALKS IN',risky:true,
+  text:'The door opens. {name} goes quiet — an ex just walked in and is scanning the room.',
+  a:[["Stay easy. \"Old chapter. I am here with you.\" Eyes back on {name}.",'stability'],
+     ["Ask straight: \"You good? We can move tables, no drama.\"",'honesty'],
+     ["Stare the ex down. Let them know this seat is taken.",'romance']],
+  good:'{name} exhales. "Thank you for not making that a scene — or a test."',
+  ok:'{name} nods, a little distracted, but stays with you.',
+  bad:'{name} pulls back. "That energy? That is exactly what I left."',
+  memory:'how you handled the ex walking in'},
+ {id:'song',title:'HER SONG / HIS SONG',risky:false,
+  text:'The band slides into a song and {name} lights up — "This is MY song." The dance floor is right there.',
+  a:[["Hand out. \"Then we dance. Lead or follow?\"",'romance'],
+     ["\"Go shine — I'll be right here watching.\"",'freedom'],
+     ["Stay seated. \"I do not really dance.\"",'peace']],
+  good:'{name} comes back glowing. "You did not just watch the moment. You joined it."',
+  ok:'{name} smiles, swaying in the seat, half in the song, half with you.',
+  bad:'The light dims a little. {name} files that away.',
+  memory:'the dance-floor moment'},
+ {id:'strangerDrink',title:'A DRINK ARRIVES',risky:true,
+  text:'The bartender sets down a drink. "From the gentleman/lady at the bar — for your date."',
+  a:[["Laugh it off together. \"Can not blame them. You're with me though.\"",'romance'],
+     ["Send it back politely, no scene, eyes on {name}.",'stability'],
+     ["Check who sent it. Handle it personally.",'honesty']],
+  good:'{name} grins. "Confident without being possessive. Noted."',
+  ok:'{name} shrugs it off with you. The night moves on.',
+  bad:'{name} watches you handle it and quietly recalculates.',
+  memory:'the stranger\'s drink'},
+ {id:'familyText',title:'THE PHONE BUZZES',risky:false,
+  text:'{name}\'s phone buzzes twice. A glance — family. "Sorry, it might be important."',
+  a:[["\"Take it. Family first — I will hold our table.\"",'family'],
+     ["\"Everything okay? I am right here if you need anything.\"",'honesty'],
+     ["\"Tonight is ours. It can wait, right?\"",'romance']],
+  good:'{name} returns softer. "You did not compete with my family. That matters."',
+  ok:'{name} handles it quickly and comes back to you.',
+  bad:'{name} answers the text with a tight smile. Something just got measured.',
+  memory:'the family text'},
+ {id:'spill',title:'THE SPILL',risky:false,
+  text:'A glass tips — your sleeve, the felt, a small flood heading for {name}.',
+  a:[["Laugh, grab napkins, clean it like a pro. \"Table baptism.\"",'freedom'],
+     ["Apologize once, fix it calmly, keep the conversation alive.",'stability'],
+     ["Blame the bartender, loudly.",'ambition']],
+  good:'{name} is laughing with you. "Grace under pressure looks good on you."',
+  ok:'Cleaned up. The night survives the spill.',
+  bad:'{name} watches the blame fly and goes quiet.',
+  memory:'the spilled glass'},
+ {id:'truth10',title:'DEALER CHALLENGE',timed:true,risky:false,
+  text:'The Dealer leans in. "Ten seconds. Tell {name} something true — no performance."',
+  a:[["\"I get nervous when I actually like someone. Like now.\"",'honesty'],
+     ["\"I am building a life I'm proud of — and I want to share it.\"",'ambition'],
+     ["\"You are the best part of my week and it is not close.\"",'romance']],
+  good:'{name} blinks. "Okay. That was real." The Dealer nods, satisfied.',
+  ok:'{name} smiles. True enough — this time.',
+  bad:'{name} tilts their head. "That sounded rehearsed."',
+  memory:'the ten-second truth'},
+ {id:'slowSong',title:'LIGHTS DROP',risky:false,
+  text:'The lights drop for a slow song. The room hushes. {name} is right there.',
+  a:[["Hold eye contact. \"This. This is the part I will remember.\"",'romance'],
+     ["Quiet, present, no need to fill the silence.",'peace'],
+     ["Check your phone — just for a second.",'freedom']],
+  good:'{name} leans closer. The song does the rest.',
+  ok:'A quiet moment, shared. Not nothing.',
+  bad:'{name} watches the phone glow and sits back.',
+  memory:'the slow song'},
+ {id:'friendCheck',title:'THE FRIEND CHECK-IN',risky:true,
+  text:'{name}\'s friend stops by the table, looks you over. "You good?" — asking {name}, watching you.',
+  a:[["Smile, introduce yourself, let {name} answer.",'stability'],
+     ["\"They're in good hands.\" Confident, warm.",'romance'],
+     ["Answer for {name}. \"We're great.\"",'ambition']],
+  good:'{name} tells the friend, "I am good." — and means it. You can tell.',
+  ok:'The friend moves on. {name} stays.',
+  bad:'{name} answers a beat too late. The friend notices. So do you.',
+  memory:'the friend check-in'}
+];
+function scheduleEvent(level){
+  /* ~1 per level: most levels get one, placed after an early answer */
+  eventAt[level]=(Math.random()<0.8)?(level===1?1:1+Math.floor(Math.random()*2)):99;
+}
+function answeredThisLevel(){ return dateLevel===1?qIdx:dateLevel===2?l2Answered:l3Answered; }
+function maybeTableEvent(){
+  if(eventDone[dateLevel]) return false;
+  if(answeredThisLevel()<1||answeredThisLevel()<(eventAt[dateLevel]||99)) return false;
+  const pool=TABLE_EVENTS.filter(e=>!eventMemory.includes(e.memory));
+  const ev=pool[Math.floor(Math.random()*pool.length)]||TABLE_EVENTS[0];
+  eventDone[dateLevel]=true;
+  showTableEvent(ev);
+  return true;
+}
+function showTableEvent(ev){
+  document.getElementById('dateSpeechBox').style.display='block';
+  document.getElementById('spkName').textContent='THE DEALER';
+  document.getElementById('dateSpeech').textContent=ev.text.replace(/\{name\}/g,date.name);
+  const timer=ev.timed?'<div id="evtTimer"><div id="evtTimerFill"></div></div>':'';
+  document.getElementById('dateBody').innerHTML='<p class="evtTag">⚡ TABLE EVENT — '+ev.title+'</p>'+timer+
+    shuffle(ev.a.map((x,i)=>[x[0].replace(/\{name\}/g,date.name),i])).map(x=>
+      `<button class="ans" onclick="answerEvent('${ev.id}',${x[1]})">${x[0]}</button>`).join('');
+  if(_evtTimer){ clearInterval(_evtTimer); _evtTimer=null; }
+  if(ev.timed){
+    const t0=Date.now();
+    _evtTimer=setInterval(()=>{
+      const fill=document.getElementById('evtTimerFill');
+      if(!fill){ clearInterval(_evtTimer); _evtTimer=null; return; }
+      const left=1-(Date.now()-t0)/10000;
+      fill.style.width=Math.max(0,left*100)+'%';
+      if(left<=0){ clearInterval(_evtTimer); _evtTimer=null; answerEvent(ev.id,-1); }
+    },100);
+  }
+}
+function answerEvent(id,i){
+  if(_evtTimer){ clearInterval(_evtTimer); _evtTimer=null; }
+  const ev=TABLE_EVENTS.find(e=>e.id===id); if(!ev) { drawQCards(); return; }
+  const score=(i<0)?1:(date.ace?2:valueFit(ev.a[i][1]));
+  if(score===2){ attraction=Math.min(100,attraction+8); chips+=CHIP_RULES.eventWin; }
+  else if(score===1){ attraction=Math.min(100,attraction+2); }
+  else { attraction=Math.max(0,attraction-8); chips=Math.max(0,chips-CHIP_RULES.eventLoss);
+    if(ev.risky){ glasses--; drawGlasses(); } }
+  drawChips(); updateMeter(); reactCue(score);
+  eventMemory.push(ev.memory);
+  if(RUN){ RUN.events=RUN.events||[]; RUN.events.push({id:id,level:dateLevel,choice:i<0?'timeout':ev.a[i][0],score:score}); }
+  const line=((score===2?ev.good:score===1?ev.ok:ev.bad).replace(/\{name\}/g,date.name))+(date.ace?aceHint():'');
+  if(glasses<=0 && !bartenderUsed){
+    bartenderUsed=true; glasses=1; drawGlasses();
+    say(line+' The bartender slides you one last glass. "One more shot. Make it count."',()=>afterAnswer(),date.name.toUpperCase());
+  } else if(glasses<=0){
+    say(line,()=>optOut(),date.name.toUpperCase());
+  } else {
+    say(line,()=>afterAnswer(),date.name.toUpperCase());
+  }
+}
 function drawQCards(){
   const deep=dateLevel===2, commit=dateLevel===3;
+  const buy=(glasses<3&&glasses>0&&chips>=CHIP_RULES.buybackCost&&!chipBuybacks[dateLevel])?`<button class="btn small" onclick="buyGlass()">🪙 ${CHIP_RULES.buybackCost} CHIPS — BUY BACK A GLASS</button>`:'';
   document.getElementById('dateBody').innerHTML='<p class="note">'+(commit?'Level 3 · COMMIT — draw a real-life card':deep?'Level 2 · CONNECT — draw a deeper card':'Draw a question card')+'</p><div class="qcards">'+
-    [0,1,2].map(i=>`<div class="qcard${commit?' commit':deep?' deep':''}" onclick="ask()"></div>`).join('')+'</div>';
+    [0,1,2].map(i=>`<div class="qcard${commit?' commit':deep?' deep':''}" onclick="ask()"></div>`).join('')+'</div>'+buy;
 }
 function ask(){
   if(dateLevel===3){
@@ -1089,7 +1271,7 @@ function ask(){
     document.getElementById('dateSpeechBox').style.display='block';
     document.getElementById('spkName').textContent=date.name.toUpperCase();
     document.getElementById('dateSpeech').textContent='“'+commitQuestionText(Q)+'”';
-    document.getElementById('dateBody').innerHTML = shuffle(Q.a.map((x,i)=>[x[0],i])).map(x=>
+    currentBet=0; document.getElementById('dateBody').innerHTML = betBarHTML() + shuffle(Q.a.map((x,i)=>[x[0],i])).map(x=>
       `<button class="ans" onclick="answerCommit(${x[1]})">${x[0]}</button>`).join('');
     return;
   }
@@ -1099,7 +1281,7 @@ function ask(){
     document.getElementById('dateSpeechBox').style.display='block';
     document.getElementById('spkName').textContent=date.name.toUpperCase();
     document.getElementById('dateSpeech').textContent='“'+deepQuestionText(Q)+'”';
-    document.getElementById('dateBody').innerHTML = shuffle(Q.a.map((x,i)=>[x[0],i])).map(x=>
+    currentBet=0; document.getElementById('dateBody').innerHTML = betBarHTML() + shuffle(Q.a.map((x,i)=>[x[0],i])).map(x=>
       `<button class="ans" onclick="answerDeep(${x[1]})">${x[0]}</button>`).join('');
     return;
   }
@@ -1108,7 +1290,7 @@ function ask(){
   document.getElementById('dateSpeechBox').style.display='block';
   document.getElementById('spkName').textContent=date.name.toUpperCase();
   document.getElementById('dateSpeech').textContent='“'+Q.q+'”';
-  document.getElementById('dateBody').innerHTML = shuffle(Q.a.map((t,i)=>[Array.isArray(t)?t[0]:t,i])).map(x=>
+  currentBet=0; document.getElementById('dateBody').innerHTML = betBarHTML() + shuffle(Q.a.map((t,i)=>[Array.isArray(t)?t[0]:t,i])).map(x=>
     `<button class="ans" onclick="answer(${x[1]})">${x[0]}</button>`).join('') + (aiActive() ?
     `<div class="aiBox"><p class="note">…or answer ${date.name} in your own words:</p>`+
     `<input id="aiText" maxlength="500" autocomplete="off" placeholder="Type your answer…" onkeydown="if(event.key==='Enter')aiSend()">`+
@@ -1141,7 +1323,7 @@ function applyAiResult(playerText, reply, delta){
   const Q=qOrder[qIdx]; qIdx++;
   aiHistory.push({who:'her', text:Q.q},{who:'you', text:playerText});
   if(RUN){ RUN.l1Answers=RUN.l1Answers||[]; RUN.l1Answers.push({id:Q.id,answer:playerText,fit:delta>=25?2:delta<=-10?0:1,ai:true}); RUN.aiExchanges=RUN.aiExchanges||[]; RUN.aiExchanges.push({id:date.id, q:Q.q, said:playerText, reply:reply, delta:delta}); }
-  attraction=Math.max(0, Math.min(100, attraction+delta)); updateMeter();
+  settleBet(delta>=25?2:delta<=-10?0:1); attraction=Math.max(0, Math.min(100, attraction+delta)); updateMeter();
   if(delta>=25){
     correctCount++; reactCue(2);
     say(reply, ()=> afterAnswer(), date.name.toUpperCase());
@@ -1167,12 +1349,13 @@ function afterAnswer(nextFn){
   if(dateLevel===1 && qIdx>=qOrder.length) finish();
   else if(dateLevel===2 && l2Idx>=l2Order.length) finishLevel2();
   else if(dateLevel===3 && l3Idx>=l3Order.length) finishLevel3();
+  else if(maybeTableEvent()) return;
   else drawQCards();
 }
 function answer(i){
   const Q=qOrder[qIdx]; qIdx++;
   const fit=date.ace?2:(Q.a[i]&&Array.isArray(Q.a[i])?valueFit(Q.a[i][1]):(i===Q.good?2:0));
-  if(RUN){ RUN.l1Answers=RUN.l1Answers||[]; RUN.l1Answers.push({id:Q.id,answer:Array.isArray(Q.a[i])?Q.a[i][0]:Q.a[i],fit:fit}); }
+  if(RUN){ RUN.l1Answers=RUN.l1Answers||[]; RUN.l1Answers.push({id:Q.id,answer:Array.isArray(Q.a[i])?Q.a[i][0]:Q.a[i],fit:fit}); } settleBet(fit);
   if(fit===1){
     attraction=Math.min(100, attraction+25); updateMeter(); reactCue(1);
     say("Noted. "+date.name+" is still deciding what that answer says about you.", ()=> afterAnswer(), date.name.toUpperCase());
@@ -1199,7 +1382,7 @@ function answer(i){
 function answerDeep(i){
   const Q=DEEP_QUESTIONS[l2Order[l2Idx]]; l2Idx++; l2Answered++;
   const score=date.ace?2:fitScore(Q.a[i][1],(QVALUE[Q.id]||[])[i]);
-  if(RUN){ RUN.l2Answers=RUN.l2Answers||[]; RUN.l2Answers.push({q:Q.id,answer:Q.a[i][0],score:score}); }
+  if(RUN){ RUN.l2Answers=RUN.l2Answers||[]; RUN.l2Answers.push({q:Q.id,answer:Q.a[i][0],score:score}); } settleBet(score);
   if(score===2){ l2Correct++; attraction=Math.min(100,attraction+15); }
   else if(score===1){ attraction=Math.min(100,attraction+5); }
   else { attraction=Math.max(0,attraction-10); glasses--; drawGlasses(); }
@@ -1214,13 +1397,13 @@ function answerDeep(i){
     say(line, ()=> optOut(), date.name.toUpperCase());
   } else if(l2Answered===2 && l2Idx<l2Order.length){
     say(line, ()=> say("Halfway through CONNECT. The crowd is quieter now — just you two and the truth. Do not perform. Connect.",
-      ()=> drawQCards(), 'THE DEALER'), date.name.toUpperCase());
+      ()=> afterAnswer(), 'THE DEALER'), date.name.toUpperCase());
   } else {
     say(line, ()=> afterAnswer(), date.name.toUpperCase());
   }
 }
 function startLevel2(){
-  dateLevel=2; l2Order=shuffle(DEEP_QUESTIONS.map((_,i)=>i)).slice(0,4); l2Idx=0; l2Correct=0; l2Answered=0;
+  dateLevel=2; l2Order=shuffle(DEEP_QUESTIONS.map((_,i)=>i)).slice(0,4); l2Idx=0; l2Correct=0; l2Answered=0; scheduleEvent(2);
   if(RUN) RUN.levelReached=2;
   document.getElementById('app').classList.add('level2'); updateLevelTag();
   /* crowd hush: band + ambience drop under the conversation */
@@ -1234,7 +1417,7 @@ function startLevel2(){
 function answerCommit(i){
   const Q=COMMIT_QUESTIONS[l3Order[l3Idx]]; l3Idx++; l3Answered++;
   const score=fitScore(Q.a[i][1],(QVALUE[Q.id]||[])[i]);
-  if(RUN){ RUN.l3Answers=RUN.l3Answers||[]; RUN.l3Answers.push({q:Q.id,answer:Q.a[i][0],score:score}); }
+  if(RUN){ RUN.l3Answers=RUN.l3Answers||[]; RUN.l3Answers.push({q:Q.id,answer:Q.a[i][0],score:score}); } settleBet(score);
   if(score===2){ l3Correct++; attraction=Math.min(100,attraction+15); }
   else if(score===1){ attraction=Math.min(100,attraction+2); }
   else { attraction=Math.max(0,attraction-15); glasses--; drawGlasses(); }
@@ -1248,14 +1431,14 @@ function answerCommit(i){
   } else if(glasses<=0){
     say(line, ()=> optOut(), date.name.toUpperCase());
   } else if(l3Answered===2 && l3Idx<l3Order.length){
-    say(line, ()=> say("Halfway through COMMIT. The crowd is gone quiet — this is the part of the night that decides what morning looks like.", ()=> drawQCards(), 'THE DEALER'), date.name.toUpperCase());
+    say(line, ()=> say("Halfway through COMMIT. The crowd is gone quiet — this is the part of the night that decides what morning looks like.", ()=> afterAnswer(), 'THE DEALER'), date.name.toUpperCase());
   } else {
     say(line, ()=> afterAnswer(), date.name.toUpperCase());
   }
 }
 function startLevel3(){
   if(date&&date.ace){ aceReveal(); return; }
-  dateLevel=3; l3Order=shuffle(COMMIT_QUESTIONS.map((_,i)=>i)).slice(0,4); l3Idx=0; l3Correct=0; l3Answered=0;
+  dateLevel=3; l3Order=shuffle(COMMIT_QUESTIONS.map((_,i)=>i)).slice(0,4); l3Idx=0; l3Correct=0; l3Answered=0; scheduleEvent(3);
   if(RUN) RUN.levelReached=3;
   document.getElementById('app').classList.add('level3'); updateLevelTag();
   try{ const band=document.getElementById('clubBand'), amb=document.getElementById('clubAmb');
@@ -1388,15 +1571,15 @@ function end(title, txt){
   document.getElementById('endTitle').textContent=title;
   document.getElementById('endText').textContent=txt;
   document.getElementById('endReport').innerHTML=
-    `<b>PROWESS REPORT</b><br>Attraction: ${attraction}% · Glasses left: ${Math.max(glasses,0)}/3<br>Level reached: ${dateLevel===3?'3 · COMMIT':dateLevel===2?'2 · CONNECT':'1 · MEET'}<br>Right answers: ${correctCount}/${qOrder.length||2}${dateLevel>=2?' · Deep answers landed: '+l2Correct+'/'+l2Answered:''}${dateLevel===3?' · Commit answers landed: '+l3Correct+'/'+l3Answered:''}${(RUN&&RUN.why)?'<br>You picked for: '+RUN.why:''} · Bartender save: ${bartenderUsed?'used':'unused'}` + (mateUsed&&missedMate ? `<br>The one that almost got away: ${missedMate.name} — first walked away over your ${mateReason}.` : '') + (date&&date.ace&&aceHintsShown.length?'<br><b>Hints you missed:</b><br>• '+aceHintsShown.join('<br>• '):'') + dealerInsight() + `<br><span style="opacity:.65;font-size:.85em">The Dealer remembers your choices on this device to deal you a better hand.</span>`;
-  if(RUN){ RUN.outcome=title; RUN.attraction=attraction; RUN.mateUsed=mateUsed; RUN.levelReached=dateLevel; RUN.l2Correct=l2Correct; RUN.l3Correct=l3Correct; saveRun(); }
+    `<b>PROWESS REPORT</b><br>Attraction: ${attraction}% · Glasses left: ${Math.max(glasses,0)}/3 · Chips: ${chips} — ${chipVerdict()}<br>${eventMemory.length?'Table moment remembered: '+eventMemory[eventMemory.length-1]+'<br>':''}Level reached: ${dateLevel===3?'3 · COMMIT':dateLevel===2?'2 · CONNECT':'1 · MEET'}<br>Right answers: ${correctCount}/${qOrder.length||2}${dateLevel>=2?' · Deep answers landed: '+l2Correct+'/'+l2Answered:''}${dateLevel===3?' · Commit answers landed: '+l3Correct+'/'+l3Answered:''}${(RUN&&RUN.why)?'<br>You picked for: '+RUN.why:''} · Bartender save: ${bartenderUsed?'used':'unused'}` + (mateUsed&&missedMate ? `<br>The one that almost got away: ${missedMate.name} — first walked away over your ${mateReason}.` : '') + (date&&date.ace&&aceHintsShown.length?'<br><b>Hints you missed:</b><br>• '+aceHintsShown.join('<br>• '):'') + dealerInsight() + `<br><span style="opacity:.65;font-size:.85em">The Dealer remembers your choices on this device to deal you a better hand.</span>`;
+  if(RUN){ RUN.outcome=title; RUN.chipsEnd=chips; RUN.attraction=attraction; RUN.mateUsed=mateUsed; RUN.levelReached=dateLevel; RUN.l2Correct=l2Correct; RUN.l3Correct=l3Correct; saveRun(); }
   document.getElementById('app').classList.remove('level2','level3');
   try{ const band=document.getElementById('clubBand'), amb=document.getElementById('clubAmb'); if(band&&!band.paused) fadeTo(band,0.20,2000); if(amb&&!amb.paused) fadeTo(amb,0.13,2000); }catch(e){}
   go('s-end');
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.73';
+const GAME_VERSION='0.74';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

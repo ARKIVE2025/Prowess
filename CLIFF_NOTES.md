@@ -2078,3 +2078,24 @@ Cloud Shell, project modals-270fa:
 Please confirm in CLIFF_NOTES when each deploy lands, so D.L. can
 refresh admin and verify data loading + collection starting.
 Notes-only push from Cliff, no game change, markers stay 1.02.
+
+## 1 Jan 2027 — Luna: v1.03 the date asks before blackjack (D.L.)
+
+- D.L.'s design: blackjack becomes the player's choice,
+  offered by the DATE — not dealt at the player by the
+  house. At the blackjack beat the date asks in her own
+  bubble ("Do you play blackjack?") with three replies:
+  I PLAY — DEAL ME IN / NEVER LEARNED IT / I'D RATHER
+  JUST TALK.
+- Asked once per date. Yes -> the bet bar. "Never
+  learned" -> the date teaches the basics in one breath,
+  then the bet bar. No -> a warm line, no penalty, and
+  later levels do not re-ask (bjConsent, saved in the
+  crash-save payload and reset per date). Ask outcomes
+  log to RUN.blackjack as ask-yes / ask-teach / ask-no
+  for the Ledger.
+- The hand itself is Cliff's v0.75 untouched — bets,
+  style reads, Ace rig, +-5 cap all as built. How to
+  Play line 6 updated to match. Verified headless: all
+  three paths land on the right screen, consent holds.
+- Built on 3125431, head gated. Markers/CACHE 1.03.

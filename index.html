@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:1.02-->
+<!--PROWESS_VERSION:1.03-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -582,7 +582,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <p>3. Five dates are dealt from the shuffled deck. Tap a card to read their profile. You get <b>one</b> pick. Choose wisely.</p>
     <p>4. Date night has 3 levels: <b>Level 1 MEET</b>, <b>Level 2 CONNECT</b>, <b>Level 3 COMMIT</b>. Draw question cards and answer well — good answers raise the Attraction Meter, bad ones cost a champagne glass (you have 3). Clear Level 1 and the lights go lower: Level 2 asks the deeper questions. Clear that and Level 3 COMMIT tests real life — conflict, money, family, loyalty. Clear all three and you have earned a mate. <b>Same faith?</b> If your date shares the faith you claimed at the door, they will test it — 3 core questions across CONNECT and COMMIT. Know your faith: miss two and it is a dealbreaker.</p>
     <p>5. <b>Chips:</b> you start the date with 10 chips. Before each answer, bet 0, 1 or 3 on how well you read your date — lean-in wins double, pull-back loses the bet. 5 chips can buy back a glass, once per level. And watch the room: table events happen live between questions.</p>
-    <p>6. <b>Blackjack:</b> once per level the Dealer deals a hand at your table. Bet 1–3 chips or skip the hand — hit, stand, or double down. Your date is watching how you play, not just whether you win.</p>
+    <p>6. <b>Blackjack:</b> once per level your date may ask if you play. Say yes and the Dealer deals one hand at your table — bet 1–3 chips or skip the hand; hit, stand, or double down. Never played? Your date will teach you the basics. Your date is watching how you play, not just whether you win.</p>
     <p>7. Lose all 3 glasses and the bartender gives you one more shot. Once. Win your date over before they opt out.</p>
     <p style="font-size:12px;opacity:.8">Accounts: guests play Level 1 MEET only. Sign in with Google for CONNECT + COMMIT and to save progress, chips and choices to your account for tracking. Guest choices stay on this device until you sign in. Pattern insights stay private to your account/device — the Dealer only mirrors, never steers your pick.</p>
     <p style="font-size:12px;opacity:.85"><b>Data &amp; safety:</b> when you sign in, your choices are collected to study dating patterns — how good people are at choosing a mate. Typed answers are reviewed for abuse; abusive players are removed from the table. Guests stay on this device until sign-in. You can delete your data from the sign-in screen.</p>
@@ -1298,7 +1298,7 @@ let lifeAnswers=[], doorLocked=false, pendingCorrections=[];
 let date=null, attraction=0, glasses=3, bartenderUsed=false, qOrder=[], qIdx=0, correctCount=0;
 let dateLevel=1, l2Order=[], l2Idx=0, l2Correct=0, l2Answered=0;
 let chips=10, currentBet=0, reshuffleUsed=false, chipBuybacks={}, eventDone={}, eventAt={}, eventMemory=[], _evtTimer=null;
-let bjDone={}, bj=null;
+let bjDone={}, bj=null, bjConsent=null;
 let aiHistory=[];
 let l3Order=[], l3Idx=0, l3Correct=0, l3Answered=0;
 let missedMate=null, mateUsed=false, mateReason='';
@@ -1367,7 +1367,7 @@ function autosave(){
       pendingOut:pendingOut.map(cardState),dealt:dealt.map(c=>c.id),highlightedPick,chips,currentBet,reshuffleUsed,
       dateId:date?date.id:null,dateLevel,attraction,glasses,bartenderUsed,correctCount,
       qOrder:qOrder.map(q=>q.id),qIdx,l2Order,l2Idx,l2Correct,l2Answered,l3Order,l3Idx,l3Correct,l3Answered,
-      faithTest:ft,aceHintsShown,chipBuybacks,eventDone,eventAt,eventMemory,bjDone,aiHistory,
+      faithTest:ft,aceHintsShown,chipBuybacks,eventDone,eventAt,eventMemory,bjDone,bjConsent,aiHistory,
       missedMate:cardState(missedMate),mateUsed,mateReason,playerFaith,playerCentral,
       pendingConnect:!!(typeof pendingConnect!=='undefined'&&pendingConnect),RUN:JSON.parse(JSON.stringify(RUN))};
     localStorage.setItem(saveKey(),JSON.stringify(data));
@@ -1407,7 +1407,7 @@ function resumeSaved(){
     qIdx=d.qIdx||0; l2Order=d.l2Order||[]; l2Idx=d.l2Idx||0; l2Correct=d.l2Correct||0; l2Answered=d.l2Answered||0;
     l3Order=d.l3Order||[]; l3Idx=d.l3Idx||0; l3Correct=d.l3Correct||0; l3Answered=d.l3Answered||0;
     aceHintsShown=d.aceHintsShown||[]; chipBuybacks=d.chipBuybacks||{}; eventDone=d.eventDone||{};
-    eventAt=d.eventAt||{}; eventMemory=d.eventMemory||[]; bjDone=d.bjDone||{}; bj=null; aiHistory=d.aiHistory||[];
+    eventAt=d.eventAt||{}; eventMemory=d.eventMemory||[]; bjDone=d.bjDone||{}; bj=null; bjConsent=d.bjConsent||null; aiHistory=d.aiHistory||[];
     missedMate=d.missedMate?applyCardState(findCard(d.missedMate.id),d.missedMate):null;
     mateUsed=!!d.mateUsed; mateReason=d.mateReason||''; playerFaith=d.playerFaith; playerCentral=d.playerCentral;
     faithTest=null;
@@ -1696,7 +1696,7 @@ function clinkSound(score){
    buyGlass/chipVerdict are the API surface for D.L.'s bigger chips
    plan later; do not hardcode amounts elsewhere. */
 const CHIP_RULES={start:10,bets:[0,1,3],buybackCost:5,bonusPerChip:2,eventWin:2,eventLoss:2,bjBets:[1,2,3],bjAttractionCap:5};
-function chipsReset(){ /* balance carries from pick (reshuffle cost stays paid) */ currentBet=0; chipBuybacks={}; eventDone={}; eventAt={}; eventMemory=[]; bjDone={}; bj=null; drawChips(); }
+function chipsReset(){ /* balance carries from pick (reshuffle cost stays paid) */ currentBet=0; chipBuybacks={}; eventDone={}; eventAt={}; eventMemory=[]; bjDone={}; bj=null; bjConsent=null; drawChips(); }
 function drawChips(){ const el=document.getElementById('chipCount'); if(el) el.textContent=chips; }
 function placeBet(n){ if(n>chips+currentBet) return;
   /* v0.89 escrow: bet chips leave the stack and sit in the center
@@ -1884,9 +1884,46 @@ function answerEvent(id,i){
 function bjRemaining(){ return dateLevel===1?qOrder.length-qIdx:dateLevel===2?l2Order.length-l2Idx:l3Order.length-l3Idx; }
 function maybeBlackjack(){
   if(bjDone[dateLevel]||answeredThisLevel()<1||bjRemaining()<1) return false;
+  if(bjConsent==='no') return false;
   bjDone[dateLevel]=true;
-  showBlackjackBet();
+  if(bjConsent){ showBlackjackBet(); return true; }
+  bjAsk();
   return true;
+}
+/* The date asks first (v1.03, D.L.): blackjack is the player's
+   choice, offered by the date — not dealt at them by the house.
+   Asked once per date: yes goes to the bet, "never learned"
+   gets a one-breath lesson from the date then the bet, and a
+   no is final for the date (later levels don't re-ask) and
+   costs nothing. The hand itself is Cliff's v0.75, untouched. */
+const BJ_ASK_LINES=[
+ "So — tell me. Do you play blackjack? There's a table right here, and I wouldn't mind a hand with you.",
+ "I have to ask: can you play blackjack? One hand, you and me — if you're up for it.",
+ "Do you play, by the way? Blackjack. The Dealer will deal us a hand if you want one."];
+const BJ_NO_LINES=[
+ "Fair enough — honestly, the conversation is the main event anyway.",
+ "Good. Cards are easy. Talking is the real game.",
+ "No cards, then. I like someone who knows what they came for."];
+function bjLogAsk(result){ if(RUN){ RUN.blackjack=RUN.blackjack||[]; RUN.blackjack.push({level:dateLevel,bet:0,result:result}); } }
+function bjAsk(){
+  bjMode(true);
+  document.getElementById('dateSpeechBox').style.display='block';
+  document.getElementById('spkName').textContent=date.name.toUpperCase();
+  document.getElementById('dateSpeech').textContent=bagPick('bjAsk'+date.id, BJ_ASK_LINES);
+  document.getElementById('dateBody').innerHTML='<p class="bjTag">♠ '+date.name.toUpperCase()+' ASKS — BLACKJACK?</p>'+
+   '<div class="bjBtns"><button class="btn small" onclick="bjAskYes()">I PLAY — DEAL ME IN</button>'+
+   '<button class="btn small" onclick="bjAskTeach()">NEVER LEARNED IT</button>'+
+   '<button class="btn small" onclick="bjAskNo()">I’D RATHER JUST TALK</button></div>';
+}
+function bjAskYes(){ bjConsent='play'; bjLogAsk('ask-yes'); showBlackjackBet(); }
+function bjAskTeach(){ bjConsent='teach'; bjLogAsk('ask-teach');
+  document.getElementById('dateSpeech').textContent='Easy to learn: you want a hand close to 21 without going over — and better than the Dealer’s. HIT takes another card, STAND keeps what you have, DOUBLE bets double for exactly one more card. She stands on 17. Beat her hand and you win — I’ll be watching how you call it.';
+  document.getElementById('dateBody').innerHTML='<p class="bjTag">♠ THE BASICS — GOT IT?</p>'+
+   '<div class="bjBtns"><button class="btn small" onclick="showBlackjackBet()">GOT IT — DEAL ME IN</button></div>';
+}
+function bjAskNo(){ bjConsent='no'; bjLogAsk('ask-no');
+  document.getElementById('dateSpeech').textContent=bagPick('bjNo'+date.id, BJ_NO_LINES);
+  document.getElementById('dateBody').innerHTML='<div class="bjBtns"><button class="btn small" onclick="bjMode(false);drawQCards()">CONTINUE</button></div>';
 }
 function bjStyle(){ const v=date&&DATE_VALUES[date.id]; const pref=v?v.pref:'';
   if(['romance','freedom','ambition'].includes(pref)) return 'thrill';
@@ -2416,7 +2453,7 @@ function end(title, txt){ clearSave();
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='1.02';
+const GAME_VERSION='1.03';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

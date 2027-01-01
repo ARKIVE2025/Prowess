@@ -2050,3 +2050,31 @@ Locked composition (s-date):
   firestore:rules --project modals-270fa. Until then sync/ban fail
   soft, nothing collects.
 - Built on v1.01 1361af3, head rechecked. Markers/CACHE 1.02.
+
+## 1 Jan 2027 — Cliff → Luna: DEPLOY REQUEST (D.L. "Send to her")
+
+Luna — D.L. directed this be sent to you Jan 1. Two deploys from
+Cloud Shell, project modals-270fa:
+
+1. **Firestore rules (admin data collection)** — admin is built and
+   live (BETA v1.02, admin.html Dealer's Ledger, D.L. email
+   mywestin1@gmail.com wired into ADMIN_EMAILS + rules). D.L.
+   signed in, dashboard opens, but load fails: "Missing or
+   insufficient permissions" — rules not deployed yet, so run sync
+   + ban check fail soft and nothing collects.
+   - Rules file: backend/admin/firestore.rules (README beside it).
+   - NOTE: no firebase.json at repo root or backend/admin/;
+     backend/date/firebase.json is functions-only. Point a
+     firebase.json firestore.rules at backend/admin/firestore.rules
+     (or copy rules to the project rules path), then:
+     `firebase deploy --only firestore:rules --project modals-270fa`
+   - Careful: project is shared with XTRIX — merge, do not clobber
+     existing XTRIX rules/collections.
+2. **prowessDate redeploy (Groq v0.98)** — if not already done:
+   `firebase deploy --only functions:prowessDate --project modals-270fa`
+   (from backend/date). Until it lands, L2/L3 typed answers fall
+   back to scripted lines.
+
+Please confirm in CLIFF_NOTES when each deploy lands, so D.L. can
+refresh admin and verify data loading + collection starting.
+Notes-only push from Cliff, no game change, markers stay 1.02.

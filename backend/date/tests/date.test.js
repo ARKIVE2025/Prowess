@@ -158,3 +158,120 @@ test("handler: missing key is a clean 503, bad payload a 400", async () => {
   assert.equal(r2.statusCode, 400);
   assert.equal(r2.body.error, "unknown_card");
 });
+
+/* ---- v2: whole cast at Levels 2/3, legacy Level 1 preserved ---- */
+
+const KING_L2 = {
+  cardId: "kenji",
+  level: 2,
+  topic: "What pattern from your past are you done repeating?",
+  playerText: "Chasing people who go quiet instead of saying what they need.",
+  history: [
+    { who: "date", text: "Say it plainly." },
+    { who: "player", text: "I will." }
+  ],
+  attraction: 40
+};
+
+const DOOR_RENDERED =
+  "You told the Dealer you are Christian and faith is central. " +
+  "What does faith look like in your daily life — not just on the holy day?";
+
+test("v2: King persona accepted at Level 2 with date/player history", async () => {
+  const r = validatePayload(KING_L2);
+  assert.equal(r.ok, true);
+  assert.equal(r.value.persona.name, "Kenji");
+  assert.equal(r.value.level, 2);
+
+  const handler = createHandler({
+    getApiKey: () => "test-key",
+    fetchImpl: groqOk({ reply: "Plainly said. I respect that.", delta: 50 })
+  });
+  const res = mockRes();
+  await handler(mockReq(KING_L2), res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.delta, 20); // Level 2 clamp, not the legacy +50
+});
+
+test("v2: Level 2 {door} topic accepted in rendered form, suffix and all", () => {
+  assert.equal(validatePayload({ ...KING_L2, cardId: "grace", topic: DOOR_RENDERED }).ok, true);
+  assert.equal(
+    validatePayload({ ...KING_L2, cardId: "grace", topic: DOOR_RENDERED + " Mine is Christian — I don't hide it." }).ok,
+    true
+  );
+  // The same rendered question is not a Level 3 topic.
+  assert.equal(validatePayload({ ...KING_L2, level: 3, topic: DOOR_RENDERED }).ok, false);
+});
+
+test("v2: Level 3 topics accepted at 3, refused at 2 (and vice versa)", () => {
+  const commitPlain = "I lose my job. Or I get sick. Six hard months where I can't carry my half. Who are you then?";
+  assert.equal(validatePayload({ ...KING_L2, level: 3, topic: commitPlain }).ok, true);
+  assert.equal(validatePayload({ ...KING_L2, level: 2, topic: commitPlain }).ok, false);
+  // {why} template in its rendered form
+  const whyRendered = "You chose me out of five cards. We're solid — and somebody from your past slides back in, interested. What happens?";
+  assert.equal(validatePayload({ ...KING_L2, level: 3, topic: whyRendered }).ok, true);
+  assert.equal(validatePayload({ ...KING_L2, level: 2, topic: whyRendered }).ok, false);
+});
+
+test("v2: per-level clamps — Level 2 -15..+20, Level 3 -20..+20", async () => {
+  async function run(body, delta) {
+    const handler = createHandler({
+      getApiKey: () => "k",
+      fetchImpl: groqOk({ reply: "Noted.", delta })
+    });
+    const res = mockRes();
+    await handler(mockReq(body), res);
+    assert.equal(res.statusCode, 200);
+    return res.body.delta;
+  }
+  assert.equal(await run(KING_L2, 50), 20);
+  assert.equal(await run(KING_L2, -50), -15);
+  assert.equal(await run({ ...KING_L2, level: 3, topic: "Your family loves you — and has opinions about us. Where's the line when they push?" }, 50), 20);
+  assert.equal(await run({ ...KING_L2, level: 3, topic: "Your family loves you — and has opinions about us. Where's the line when they push?" }, -50), -20);
+});
+
+test("v2: Ace cards are refused like unknown cards, on both paths", () => {
+  for (const ace of ["vivienne", "julian"]) {
+    const r = validatePayload({ ...KING_L2, cardId: ace });
+    assert.equal(r.ok, false);
+    assert.equal(r.error, "unknown_card");
+    const legacy = validatePayload({ ...GOOD_BODY, cardId: ace });
+    assert.equal(legacy.ok, false);
+    assert.equal(legacy.error, "unknown_card");
+  }
+});
+
+test("v2: legacy path is Sophia-only; level must be 2 or 3 when sent", () => {
+  // A Level 1 MEET topic is not a Level 2 topic, even for Sophia.
+  assert.equal(validatePayload({ ...GOOD_BODY, level: 2 }).ok, false);
+  // Explicit level 1 / out-of-range levels are refused.
+  assert.equal(validatePayload({ ...GOOD_BODY, level: 1 }).ok, false);
+  assert.equal(validatePayload({ ...GOOD_BODY, level: 4 }).ok, false);
+  // Legacy history values still work on the new path.
+  assert.equal(
+    validatePayload({ ...KING_L2, history: [{ who: "her", text: "Earlier." }, { who: "you", text: "Mm." }] }).ok,
+    true
+  );
+});
+
+test("v2: off-template topics are refused at Levels 2 and 3", () => {
+  assert.equal(validatePayload({ ...KING_L2, topic: "Where do you live?" }).ok, false);
+  assert.equal(validatePayload({ ...KING_L2, level: 3, topic: "Where do you live?" }).ok, false);
+  assert.equal(validatePayload({ ...KING_L2, topic: "What does faith look like in your daily life?" }).ok, false);
+});
+
+test("v2: system prompt is built from the persona, gender included", () => {
+  const { systemPromptFor } = require("../functions/lib/date");
+  const king = validatePayload(KING_L2);
+  const kp = systemPromptFor(king.value);
+  assert.match(kp, /You are Kenji, a man on a date/);
+  assert.match(kp, /woman across the table/);
+  assert.match(kp, /CONNECT/);
+  const queen = validatePayload({ ...KING_L2, cardId: "priya" });
+  const qp = systemPromptFor(queen.value);
+  assert.match(qp, /You are Priya, a woman on a date/);
+  assert.match(qp, /man across the table/);
+  // Legacy path keeps the original Sophia prompt word for word.
+  const legacy = validatePayload(GOOD_BODY);
+  assert.equal(systemPromptFor(legacy.value), require("../functions/lib/date").SYSTEM_PROMPT);
+});

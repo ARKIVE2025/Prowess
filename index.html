@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.97-->
+<!--PROWESS_VERSION:0.98-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -1934,7 +1934,7 @@ function ask(){ _drawTok++; setDateBeat('answer'); const _sc=document.getElement
     document.getElementById('spkName').textContent=date.name.toUpperCase();
     document.getElementById('dateSpeech').textContent='“'+commitQuestionText(Q)+'”';
     currentBet=0; document.getElementById('dateBody').innerHTML = betBarHTML() + shuffle(Q.a.map((x,i)=>[x[0],i])).map(x=>
-      `<button class="ans" onclick="answerCommit(${x[1]})">${x[0]}</button>`).join('');
+      `<button class="ans" onclick="answerCommit(${x[1]})">${x[0]}</button>`).join('') + (aiActive() ? aiBoxHTML() : '');
     return;
   }
   if(dateLevel===2){
@@ -1944,7 +1944,7 @@ function ask(){ _drawTok++; setDateBeat('answer'); const _sc=document.getElement
     document.getElementById('spkName').textContent=date.name.toUpperCase();
     document.getElementById('dateSpeech').textContent='“'+deepQuestionText(Q)+'”';
     currentBet=0; document.getElementById('dateBody').innerHTML = betBarHTML() + shuffle(Q.a.map((x,i)=>[x[0],i])).map(x=>
-      `<button class="ans" onclick="answerDeep(${x[1]})">${x[0]}</button>`).join('');
+      `<button class="ans" onclick="answerDeep(${x[1]})">${x[0]}</button>`).join('') + (aiActive() ? aiBoxHTML() : '');
     return;
   }
   if(qIdx>=qOrder.length){ finish(); return; }
@@ -1953,27 +1953,33 @@ function ask(){ _drawTok++; setDateBeat('answer'); const _sc=document.getElement
   document.getElementById('spkName').textContent=date.name.toUpperCase();
   document.getElementById('dateSpeech').textContent='“'+Q.q+'”';
   currentBet=0; document.getElementById('dateBody').innerHTML = betBarHTML() + shuffle(Q.a.map((t,i)=>[Array.isArray(t)?t[0]:t,i])).map(x=>
-    `<button class="ans" onclick="answer(${x[1]})">${x[0]}</button>`).join('') + (aiActive() ?
-    `<div class="aiBox"><p class="note">…or answer ${date.name} in your own words:</p>`+
-    `<input id="aiText" maxlength="500" autocomplete="off" placeholder="Type your answer…" onkeydown="if(event.key==='Enter')aiSend()">`+
-    `<button class="btn small" id="aiSendBtn" onclick="aiSend()">SEND</button></div>` : '');
+    `<button class="ans" onclick="answer(${x[1]})">${x[0]}</button>`).join('');
 }
-function aiActive(){ return !!PROWESS_AI_URL && !!date && date.id==='sophia' && dateLevel===1; }
+function aiBoxHTML(){
+  return `<div class="aiBox"><p class="note">…or answer ${date.name} in your own words:</p>`+
+    `<input id="aiText" maxlength="500" autocomplete="off" placeholder="Type your answer…" onkeydown="if(event.key==='Enter')aiSend()">`+
+    `<button class="btn small" id="aiSendBtn" onclick="aiSend()">SEND</button></div>`;
+}
+/* Groq conversation: Levels 2/3 only, whole cast except the Aces
+   (their arc is scripted). Level 1 is scripted for everyone. */
+function aiActive(){ return !!PROWESS_AI_URL && !!date && !date.ace && (dateLevel===2 || dateLevel===3); }
 async function aiSend(){
   const inp=document.getElementById('aiText'); if(!inp) return;
   const text=inp.value.trim(); if(!text) { inp.focus(); return; }
-  const Q=qOrder[qIdx];
+  const lvl=dateLevel;
+  const Q = lvl===2 ? DEEP_QUESTIONS[l2Order[l2Idx]] : COMMIT_QUESTIONS[l3Order[l3Idx]];
+  const topic = lvl===2 ? deepQuestionText(Q) : commitQuestionText(Q);
   const btn=document.getElementById('aiSendBtn');
   inp.disabled=true; if(btn){ btn.disabled=true; btn.textContent='…'; }
   const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),6000);
   try{
     const r=await fetch(PROWESS_AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
-      body:JSON.stringify({cardId:date.id, topic:Q.q, playerText:text, history:aiHistory.slice(-6), attraction:attraction})});
+      body:JSON.stringify({cardId:date.id, level:lvl, topic:topic, playerText:text, history:aiHistory.slice(-6), attraction:attraction})});
     if(!r.ok) throw new Error('ai '+r.status);
     const d=await r.json();
     if(!d || typeof d.reply!=='string' || !isFinite(d.delta)) throw new Error('ai shape');
     clearTimeout(to);
-    applyAiResult(text, d.reply, Math.max(-20, Math.min(50, Math.round(d.delta))));
+    if(lvl===2) applyAiDeep(text, d.reply, Math.round(d.delta)); else applyAiCommit(text, d.reply, Math.round(d.delta));
   }catch(e){
     clearTimeout(to);
     ask();
@@ -1981,30 +1987,50 @@ async function aiSend(){
     db.insertAdjacentHTML('afterbegin','<p class="note">The music swallowed that one — pick a line instead:</p>');
   }
 }
-function applyAiResult(playerText, reply, delta){
-  const Q=qOrder[qIdx]; qIdx++;
-  aiHistory.push({who:'her', text:Q.q},{who:'you', text:playerText});
-  if(RUN){ RUN.l1Answers=RUN.l1Answers||[]; RUN.l1Answers.push({id:Q.id,answer:playerText,fit:delta>=25?2:delta<=-10?0:1,ai:true}); RUN.aiExchanges=RUN.aiExchanges||[]; RUN.aiExchanges.push({id:date.id, q:Q.q, said:playerText, reply:reply, delta:delta}); }
-  settleBet(delta>=25?2:delta<=-10?0:1); attraction=Math.max(0, Math.min(100, attraction+delta)); updateMeter();
-  if(delta>=25){
-    correctCount++; reactCue(2,false); dealerCoachVar('lean');
-    say(reply, ()=> afterAnswer(), date.name.toUpperCase());
-  } else if(delta<=-10){
-    glasses--; drawGlasses(); reactCue(0,true); dealerCoachVar('pullGlass');
-    if(glasses<=0 && !bartenderUsed){
-      say(reply, ()=>{ bartenderUsed=true; glasses=1; drawGlasses();
-        say(myGender==='M'
-          ? "Looks like you are having a tough time. You are down to your last glass. I'm going to help you out. You get one more shot. These ladies are looking for Mr. Right and I believe you are him!"
-          : "Looks like you are having a tough time. You are down to your last glass. I'm going to help you out. You get one more shot. These gentlemen are looking for Ms. Right and I believe you are her!",
-          ()=> afterAnswer(), 'THE BARTENDER'); }, date.name.toUpperCase());
-    } else if(glasses<=0){
-      say(reply, ()=>optOut(), date.name.toUpperCase());
-    } else {
-      say(reply, ()=> afterAnswer(), date.name.toUpperCase());
-    }
+function applyAiDeep(playerText, reply, delta){
+  const Q=DEEP_QUESTIONS[l2Order[l2Idx]]; l2Idx++; l2Answered++;
+  const tier = delta>=10 ? 2 : (delta<=-8 ? 0 : 1);
+  aiHistory.push({who:'date', text:deepQuestionText(Q)},{who:'player', text:playerText});
+  if(RUN){ RUN.l2Answers=RUN.l2Answers||[]; RUN.l2Answers.push({q:Q.id,answer:playerText,score:tier,ai:true}); RUN.aiExchanges=RUN.aiExchanges||[]; RUN.aiExchanges.push({id:date.id, level:2, q:Q.id, said:playerText, reply:reply, delta:delta}); }
+  settleBet(tier);
+  if(tier===2) l2Correct++;
+  attraction=Math.max(0, Math.min(100, attraction+delta));
+  if(tier===0){ glasses--; drawGlasses(); }
+  updateMeter(); reactCue(tier, tier===0);
+  const line=reply+dateFlavor(tier, tier===0);
+  dealerCoachVar(tier===2?'lean':tier===1?'ok':'pullGlass');
+  if(glasses<=0 && !bartenderUsed){
+    bartenderUsed=true; glasses=1; drawGlasses();
+    say(line+" The bartender slides you one last glass. \"One more shot. Make it count.\"", ()=> afterAnswer(), date.name.toUpperCase());
+  } else if(glasses<=0){
+    say(line, ()=> optOut(), date.name.toUpperCase());
+  } else if(l2Answered===2 && l2Idx<l2Order.length){
+    say(line, ()=> say(transitionLine('halfway2'), ()=> afterAnswer(), 'THE DEALER'), date.name.toUpperCase());
   } else {
-    reactCue(1,false); dealerCoachVar('ok');
-    say(reply, ()=> afterAnswer(), date.name.toUpperCase());
+    say(line, ()=> afterAnswer(), date.name.toUpperCase());
+  }
+}
+function applyAiCommit(playerText, reply, delta){
+  const Q=COMMIT_QUESTIONS[l3Order[l3Idx]]; l3Idx++; l3Answered++;
+  const tier = delta>=10 ? 2 : (delta<=-10 ? 0 : 1);
+  aiHistory.push({who:'date', text:commitQuestionText(Q)},{who:'player', text:playerText});
+  if(RUN){ RUN.l3Answers=RUN.l3Answers||[]; RUN.l3Answers.push({q:Q.id,answer:playerText,score:tier,ai:true}); RUN.aiExchanges=RUN.aiExchanges||[]; RUN.aiExchanges.push({id:date.id, level:3, q:Q.id, said:playerText, reply:reply, delta:delta}); }
+  settleBet(tier);
+  if(tier===2) l3Correct++;
+  attraction=Math.max(0, Math.min(100, attraction+delta));
+  if(tier===0){ glasses--; drawGlasses(); }
+  updateMeter(); reactCue(tier, tier===0);
+  const line=reply+dateFlavor(tier, tier===0);
+  dealerCoachVar(tier===2?'lean':tier===1?'ok':'pullGlass');
+  if(glasses<=0 && !bartenderUsed){
+    bartenderUsed=true; glasses=1; drawGlasses();
+    say(line+" The bartender slides you one last glass. \"One more shot. Make it count.\"", ()=> afterAnswer(), date.name.toUpperCase());
+  } else if(glasses<=0){
+    say(line, ()=> optOut(), date.name.toUpperCase());
+  } else if(l3Answered===2 && l3Idx<l3Order.length){
+    say(line, ()=> say(transitionLine('halfway3'), ()=> afterAnswer(), 'THE DEALER'), date.name.toUpperCase());
+  } else {
+    say(line, ()=> afterAnswer(), date.name.toUpperCase());
   }
 }
 function afterAnswer(nextFn){
@@ -2271,7 +2297,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.97';
+const GAME_VERSION='0.98';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

@@ -1945,3 +1945,51 @@ Locked composition (s-date):
 - Tests 10/10 (2 new: emoji strip, retry-then-succeed;
   1 updated: the old reject-emoji expectation).
 - Needs the same one-command redeploy of prowessDate.
+
+## 1 Jan 2027 — Luna: v0.98 Groq moves to CONNECT/COMMIT, whole cast
+
+- D.L. direction: the free-text conversation feature
+  belongs at Level 2 and on, not Level 1 — and wire it
+  for the entire cast. Sophia's Level 1 proof closed
+  first (his in-game verdict: "sounds like her", +20%).
+- GAME: the "your own words" box now renders under the
+  scripted answers at Levels 2/3 for every date EXCEPT
+  the Aces (aiActive: level 2/3 + !date.ace). It is out
+  of Level 1 — MEET is scripted for everyone again.
+  Faith-test questions never show it (askFaith path).
+  applyAiDeep/applyAiCommit mirror answerDeep/
+  answerCommit exactly (settleBet, reactCue, Dealer
+  coach, halfway lines, bartender save, walk-out); the
+  AI delta replaces the fixed tier points inside each
+  level's band, tier derives from delta (L2: >=10 lean,
+  <=-8 pull+glass; L3: >=10 lean, <=-10 pull+glass).
+  Her spoken line is the AI reply + dateFlavor — no
+  scripted tail stacked on top. History carries across
+  levels in one conversation ('date'/'player' tags;
+  backend still accepts 'her'/'you'). RUN logs AI
+  answers with ai:true + RUN.aiExchanges per level.
+  Date-screen UI LOCK composition untouched — the box
+  sits in the answer area only, as before.
+- BACKEND (prowessDate v2): PERSONAS for all 40 dates
+  (card data + voice/rewards/cools from the rollout
+  brief; Aces absent — refused as unknown_card). Prompt
+  builds per persona (name/profile/faith/openness/
+  voice, gender-aware). Payload gains level: 2 = DEEP
+  topics, 3 = COMMIT topics, validated against the
+  game's rendered question text ({door}/{why} markers
+  tail-matched, known callback suffixes handled,
+  cross-level refused). Clamps: L2 -15..+20, L3
+  -20..+20. Legacy path preserved byte-for-byte in
+  behavior: no level field = Sophia Level 1 as before,
+  so the live v0.97 game keeps working until this
+  ships. Tests 18/18.
+- Verified locally end to end (real backend handler
+  over HTTP + headless game): Sophia organic run
+  MEET->CONNECT->COMMIT with AI answers at both levels
+  (delta applied, tier counted, glass lost on a pull,
+  bartender save fired), Kenji (King) at L2, Ace shows
+  no box, no box at L1. Needs the prowessDate redeploy
+  (same one-command Cloud Shell deploy) — until it
+  lands, L2/L3 typed answers fall back to scripted
+  lines gracefully.
+- Built on e7b0c18, head gated. Markers/CACHE 0.98.

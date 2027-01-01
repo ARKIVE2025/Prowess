@@ -1809,3 +1809,20 @@ Locked composition (s-date):
   noted line, first-question goodTxt. Dealer lines still name
   the date (she is talking about them).
 - Markers/CACHE 0.92.
+
+## 1 Jan 2027 — Cliff: v0.93 opt-out button flow, no dead buttons (D.L.)
+- D.L. correction: SKIP/cards were fine (he had scrolled); real fault
+  was HEAR THEM OUT FIRST always greyed out — it was the CONTINUE
+  button disabled until EVERY opt-out exchange finished, so after
+  reviewing cards SKIP was still the only way forward. Too many buttons.
+- Redesign: before anyone is heard, HEAR THEM OUT FIRST is ENABLED
+  (flips all cards, opens first talk) with SKIP under it and BACK
+  small. Tapping/hearing even one card (or pressing HEAR) removes
+  SKIP and the primary becomes CONTINUE — TO THE TABLE. No greyed
+  dead button on this screen; flipped cards stay tappable to talk.
+- Choice data preserved accurate: heard = reviewed/exchanged cards,
+  skipped = never reviewed, logged on either exit (continue or skip).
+- Door-flow audit: reshuffle no longer shows a disabled grey button
+  when used/unaffordable — note text explains instead. Bet chips
+  above balance stay disabled (unaffordable option, not a dead path).
+- Markers/CACHE 0.93.

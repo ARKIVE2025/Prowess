@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.92-->
+<!--PROWESS_VERSION:0.93-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -137,7 +137,8 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #outTalkDone{width:100%;margin-top:12px}
 #outDeck .dcard{transition:filter .8s ease,opacity .8s ease}
 #outDeck .dcard.gone{filter:grayscale(.75) brightness(.55);opacity:.75}
-#outContinue[disabled]{opacity:.45;pointer-events:none}
+.btn.ghost{font-size:15px;padding:12px 18px;background:linear-gradient(180deg,#241016,#140a10)}
+#outDeck .dcard.out{pointer-events:auto} /* flipped opt-out cards stay tappable to talk */
 #muteBtn.on{display:flex}
 #updBar{position:absolute;top:0;left:0;right:0;z-index:20;display:none;background:linear-gradient(180deg,#7a1020,#4d0a14);border-bottom:2px solid #ffd98a;color:#ffe9bd;text-align:center;padding:10px 12px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 #updBar.on{display:block}
@@ -647,10 +648,10 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <p id="outTalkResp"></p>
     <button class="btn" id="outTalkDone" style="display:none" onclick="closeOutTalk()">LET THEM GO</button>
   </div>
-  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px">
+  <div style="display:flex;flex-direction:column;align-items:center;margin-top:20px">
+    <button class="btn" id="outContinue" onclick="outPrimary()">HEAR THEM OUT FIRST</button>
+    <button class="btn ghost" id="outSkip" onclick="skipOut()">SKIP — DON'T HEAR THEM OUT</button>
     <button class="btn backBtn" onclick="backFromOut()">← BACK</button>
-    <button class="btn" id="outContinue" onclick="nextLife()">CONTINUE</button>
-    <button class="btn" id="outSkip" onclick="skipOut()">SKIP — DON'T HEAR THEM OUT</button>
   </div>
 </section>
 
@@ -1169,7 +1170,7 @@ function answerLife(tag){
   if(tag && tag.indexOf('faith:')===0){ nextLife(); return; }
   if(pendingOut.length){
     document.getElementById('outTitle').textContent = pendingOut.length+" date(s) opted out!";
-    pendingOut.forEach(c=>{ c._xchg=null; });
+    pendingOut.forEach(c=>{ c._xchg=null; c._heard=false; });
     const outTag = (tag && tag.indexOf('central:')===0) ? 'faithSame' : tag;
     document.getElementById('outDeck').innerHTML = pendingOut.map((c,i)=>`
       <div class="cwrap"><div class="dcard${c.new?' nc':''}" style="animation-delay:${i*0.12}s" onclick="flipOut(this,${i})">
@@ -1177,7 +1178,7 @@ function answerLife(tag){
         <div class="back"><img src="${window.PROWESS_ASSETS.a4}"><p>“${c._outQuote||OUT_QUOTES[outTag][c.dates]}”</p><p class="outTag">OPTED OUT</p></div>
       </div><div class="cap">${c.name}</div></div>`).join('') + '<p class="note" style="width:100%">Tap a card to hear them out — or skip and keep moving</p>';
     document.getElementById('outTalk').style.display='none';
-    const oc=document.getElementById('outContinue'); oc.disabled=true; oc.textContent='HEAR THEM OUT FIRST';
+    renderOutButtons();
     go('s-out');
   } else nextLife();
 }
@@ -1207,10 +1208,13 @@ function dealPick(reshuffle){
 }
 function renderReshuffle(){
   const el=document.getElementById('reshuffleBox'); if(!el) return;
-  const cost=3, dis=reshuffleUsed||chips<cost;
-  el.innerHTML='<button class="btn small" id="reshuffleBtn" '+(dis?'disabled':'')+' onclick="reshufflePick()">'+
-    (reshuffleUsed?'RESHUFFLE USED':'♠ SHUFFLE AGAIN — '+cost+' CHIPS')+'</button>'+
-    '<p class="note">🪙 '+chips+' chips · one reshuffle per night</p>';
+  const cost=3;
+  el.innerHTML=(reshuffleUsed
+    ? '<p class="note">🪙 '+chips+' chips · reshuffle used — this hand stands</p>'
+    : chips<cost
+      ? '<p class="note">🪙 '+chips+' chips · reshuffle needs '+cost+' chips</p>'
+      : '<button class="btn small" id="reshuffleBtn" onclick="reshufflePick()">♠ SHUFFLE AGAIN — '+cost+' CHIPS</button>'+
+        '<p class="note">🪙 '+chips+' chips · one reshuffle per night</p>');
 }
 function reshufflePick(){
   const cost=3;
@@ -1881,7 +1885,9 @@ const OUT_REPLIES = [ ['promise',"I can change — just give me a chance."], ['s
 let outTalkCard=null, outTalkEl=null;
 function flipOut(el,i){
   el.classList.add('out');
-  const c=pendingOut[i]; if(!c || c._xchg==='done') return;
+  const c=pendingOut[i]; if(!c) return;
+  c._heard=true; renderOutButtons();
+  if(c._xchg==='done') return;
   outTalkCard=c; outTalkEl=el;
   const t=document.getElementById('outTalk');
   document.getElementById('outTalkLine').innerHTML = "<b style='font-style:normal;color:#ffb46b'>"+c.name.toUpperCase()+":</b> “"+(c._outQuote||'')+"”";
@@ -1903,21 +1909,44 @@ function pickReply(tone){
   resp.innerHTML = "<b style='font-style:normal;color:#ffb46b'>"+c.name.toUpperCase()+":</b> “"+R[tone]+"”";
   resp.style.display='block';
   document.getElementById('outTalkDone').style.display='block';
+  renderOutButtons();
 }
 function closeOutTalk(){
   document.getElementById('outTalk').style.display='none';
   if(outTalkEl) outTalkEl.classList.add('gone');
   outTalkCard=null; outTalkEl=null;
-  if(pendingOut.every(c=>c._xchg==='done')){
-    const oc=document.getElementById('outContinue'); oc.disabled=false; oc.textContent='CONTINUE';
-  }
+  renderOutButtons();
 }
-function skipOut(){
-  const heard=pendingOut.filter(c=>c._xchg==='done').map(c=>c.id);
-  const skipped=pendingOut.filter(c=>c._xchg!=='done').map(c=>c.id);
+/* Opt-out buttons (D.L. Jan 1): no greyed dead button, fewer buttons.
+   Before anyone is heard: HEAR THEM OUT FIRST (enabled) + SKIP under it.
+   Once the player hears/reviews even one card, SKIP disappears and the
+   primary becomes CONTINUE — TO THE TABLE. BACK stays small. */
+function outHeardAny(){ return pendingOut.some(c=>c._heard||c._xchg==='done'); }
+function renderOutButtons(){
+  const oc=document.getElementById('outContinue'), sk=document.getElementById('outSkip');
+  if(!oc||!sk) return;
+  oc.disabled=false;
+  if(outHeardAny()){ oc.textContent='CONTINUE — TO THE TABLE'; sk.style.display='none'; }
+  else { oc.textContent='HEAR THEM OUT FIRST'; sk.style.display='block'; }
+}
+function outPrimary(){ if(outHeardAny()) continueOut(); else hearThemOut(); }
+function hearThemOut(){
+  pendingOut.forEach(c=>{ c._heard=true; });
+  document.querySelectorAll('#outDeck .dcard').forEach(el=>el.classList.add('out'));
+  renderOutButtons();
+  const first=pendingOut.findIndex(c=>c._xchg!=='done');
+  if(first>=0){ const el=document.querySelectorAll('#outDeck .dcard')[first]; if(el) flipOut(el,first); }
+}
+function logOutExit(){
+  const heard=pendingOut.filter(c=>c._heard||c._xchg==='done').map(c=>c.id);
+  const skipped=pendingOut.filter(c=>!(c._heard||c._xchg==='done')).map(c=>c.id);
   if(RUN){ RUN.outSkips=RUN.outSkips||[]; RUN.outSkips.push({heard:heard, skipped:skipped, q:lifeIdx}); }
   document.getElementById('outTalk').style.display='none';
   outTalkCard=null; outTalkEl=null;
+}
+function continueOut(){ logOutExit(); nextLife(); }
+function skipOut(){
+  logOutExit();
   nextLife();
   document.getElementById('dealerLine').textContent="Fair enough. Not every goodbye needs a speech — keep your eyes on who's still at the table.";
 }
@@ -1961,7 +1990,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.92';
+const GAME_VERSION='0.93';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

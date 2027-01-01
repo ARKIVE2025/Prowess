@@ -1797,3 +1797,15 @@ Locked composition (s-date):
   double, ok pushes bet back, pull-back forfeits; blackjack /
   event / buyback / reshuffle transactions all update the pill.
 - Markers/CACHE 0.91.
+
+## 1 Jan 2027 — Cliff: v0.92 reaction pill off card, voice fix (D.L.)
+- D.L. screenshot: "10 CHIPS" pill sat on Emily date card top on
+  reaction screen. Removed reaction chips pill entirely — HUD
+  number pill is enough, no overlap on date card any screen.
+- Emily bubble third-person ("Emily nods"): date bubble is the
+  date speaking, so reaction flavor is now first-person stage
+  direction (*leans in*, *pulls back — a glass is gone*) across
+  dateFlavor, table-event reactions, blackjack reaction, AI
+  noted line, first-question goodTxt. Dealer lines still name
+  the date (she is talking about them).
+- Markers/CACHE 0.92.

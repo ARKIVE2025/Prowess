@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.96-->
+<!--PROWESS_VERSION:0.97-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -1585,6 +1585,14 @@ function placeBet(n){ if(n>chips+currentBet) return;
      increasing — win must credit on top of the escrowed bet). */
   chips+=currentBet-n; currentBet=n; drawChips();
   CHIP_RULES.bets.forEach(b=>{ const el=document.getElementById('bet'+b); if(el){ el.classList.toggle('sel',b===n); el.disabled=b>chips+currentBet; } }); }
+/* v0.97 ROOT CAUSE answers not popping: betBarHTML() was called by
+   ask()/askFaith() but never defined (lost in chip-graphics revert),
+   so ask() threw after showing the question and answers never
+   rendered. Restored plain bet bar: 0/1/3, escrow via placeBet. */
+function betBarHTML(){
+  return '<div class="betBar"><span class="note">Bet on your read:</span>'+
+    CHIP_RULES.bets.map(n=>`<button class="betBtn${n===currentBet?' sel':''}" id="bet${n}" ${n>chips+currentBet?'disabled':''} onclick="placeBet(${n})" aria-label="Bet ${n} chips">${n}</button>`).join('')+'</div>';
+}
 function settleBet(score){
   const bet=currentBet; currentBet=0; if(!bet){ drawChips(); return; }
   /* Escrowed bet settles: lean-in pays double back (net +bet),
@@ -1905,8 +1913,18 @@ function drawQCards(){ setDateBeat('draw');
   const buy=(glasses<3&&glasses>0&&chips>=CHIP_RULES.buybackCost&&!chipBuybacks[dateLevel])?`<button class="btn small" onclick="buyGlass()">🪙 ${CHIP_RULES.buybackCost} CHIPS — BUY BACK A GLASS</button>`:'';
   document.getElementById('dateBody').innerHTML='<p class="note">👆 '+(faithDue()?'Faith card — tap a card, your answers pop up':commit?'Tap a card — Level 3 · COMMIT answers pop up':deep?'Tap a card — Level 2 · CONNECT answers pop up':'Tap a card — your answers pop up')+'</p><div class="qcards">'+
     [0,1,2].map(i=>`<div class="qcard${commit?' commit':deep?' deep':''}" role="button" tabindex="0" aria-label="Draw a question card" onclick="ask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ask();}"></div>`).join('')+'</div>'+buy;
+  /* v0.97 failsafe (D.L. answers still not popping): if the tap is
+     missed/blocked, answers render automatically after 600ms. Token
+     guards against firing after the beat changed (event/blackjack/
+     reaction/end all replace dateBody or clear via ask). */
+  const tok=++_drawTok;
+  setTimeout(()=>{ if(tok!==_drawTok) return;
+    const db=document.getElementById('dateBody');
+    if(db && db.querySelector('.qcard') && !db.querySelector('.ans')) ask();
+  },600);
 }
-function ask(){ setDateBeat('answer'); const _sc=document.getElementById('s-date'); if(_sc) _sc.scrollTop=0; window.scrollTo(0,0);
+let _drawTok=0;
+function ask(){ _drawTok++; setDateBeat('answer'); const _sc=document.getElementById('s-date'); if(_sc) _sc.scrollTop=0; window.scrollTo(0,0);
   if(faithDue()){ askFaith(); return; }
   dealerCoachVar('ask');
   if(dateLevel===3){
@@ -2253,7 +2271,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.96';
+const GAME_VERSION='0.97';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

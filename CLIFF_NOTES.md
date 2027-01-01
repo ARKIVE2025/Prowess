@@ -1892,3 +1892,19 @@ Locked composition (s-date):
   Groq Sophia + fallback, music pause/resume, share OG meta,
   manifest/icons 200, SW precache. No other broken feature found.
 - Markers/CACHE 0.96.
+
+## 1 Jan 2027 — Cliff: BETA v0.97 answers ROOT CAUSE (D.L.)
+- D.L.: answers still not popping v0.96. Reproduced in jsdom DOM
+  harness (guest state -> startDate jasmine -> draw -> tap card):
+  question showed, answers 0, console ReferenceError:
+  betBarHTML is not defined. ask()/askFaith() called betBarHTML()
+  4 places but function was never defined (lost in v0.91 chip
+  graphics revert) — ask threw after speech, before answers.
+  v0.96 sim audit missed it; DOM harness caught it.
+- Fix: restored betBarHTML() plain 0/1/3 bet bar (placeBet escrow,
+  ids bet0/bet1/bet3). Failsafe: drawQCards auto-asks after 600ms
+  if tap missed/blocked (token-guarded, tap still works).
+- DOM verified: tap immediate 4 answers; no-tap auto 4; L2 3;
+  L3 3; faith 3; bet buttons 3; zero console errors. Syntax 7
+  inline scripts + sw OK.
+- Markers/CACHE 0.97.

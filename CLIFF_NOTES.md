@@ -2099,3 +2099,24 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
   Play line 6 updated to match. Verified headless: all
   three paths land on the right screen, consent holds.
 - Built on 3125431, head gated. Markers/CACHE 1.03.
+
+## 1 Jan 2027 — Luna: v1.04 faith questions keep their secret (D.L.)
+
+- D.L.: the player must not know the intent of the faith
+  questioning. Three tells removed:
+  - The Dealer's CONNECT announcement no longer says the
+    date "will test whether it is real to you or just a
+    label", gives no question count and no miss-two
+    dealbreaker. Now: you share a faith, it "has a way of
+    coming up all on its own. Answer from the heart."
+  - How to Play said the same mechanics out loud — now
+    only that shared faith "will come up in conversation,
+    the way it does between people who take it seriously."
+  - The after-the-third-question line no longer says
+    "You passed my faith test — X of 3"; she now says she
+    believes what he claimed at the door.
+- The test itself is unchanged (3 woven questions,
+  miss 2 = FAITH ending, teaching on a miss, +5 trust
+  on a pass). The end-of-night Report still names the
+  outcome after the fact — debrief, not a hint.
+- Built on af3a701 (v1.03), head gated. Markers 1.04.

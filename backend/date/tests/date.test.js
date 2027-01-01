@@ -61,14 +61,36 @@ test("validatePayload rejects unknown cards, bad topics, extra fields, long text
   assert.equal(validatePayload({ ...GOOD_BODY, history: [{ who: "dealer", text: "hi" }] }).ok, false);
 });
 
-test("validateReply parses JSON, clamps delta, rejects emoji and junk", () => {
+test("validateReply strips emoji instead of rejecting the reply", () => {
+  const out = validateReply('{"reply":"I love that answer 🔥 truly.","delta":30}');
+  assert.equal(out.reply, "I love that answer truly.");
+  assert.equal(out.delta, 30);
+  assert.equal(validateReply('{"reply":"🔥🔥","delta":30}'), null);
+});
+
+test("handler retries once on a bad reply, then succeeds", async () => {
+  let calls = 0;
+  const flaky = async () => {
+    calls++;
+    if (calls === 1) return { ok: true, status: 200, text: async () => "", json: async () => ({ choices: [{ message: { content: "not json at all" } }] }) };
+    return { ok: true, status: 200, text: async () => "", json: async () => ({ choices: [{ message: { content: JSON.stringify({ reply: "Second try worked.", delta: 22 }) } }] }) };
+  };
+  const handler = createHandler({ getApiKey: () => "k", fetchImpl: flaky });
+  const res = mockRes();
+  await handler(mockReq(GOOD_BODY), res);
+  assert.equal(calls, 2);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.reply, "Second try worked.");
+});
+
+test("validateReply parses JSON, clamps delta, rejects junk", () => {
   assert.deepEqual(
     validateReply('{"reply":"I love that answer.","delta":44}'),
     { reply: "I love that answer.", delta: 44 }
   );
   assert.equal(validateReply('{"reply":"Wow.","delta":999}').delta, 50);
   assert.equal(validateReply('{"reply":"No.","delta":-999}').delta, -20);
-  assert.equal(validateReply('{"reply":"Great 😍","delta":10}'), null);
+  assert.deepEqual(validateReply('{"reply":"Great 😍","delta":10}'), { reply: "Great", delta: 10 });
   assert.equal(validateReply("not json at all"), null);
   assert.equal(validateReply('{"delta":10}'), null);
   const wrapped = validateReply('Sure! {"reply":"Fenced but parseable.","delta":5} done');

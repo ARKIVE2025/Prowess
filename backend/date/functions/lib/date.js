@@ -131,7 +131,13 @@ function validateReply(raw) {
   if (!isPlainObject(obj)) return null;
   if (typeof obj.reply !== "string") return null;
   let reply = obj.reply.trim().replace(/\s+/g, " ");
-  if (!reply || EMOJI_RE.test(reply)) return null;
+  if (!reply) return null;
+  /* Emoji in a reply used to burn the whole call. Strip them instead —
+     the visible result (clean text) is the same. */
+  if (EMOJI_RE.test(reply)) {
+    reply = reply.replace(new RegExp(EMOJI_RE.source, "gu"), "").replace(/\s+/g, " ").trim();
+    if (!reply) return null;
+  }
   if (reply.length > REPLY_MAX) {
     const cut = reply.slice(0, REPLY_MAX);
     const lastEnd = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
@@ -237,52 +243,62 @@ function createHandler({ getApiKey, fetchImpl = fetch, rateLimiter = createRateL
     if (typeof apiKey === "string") apiKey = apiKey.trim();
     if (!apiKey) return sendJson(res, 503, { error: "date_unavailable" });
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const upstream = await fetchImpl(GROQ_URL, {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          "Authorization": `Bearer ${apiKey}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            { role: "user", content: userPrompt(checked.value) }
-          ],
-          reasoning_effort: "low",
-          include_reasoning: false,
-          temperature: 0.8,
-          max_completion_tokens: 300
-        })
-      });
-      if (!upstream.ok) {
-        let detail = "";
-        try { detail = (await upstream.text()).slice(0, 300); } catch {}
-        console.error("groq_upstream_error", upstream.status, detail);
-        // Diagnostic detail stays in server logs only; clients get a code.
-        return sendJson(res, upstream.status === 429 ? 429 : 502, {
-          error: upstream.status === 429 ? "rate_limited" : "date_unavailable"
+    /* One retry on a transient upstream failure or an unusable reply —
+       the model occasionally returns an empty or malformed completion.
+       A 429 is NOT retried: it is a real rate limit, reported as-is. */
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const upstream = await fetchImpl(GROQ_URL, {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Authorization": `Bearer ${apiKey}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: [
+              { role: "system", content: SYSTEM_PROMPT },
+              { role: "user", content: userPrompt(checked.value) }
+            ],
+            reasoning_effort: "low",
+            include_reasoning: false,
+            temperature: 0.8,
+            max_completion_tokens: 300
+          })
         });
+        if (!upstream.ok) {
+          let detail = "";
+          try { detail = (await upstream.text()).slice(0, 300); } catch {}
+          console.error("groq_upstream_error", upstream.status, detail);
+          // Diagnostic detail stays in server logs only; clients get a code.
+          if (upstream.status === 429) {
+            return sendJson(res, 429, { error: "rate_limited" });
+          }
+          lastErr = new Error("upstream " + upstream.status);
+          continue;
+        }
+        const data = await upstream.json();
+        const raw = data && data.choices && data.choices[0] &&
+          data.choices[0].message && data.choices[0].message.content;
+        const out = validateReply(raw);
+        if (!out) {
+          console.error("groq_bad_reply", JSON.stringify(raw || "").slice(0, 200));
+          lastErr = new Error("bad_reply");
+          continue;
+        }
+        return sendJson(res, 200, out);
+      } catch (err) {
+        console.error("groq_fetch_error", err && err.name, err && err.message);
+        lastErr = err;
+      } finally {
+        clearTimeout(timer);
       }
-      const data = await upstream.json();
-      const raw = data && data.choices && data.choices[0] &&
-        data.choices[0].message && data.choices[0].message.content;
-      const out = validateReply(raw);
-      if (!out) {
-        console.error("groq_bad_reply", JSON.stringify(raw || "").slice(0, 200));
-        return sendJson(res, 502, { error: "date_unavailable" });
-      }
-      return sendJson(res, 200, out);
-    } catch (err) {
-      console.error("groq_fetch_error", err && err.name, err && err.message);
-      return sendJson(res, 502, { error: "date_unavailable" });
-    } finally {
-      clearTimeout(timer);
     }
+    return sendJson(res, 502, { error: "date_unavailable" });
   };
 }
 

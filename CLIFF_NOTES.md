@@ -1927,3 +1927,21 @@ Locked composition (s-date):
 - Needs one redeploy from Cloud Shell:
   firebase deploy --only functions:prowessDate
   --project modals-270fa (from backend/date).
+
+## 1 Jan 2027 — Luna: backend hardening — retry + emoji strip
+
+- Post-deploy smoke tests: Sophia's opener + pool
+  questions now accepted (real replies returned), but
+  roughly 2 in 5 calls still failed upstream — including
+  on her original question, so it predates the topic fix.
+  Two causes covered: the model sometimes returns an
+  unusable completion, and any emoji in a reply burned
+  the whole call.
+- Hardening (backend-only): the handler retries ONCE on
+  an upstream error or unusable reply (a 429 is still
+  reported as-is, never retried), and validateReply now
+  strips emoji from a reply instead of rejecting it
+  (emoji-only replies still rejected).
+- Tests 10/10 (2 new: emoji strip, retry-then-succeed;
+  1 updated: the old reject-emoji expectation).
+- Needs the same one-command redeploy of prowessDate.

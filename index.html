@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.90-->
+<!--PROWESS_VERSION:0.91-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -519,25 +519,12 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-date .meter{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 #s-date .meter .bar{flex:1 0 100%}
 #s-date #mPct{float:none;margin-left:auto}
-.chipBox{display:inline-flex;align-items:center;gap:7px}
-.chipStack{position:relative;display:inline-block;width:30px;height:24px;flex:none}
-.chipStack i{position:absolute;left:50%;width:26px;height:9px;margin-left:-13px;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#e33 0 55%,#8f0f18 56% 100%);border:2px dashed #fff3d6;box-sizing:border-box;box-shadow:0 2px 3px rgba(0,0,0,.55);transition:bottom .25s ease}
-.chipStack i:nth-child(even){background:radial-gradient(ellipse at 50% 35%,#2b4acb 0 55%,#16265e 56% 100%)}
-.chipFloat{position:absolute;right:-6px;top:-14px;color:#ffd98a;font-weight:800;font-size:13px;animation:chipFloat 1.4s ease forwards;pointer-events:none;text-shadow:0 2px 6px #000}
-.chipFloat.neg{color:#ff9d9d}
-@keyframes chipFloat{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
-.chipBox{position:relative}
-.chipBox.pop{animation:chipPop .35s ease}
-@keyframes chipPop{40%{transform:scale(1.14)}}
-.betStack{display:inline-flex;align-items:flex-end;min-width:34px;justify-content:center}
-.betStack .chipStack{height:30px}
 #s-date.answering .ans{width:min(74vw,540px);margin-left:10px;margin-right:auto}
 #s-date.answering .betBar{justify-content:flex-start;padding-left:12px}
 #s-date.answering #tableCard{right:3%;bottom:26vh;width:min(19vw,80px);z-index:5}
 #s-date.answering #pmShield{left:10px;bottom:auto;top:132px;width:46px;z-index:5}
 #s-date.answering .aiBox{width:min(74vw,540px);margin-left:10px}
 @media(min-width:900px){#s-date.answering .ans{margin-left:8%}#s-date.answering .betBar{padding-left:8%}#s-date.answering #tableCard{right:10%;width:96px}#s-date.answering #pmShield{left:8%;top:150px;width:56px}}
-@media(prefers-reduced-motion:reduce){.chipFloat,.chipBox.pop{animation:none}.chipStack i{transition:none}}
 </style></head>
 <body>
 <div id="app">
@@ -683,7 +670,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <section class="screen" id="s-date">
   <div class="hud">
     <div class="meter">ATTRACTION <span id="mPct">0%</span><div class="bar"><div class="fill" id="mFill"></div></div></div>
-    <div class="levelTag" id="levelTag">LEVEL 1 · MEET</div><div class="chipBox" id="chipBox"><span class="chipStack" id="chipStack" aria-hidden="true"></span><span id="chipCount">10</span></div>
+    <div class="levelTag" id="levelTag">LEVEL 1 · MEET</div><div class="chipBox" id="chipBox">🪙 <span id="chipCount">10</span></div>
     <div class="glassBox">GLASSES <span id="glassCount">3/3</span><div class="glasses" id="glasses"></div></div>
   </div>
   <img class="liveDealer" data-asset="dealerPose" alt="The Dealer hosts your date">
@@ -1224,7 +1211,7 @@ function renderReshuffle(){
   const cost=3, dis=reshuffleUsed||chips<cost;
   el.innerHTML='<button class="btn small" id="reshuffleBtn" '+(dis?'disabled':'')+' onclick="reshufflePick()">'+
     (reshuffleUsed?'RESHUFFLE USED':'♠ SHUFFLE AGAIN — '+cost+' CHIPS')+'</button>'+
-    '<p class="note"><span class="chipStack">'+chipStackHTML(chips)+'</span> '+chips+' chips · one reshuffle per night</p>';
+    '<p class="note">🪙 '+chips+' chips · one reshuffle per night</p>';
 }
 function reshufflePick(){
   const cost=3;
@@ -1331,17 +1318,7 @@ function clinkSound(score){
    plan later; do not hardcode amounts elsewhere. */
 const CHIP_RULES={start:10,bets:[0,1,3],buybackCost:5,bonusPerChip:2,eventWin:2,eventLoss:2,bjBets:[1,2,3],bjAttractionCap:5};
 function chipsReset(){ /* balance carries from pick (reshuffle cost stays paid) */ currentBet=0; chipBuybacks={}; eventDone={}; eventAt={}; eventMemory=[]; bjDone={}; bj=null; drawChips(); }
-function chipStackHTML(n){ const discs=Math.max(0,Math.min(10,n)); let h=''; for(let i=0;i<discs;i++) h+='<i style="bottom:'+(i*2)+'px"></i>'; return h; }
-function drawChips(delta){ const el=document.getElementById('chipCount'); if(el) el.textContent=chips;
-  const st=document.getElementById('chipStack'); if(st) st.innerHTML=chipStackHTML(chips);
-  const bs=document.getElementById('betStack'); if(bs) bs.innerHTML='<span class="chipStack">'+chipStackHTML(currentBet)+'</span>';
-  if(delta){ const box=document.getElementById('chipBox'); if(box){ box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
-    const f=document.createElement('span'); f.className='chipFloat'+(delta<0?' neg':''); f.textContent=(delta>0?'+':'')+delta; box.appendChild(f); setTimeout(()=>f.remove(),1500); } } }
-function betBarHTML(){
-  return '<div class="betBar"><span class="note">Bet on your read:</span>'+CHIP_RULES.bets.map(n=>
-    `<button class="betBtn${n===currentBet?' sel':''}" id="bet${n}" ${n>chips+currentBet?'disabled':''} onclick="placeBet(${n})">${n}</button>`).join('')+
-    '<span class="betStack" id="betStack" aria-hidden="true"><span class="chipStack">'+chipStackHTML(currentBet)+'</span></span></div>';
-}
+function drawChips(){ const el=document.getElementById('chipCount'); if(el) el.textContent=chips; }
 function placeBet(n){ if(n>chips+currentBet) return;
   /* v0.89 escrow: bet chips leave the stack and sit in the center
      immediately, so the balance visibly moves (D.L.: amount not
@@ -1883,7 +1860,7 @@ function say(txt, next, who){ setDateBeat('say');
   /* v0.87 (D.L. screenshot): reaction screen keeps cards on the felt —
      answered card raised center, chips beside, no empty red table. */
   const felt='<div class="sayFelt" aria-hidden="true"><div class="qcard"></div><div class="qcard answered"></div><div class="qcard"></div>'+
-    '<span class="bjStake"><span class="chipStack">'+chipStackHTML(typeof chips!=='undefined'?chips:0)+'</span> '+(typeof chips!=='undefined'?chips:0)+' CHIPS</span></div>';
+    '<span class="bjStake">🪙 '+(typeof chips!=='undefined'?chips:0)+' CHIPS</span></div>';
   document.getElementById('dateBody').innerHTML=felt+'<button class="btn small" id="sayContinue" onclick="sayContinue()">CONTINUE</button>';
 }
 function sayContinue(){
@@ -1986,7 +1963,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.90';
+const GAME_VERSION='0.91';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

@@ -1786,3 +1786,14 @@ Locked composition (s-date):
   cards mismatch painted deck — Jasmine, Emily, Mia seen in D.L.
   screenshot; Sophia, Liam also known from earlier screenshots.
 - Markers/CACHE 0.90.
+
+## 1 Jan 2027 — Cliff: v0.91 chip graphics reverted, math kept (D.L.)
+- D.L.: didn't need graphics for the chips — back to how it was
+  (number pill); he wanted the system calculating/stacking per
+  transaction, not stack discs.
+- Removed v0.89 stack discs + floating +/- + pop (HUD, bet bar,
+  reaction felt, reshuffle note). HUD is the plain 🪙 number pill.
+- KEPT escrow math untouched: placeBet deducts, lean-in pays
+  double, ok pushes bet back, pull-back forfeits; blackjack /
+  event / buyback / reshuffle transactions all update the pill.
+- Markers/CACHE 0.91.

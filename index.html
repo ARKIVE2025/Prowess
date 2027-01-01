@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.94-->
+<!--PROWESS_VERSION:0.95-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -560,7 +560,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <p>1. Confirm you're over 18, then choose who you're dating.</p>
     <p>2. Answer 4 lifestyle questions honestly. Every answer can cost you a date — their card flips and they're out.</p>
     <p>3. Five dates are dealt from the shuffled deck. Tap a card to read their profile. You get <b>one</b> pick. Choose wisely.</p>
-    <p>4. Date night has 3 levels: <b>Level 1 MEET</b>, <b>Level 2 CONNECT</b>, <b>Level 3 COMMIT</b>. Draw question cards and answer well — good answers raise the Attraction Meter, bad ones cost a champagne glass (you have 3). Clear Level 1 and the lights go lower: Level 2 asks the deeper questions. Clear that and Level 3 COMMIT tests real life — conflict, money, family, loyalty. Clear all three and you have earned a mate.</p>
+    <p>4. Date night has 3 levels: <b>Level 1 MEET</b>, <b>Level 2 CONNECT</b>, <b>Level 3 COMMIT</b>. Draw question cards and answer well — good answers raise the Attraction Meter, bad ones cost a champagne glass (you have 3). Clear Level 1 and the lights go lower: Level 2 asks the deeper questions. Clear that and Level 3 COMMIT tests real life — conflict, money, family, loyalty. Clear all three and you have earned a mate. <b>Same faith?</b> If your date shares the faith you claimed at the door, they will test it — 3 core questions across CONNECT and COMMIT. Know your faith: miss two and it is a dealbreaker.</p>
     <p>5. <b>Chips:</b> you start the date with 10 chips. Before each answer, bet 0, 1 or 3 on how well you read your date — lean-in wins double, pull-back loses the bet. 5 chips can buy back a glass, once per level. And watch the room: table events happen live between questions.</p>
     <p>6. <b>Blackjack:</b> once per level the Dealer deals a hand at your table. Bet 1–3 chips or skip the hand — hit, stand, or double down. Your date is watching how you play, not just whether you win.</p>
     <p>7. Lose all 3 glasses and the bartender gives you one more shot. Once. Win your date over before they opt out.</p>
@@ -961,6 +961,130 @@ const COMMIT_QUESTIONS=[
   ok:"Step by step builds houses. Vision builds homes. We'll work on the vision.",
   bad:"Comfort fades. If that's the whole blueprint, there's no room in it for a legacy — or for me."}
 ];
+
+/* ===== v0.95 faith test (D.L. Jan 1): same-faith date tests whether
+   the player knows the core of the faith they claimed. 3 questions
+   (2 CONNECT + 1 COMMIT), miss 2 = dealbreaker. Basics only,
+   respectful, no denominational traps. Wrong answers teach. ===== */
+const FAITH_POOLS={
+christian:[
+ {q:"You said you're Christian. Start simple — what is grace?",a:[["God's undeserved gift of love and forgiveness",2],["Earning heaven by doing enough good works",0],["A feeling you get when worship music is right",0]],teach:"Grace is God's undeserved gift — not something we earn."},
+ {q:"What do Christians celebrate at Easter, at its core?",a:[["The resurrection of Jesus from the dead",2],["The birth of Jesus in Bethlehem",0],["The day the church building was founded",0]],teach:"Easter is the resurrection — Jesus risen from the dead. His birth is Christmas."},
+ {q:"Jesus named the greatest commandment. What is it?",a:[["Love God with all your heart, and love your neighbor as yourself",2],["Never miss a Sunday service",0],["Judge others so they improve",0]],teach:"Love God fully, and love your neighbor as yourself — Jesus called those the greatest."},
+ {q:"Which four books tell the life of Jesus?",a:[["Matthew, Mark, Luke and John — the Gospels",2],["Genesis, Exodus, Leviticus and Numbers",0],["Psalms, Proverbs, Ecclesiastes and Song of Songs",0]],teach:"The Gospels — Matthew, Mark, Luke and John — tell the life of Jesus."},
+ {q:"What happened at Pentecost?",a:[["The Holy Spirit came upon Jesus' followers",2],["Jesus was baptized in the Jordan",0],["Moses received the Ten Commandments",0]],teach:"At Pentecost the Holy Spirit came upon the disciples — often called the birth of the church."},
+ {q:"In one line — what did Jesus' death on the cross accomplish, in Christian belief?",a:[["He took the penalty for sin so people could be reconciled to God",2],["It proved Rome was stronger than faith",0],["It ended the need to love anybody difficult",0]],teach:"Christians believe the cross reconciles people to God — forgiveness through Jesus, not through our record."}],
+muslim:[
+ {q:"You said you're Muslim. What is the Shahada?",a:[["The declaration that there is no god but Allah and Muhammad is His Messenger",2],["The name of the month of fasting",0],["A charity given once a year",0]],teach:"The Shahada is the declaration of faith — the first of the Five Pillars."},
+ {q:"How many Pillars of Islam are there, and can you name what they cover?",a:[["Five — declaration, prayer, charity, fasting and pilgrimage",2],["Three — prayer, fasting and kindness",0],["Seven — one for each day of the week",0]],teach:"Five Pillars: Shahada, Salah (prayer), Zakat (charity), Sawm (fasting) and Hajj (pilgrimage)."},
+ {q:"What is Ramadan?",a:[["The holy month of fasting from dawn to sunset",2],["A festival celebrating the end of winter",0],["The weekly day of congregational prayer",0]],teach:"Ramadan is the month of fasting from dawn to sunset, ending with Eid al-Fitr."},
+ {q:"What is the Quran, in Muslim belief?",a:[["The word of God revealed to the Prophet Muhammad",2],["A collection of poetry by early scholars",0],["The biography of the first caliphs",0]],teach:"Muslims believe the Quran is God's word revealed to Muhammad over 23 years."},
+ {q:"How many times a day is Salah, the ritual prayer, performed?",a:[["Five times a day",2],["Once, at sunrise",0],["Only on Fridays",0]],teach:"Salah is five daily prayers — dawn, noon, afternoon, sunset and night."},
+ {q:"What is Zakat?",a:[["Obligatory giving to those in need — a set portion of one's wealth",2],["The pilgrimage to Makkah",0],["The meal that breaks the fast",0]],teach:"Zakat is required charity — wealth is a trust, and the needy have a share in it."}],
+jewish:[
+ {q:"You said you're Jewish. What is the Torah?",a:[["The first five books of the Hebrew Bible — Genesis through Deuteronomy",2],["A commentary written in the Middle Ages",0],["The Jewish book of daily prayers",0]],teach:"The Torah is the first five books — the foundation of Jewish teaching and law."},
+ {q:"When is Shabbat, and what is it for?",a:[["From Friday sunset to Saturday nightfall — a day of rest",2],["Sunday morning — a day of work and worship",0],["The first day of every month — a fast day",0]],teach:"Shabbat runs Friday sunset to Saturday nightfall — rest, family, and remembering creation and freedom."},
+ {q:"The Shema begins with what declaration?",a:[["Hear, O Israel: the Lord our God, the Lord is One",2],["In the beginning God created the heavens",0],["Blessed are You, King of the universe, who gives bread",0]],teach:"'Shema Yisrael — Hear, O Israel: the Lord our God, the Lord is One.'"},
+ {q:"What does Passover commemorate?",a:[["The Exodus — God freeing Israel from slavery in Egypt",2],["The giving of the Torah at Mount Sinai",0],["The rededication of the Temple after victory",0]],teach:"Passover remembers the Exodus from Egypt — freedom retold at the seder table every year."},
+ {q:"Who is Abraham in Jewish tradition?",a:[["The first patriarch, who entered into covenant with God",2],["The king who built the first Temple",0],["The prophet who led Israel out of Egypt",0]],teach:"Abraham is the first patriarch — the covenant begins with him. Moses led the Exodus; Solomon built the Temple."},
+ {q:"What does 'kosher' refer to?",a:[["Food prepared according to Jewish dietary law",2],["A style of wedding celebration",0],["The scroll read on Shabbat morning",0]],teach:"Kosher means fit under Jewish dietary law — what may be eaten and how it is prepared."}],
+hindu:[
+ {q:"You said you're Hindu. What is dharma?",a:[["One's duty and righteous path — living in right order",2],["A festival of lights",0],["The cycle of rebirth itself",0]],teach:"Dharma is duty and right living — the path that holds a person and the world in balance."},
+ {q:"What is karma, at its core?",a:[["Actions carry consequences — what we sow, we reap",2],["Random luck that cannot be influenced",0],["A reward only priests can earn",0]],teach:"Karma is action and consequence — deeds shape this life and the next."},
+ {q:"What is moksha?",a:[["Liberation — release from the cycle of rebirth",2],["A sacred river pilgrimage",0],["The first stage of student life",0]],teach:"Moksha is liberation from samsara, the cycle of birth and rebirth — the ultimate goal."},
+ {q:"What are the Vedas?",a:[["The oldest sacred scriptures of Hinduism",2],["Temple festivals held each spring",0],["Stories of kings written for children",0]],teach:"The Vedas are Hinduism's oldest scriptures — hymns, rituals and wisdom passed down for millennia."},
+ {q:"What is the atman?",a:[["The soul or true self within each person",2],["A type of temple offering",0],["The god of fire",0]],teach:"Atman is the true self — in many schools, ultimately one with Brahman, the supreme reality."},
+ {q:"What is puja?",a:[["Worship — offering prayer, light, flowers or food to a deity",2],["A wedding ritual only",0],["A fast kept during monsoon season",0]],teach:"Puja is worship through offering — light, flowers, food and prayer, at home or temple."}],
+buddhist:[
+ {q:"You said you're Buddhist. The Four Noble Truths begin with what?",a:[["Life involves suffering (dukkha) — and suffering has a cause",2],["Suffering is a punishment for past lives only",0],["Happiness comes from owning more",0]],teach:"The Four Noble Truths: suffering exists, it has a cause (craving), it can end, and there is a path."},
+ {q:"What is the Noble Eightfold Path?",a:[["The practical path to end suffering — right view, intention, speech, action and more",2],["Eight temples a pilgrim must visit",0],["Eight rules for monks only, never laypeople",0]],teach:"The Eightfold Path is the way of practice — wisdom, ethics and meditation together."},
+ {q:"What is nirvana?",a:[["Liberation — the end of craving and suffering, awakening",2],["A paradise where desires are finally satisfied",0],["The highest heaven a god can grant",0]],teach:"Nirvana is awakening — craving extinguished, suffering ended. Not a place of pleasures."},
+ {q:"Who was the Buddha?",a:[["Siddhartha Gautama, who awakened and taught the path",2],["A god who created the universe",0],["The first king of India",0]],teach:"The Buddha was Siddhartha Gautama — a man who awakened and taught others the way."},
+ {q:"What is dukkha?",a:[["Suffering and unsatisfactoriness woven through conditioned life",2],["A meditation posture",0],["The community of monks and nuns",0]],teach:"Dukkha is suffering/unsatisfactoriness — even pleasant things pass, and clinging hurts."},
+ {q:"What is the sangha?",a:[["The community of practitioners who support the path",2],["A sacred text of the Buddha's words",0],["A festival of lanterns",0]],teach:"The sangha is the community — one of the Three Jewels with Buddha and Dharma."}],
+spiritual:[
+ {q:"You said you're spiritual. What does your practice actually look like, week to week?",a:[["I pray/meditate and check myself against my values regularly",2],["I think about it when life gets loud",1],["Honestly, it's mostly a label I like",0]],teach:"A living practice has a rhythm — prayer, meditation, reflection. A label alone won't hold a home together."},
+ {q:"When your values cost you something — money, pride, convenience — what happens?",a:[["I pay the cost. Values that fold under pressure aren't values",2],["I struggle, but I try to come back to them",1],["I adjust the values to fit the moment",0]],teach:"Spirituality is proven under pressure, not in comfort."},
+ {q:"How do gratitude and forgiveness show up in your life?",a:[["Both are disciplines for me — I practice them on purpose",2],["I'm working on them; some days better than others",1],["Gratitude is fine. Forgiveness is for people who deserve it",0]],teach:"Gratitude and forgiveness are practices, not moods — that's where the growth is."},
+ {q:"Who holds you accountable to the person you say you want to be?",a:[["I have people/community who can tell me the truth",2],["Mostly myself, honestly",1],["Nobody — my path is mine alone, no questions",0]],teach:"A path with no witnesses drifts. Community keeps a practice honest."},
+ {q:"What do you believe your life is for?",a:[["Growth, love and leaving people better than I found them",2],["Finding peace and figuring it out as I go",1],["Getting mine before time runs out",0]],teach:"Purpose aimed beyond the self is the heartbeat of a spiritual life."},
+ {q:"When you wrong someone, what does your spirituality require of you?",a:[["Own it, apologize, make it right — quickly",2],["Feel bad about it and try to do better",1],["Move on — dwelling helps nobody",0]],teach:"Repair is sacred work. Owning harm is where practice becomes character."}]
+};
+let faithTest=null;
+function initFaithTest(){
+  faithTest=null;
+  if(!date||!playerFaith||playerFaith==='none') return;
+  const aceMode=!!date.ace;
+  if(!aceMode && date.faith!==playerFaith) return;
+  faithTest={faith:playerFaith,aceMode:aceMode,active:true,asked:0,correct:0,missed:0,passed:false,dealbreaker:false,
+    byLevel:{2:0,3:0},queue:shuffle(FAITH_POOLS[playerFaith].slice()).slice(0,3),current:null,log:[]};
+  if(RUN) RUN.faithTest=faithTest;
+}
+function faithPending(level){
+  return !!(faithTest&&faithTest.active&&!faithTest.dealbreaker&&faithTest.asked<3&&faithTest.byLevel[level]<(level===2?2:1));
+}
+function faithDue(){
+  if(dateLevel===2) return faithPending(2)&&(l2Answered>faithTest.byLevel[2]||l2Idx>=l2Order.length);
+  if(dateLevel===3) return faithPending(3)&&(l3Answered>=2||l3Idx>=l3Order.length);
+  return false;
+}
+function askFaith(){
+  const Q=faithTest.queue[faithTest.asked]; faithTest.current=Q;
+  dealerCoach(bagPick('faithCoach',["Same faith at my table. "+date.name+" is about to see if it's real, darling.","Faith card. Answer like you live it, not like you wear it.","{name} shares your faith — now show {name} you know it.".replace(/\{name\}/g,date.name)]));
+  document.getElementById('dateSpeechBox').style.display='block';
+  document.getElementById('spkName').textContent=date.name.toUpperCase()+' · FAITH';
+  document.getElementById('dateSpeech').textContent='“'+Q.q+'”';
+  currentBet=0;
+  document.getElementById('dateBody').innerHTML=betBarHTML()+shuffle(Q.a.map((x,i)=>[x[0],i])).map(x=>
+    `<button class="ans" onclick="answerFaith(${x[1]})">${x[0]}</button>`).join('');
+}
+function answerFaith(i){
+  const Q=faithTest.current; if(!Q) return; faithTest.current=null;
+  const raw=Q.a[i][1];
+  const ok=faithTest.aceMode?true:(faithTest.faith==='spiritual'?raw>=1:raw===2);
+  const score=faithTest.aceMode?2:raw;
+  faithTest.asked++; faithTest.byLevel[dateLevel]++;
+  if(ok) faithTest.correct++; else faithTest.missed++;
+  faithTest.log.push({q:Q.q,answer:Q.a[i][0],correct:ok,level:dateLevel});
+  if(RUN) RUN.faithTest=faithTest;
+  settleBet(score===0?0:2);
+  let line;
+  if(ok){
+    attraction=Math.min(100,attraction+(score===2?10:5));
+    line=bagPick('faithAffirm',["*leans in* Yes. You don't just wear the label — you know the faith. That steadies me.","That's a believer's answer. Shared faith, actually shared — I feel the ground under us.","*smiles, relieved* You know it. So many say it and can't say why. You're not one of them.","Right — and said like it lives in you, not like you memorized it for me."]);
+    if(faithTest.aceMode) line="*smiles too easily* Perfect answer. We believe exactly the same things — isn't that convenient?"+aceHint();
+    dealerCoachVar('lean'); reactCue(2,false);
+  } else {
+    attraction=Math.max(0,attraction-(dateLevel===3?15:10)); glasses--; drawGlasses();
+    line="Not quite — and I need you to hear this. "+Q.teach+" If we share a faith, I need it real, not just a label we match on.";
+    dealerCoachVar('pullGlass'); reactCue(0,true);
+  }
+  if(faithTest.asked>=3&&faithTest.missed<=1&&!faithTest.passed){
+    faithTest.passed=true; attraction=Math.min(100,attraction+5);
+    line+=" You passed my faith test — "+faithTest.correct+" of 3. I trust what you claimed at the door now.";
+  }
+  updateMeter();
+  if(faithTest.missed>=2){
+    faithTest.dealbreaker=true; faithTest.active=false;
+    say(line+" That's twice now. You wear the label, but you don't know the faith — and I can't build on that.",
+      ()=>end("DEALBREAKER — FAITH",date.name+" walked: you claimed "+FAITH_NAMES[faithTest.faith]+" at the door, but missed "+faithTest.missed+" of "+faithTest.asked+" core questions. The Dealer's verdict: a shared label is not a shared faith. Learn it, live it, then come back to the table."),
+      date.name.toUpperCase());
+    return;
+  }
+  if(glasses<=0&&!bartenderUsed){
+    bartenderUsed=true; glasses=1; drawGlasses();
+    say(line+" The bartender slides you one last glass. \"One more shot. Make it count.\"",()=>afterAnswer(),date.name.toUpperCase());
+  } else if(glasses<=0){
+    say(line,()=>optOut(),date.name.toUpperCase());
+  } else {
+    say(line,()=>afterAnswer(),date.name.toUpperCase());
+  }
+}
+function faithReport(){
+  if(!faithTest||!faithTest.asked) return '';
+  return '<br>Faith test ('+FAITH_NAMES[faithTest.faith]+'): '+faithTest.correct+'/'+faithTest.asked+' core answers'+(faithTest.passed?' — passed, faith trust earned':faithTest.dealbreaker?' — dealbreaker':'')+'.';
+}
+
 function whyMemory(){
   /* v0.78: why-pick is inferred silently for choice data (D.L. —
      the question was never supposed to be player-facing), so the
@@ -1389,7 +1513,7 @@ function chooseDate(id){
   startDate(id); /* straight to the date — no why-pick screen */
 }
 function startDate(id){
-  date=findCard(id); aceHintsShown=[]; attraction=0; glasses=3; bartenderUsed=false; correctCount=0; aiHistory=[];
+  date=findCard(id); aceHintsShown=[]; initFaithTest(); attraction=0; glasses=3; bartenderUsed=false; correctCount=0; aiHistory=[];
   dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0; chipsReset(); scheduleEvent(1);
   l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0;
   document.getElementById('app').classList.remove('level2','level3'); updateLevelTag();
@@ -1760,10 +1884,11 @@ function drawQCards(){ setDateBeat('draw');
   dealerCoachVar('draw'+dateLevel);
   const deep=dateLevel===2, commit=dateLevel===3;
   const buy=(glasses<3&&glasses>0&&chips>=CHIP_RULES.buybackCost&&!chipBuybacks[dateLevel])?`<button class="btn small" onclick="buyGlass()">🪙 ${CHIP_RULES.buybackCost} CHIPS — BUY BACK A GLASS</button>`:'';
-  document.getElementById('dateBody').innerHTML='<p class="note">'+(commit?'Level 3 · COMMIT — draw a real-life card':deep?'Level 2 · CONNECT — draw a deeper card':'Draw a question card')+'</p><div class="qcards">'+
+  document.getElementById('dateBody').innerHTML='<p class="note">'+(faithDue()?'Faith card — '+(faithTest?FAITH_NAMES[faithTest.faith]:'')+' core, from the heart':commit?'Level 3 · COMMIT — draw a real-life card':deep?'Level 2 · CONNECT — draw a deeper card':'Draw a question card')+'</p><div class="qcards">'+
     [0,1,2].map(i=>`<div class="qcard${commit?' commit':deep?' deep':''}" onclick="ask()"></div>`).join('')+'</div>'+buy;
 }
 function ask(){ setDateBeat('answer');
+  if(faithDue()){ askFaith(); return; }
   dealerCoachVar('ask');
   if(dateLevel===3){
     if(l3Idx>=l3Order.length){ finishLevel3(); return; }
@@ -1846,6 +1971,7 @@ function applyAiResult(playerText, reply, delta){
   }
 }
 function afterAnswer(nextFn){
+  if(faithDue()){ drawQCards(); return; }
   if(dateLevel===1 && qIdx>=qOrder.length) finish();
   else if(dateLevel===2 && l2Idx>=l2Order.length) finishLevel2();
   else if(dateLevel===3 && l3Idx>=l3Order.length) finishLevel3();
@@ -1913,6 +2039,7 @@ function startLevel2(){
     if(amb&&!amb.paused) fadeTo(amb,0.06,2500); }catch(e){}
   dealerCoachVar('start2');
   document.getElementById('dateSpeechBox').style.display='none';
+  if(faithTest&&faithTest.active){ say('You two share a faith — '+FAITH_NAMES[faithTest.faith]+'. '+date.name+' will test whether it is real to you or just a label. Three questions across CONNECT and COMMIT. Miss two, and it is a dealbreaker. Answer from the heart, darling.',()=>drawQCards(),'THE DEALER'); return; }
   drawQCards();
 }
 function answerCommit(i){
@@ -1947,6 +2074,7 @@ function startLevel3(){
     if(amb&&!amb.paused) fadeTo(amb,0.025,2500); }catch(e){}
   dealerCoachVar('start3');
   document.getElementById('dateSpeechBox').style.display='none';
+  if(faithPending(3)){ say('One faith question remains, darling. '+date.name+' saved the deepest for COMMIT.',()=>drawQCards(),'THE DEALER'); return; }
   drawQCards();
 }
 function finishLevel2(){
@@ -2098,7 +2226,7 @@ function end(title, txt){
   document.getElementById('endTitle').textContent=title;
   document.getElementById('endText').textContent=txt;
   document.getElementById('endReport').innerHTML=
-    `<b>PROWESS REPORT</b><br>Attraction: ${attraction}% · Glasses left: ${Math.max(glasses,0)}/3 · Chips: ${chips} — ${chipVerdict()}<br>${eventMemory.length?'Table moment remembered: '+eventMemory[eventMemory.length-1]+'<br>':''}${(RUN&&RUN.blackjack&&RUN.blackjack.length)?'Blackjack: '+RUN.blackjack.map(h=>h.result+(h.net?' ('+(h.net>0?'+':'')+h.net+')':'')).join(' · ')+'<br>':''}Level reached: ${dateLevel===3?'3 · COMMIT':dateLevel===2?'2 · CONNECT':'1 · MEET'}<br>Right answers: ${correctCount}/${qOrder.length||2}${dateLevel>=2?' · Deep answers landed: '+l2Correct+'/'+l2Answered:''}${dateLevel===3?' · Commit answers landed: '+l3Correct+'/'+l3Answered:''} · Bartender save: ${bartenderUsed?'used':'unused'}` + (mateUsed&&missedMate ? `<br>The one that almost got away: ${missedMate.name} — first walked away over your ${mateReason}.` : '') + (date&&date.ace&&aceHintsShown.length?'<br><b>Hints you missed:</b><br>• '+aceHintsShown.join('<br>• '):'') + dealerInsight() + `<br><span style="opacity:.65;font-size:.85em">The Dealer remembers your choices on this device to deal you a better hand.</span>`;
+    `<b>PROWESS REPORT</b><br>Attraction: ${attraction}% · Glasses left: ${Math.max(glasses,0)}/3 · Chips: ${chips} — ${chipVerdict()}<br>${eventMemory.length?'Table moment remembered: '+eventMemory[eventMemory.length-1]+'<br>':''}${(RUN&&RUN.blackjack&&RUN.blackjack.length)?'Blackjack: '+RUN.blackjack.map(h=>h.result+(h.net?' ('+(h.net>0?'+':'')+h.net+')':'')).join(' · ')+'<br>':''}Level reached: ${dateLevel===3?'3 · COMMIT':dateLevel===2?'2 · CONNECT':'1 · MEET'}<br>Right answers: ${correctCount}/${qOrder.length||2}${dateLevel>=2?' · Deep answers landed: '+l2Correct+'/'+l2Answered:''}${dateLevel===3?' · Commit answers landed: '+l3Correct+'/'+l3Answered:''}'+faithReport()+' · Bartender save: ${bartenderUsed?'used':'unused'}` + (mateUsed&&missedMate ? `<br>The one that almost got away: ${missedMate.name} — first walked away over your ${mateReason}.` : '') + (date&&date.ace&&aceHintsShown.length?'<br><b>Hints you missed:</b><br>• '+aceHintsShown.join('<br>• '):'') + dealerInsight() + `<br><span style="opacity:.65;font-size:.85em">The Dealer remembers your choices on this device to deal you a better hand.</span>`;
   if(RUN){ RUN.outcome=title; RUN.chipsEnd=chips; RUN.attraction=attraction; RUN.mateUsed=mateUsed; RUN.levelReached=dateLevel; RUN.l2Correct=l2Correct; RUN.l3Correct=l3Correct; saveRun(); }
   document.getElementById('app').classList.remove('level2','level3');
   try{ const band=document.getElementById('clubBand'), amb=document.getElementById('clubAmb'); if(band&&!band.paused) fadeTo(band,0.20,2000); if(amb&&!amb.paused) fadeTo(amb,0.13,2000); }catch(e){}
@@ -2106,7 +2234,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.94';
+const GAME_VERSION='0.95';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

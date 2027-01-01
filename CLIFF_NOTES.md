@@ -1850,3 +1850,28 @@ Locked composition (s-date):
   sizes 3/6/8 x 200 cycles) no repeat within cycle, no immediate
   refill repeat. Luna Groq/auth untouched.
 - Markers/CACHE 0.94.
+
+## 1 Jan 2027 — Cliff: BETA v0.95 faith test (D.L.)
+- D.L.: same-faith date tests if player is a true believer; core
+  concepts understood, multiple wrong = dealbreaker. Approved
+  3 questions, miss 2 = dealbreaker.
+- Trigger: player faith == date faith (none = no test; guest MEET
+  only so no test). Dealer introduces at CONNECT; 2 questions woven
+  into CONNECT + 1 in COMMIT, bet bar/chips/glasses rules apply.
+- Pools: 6 core questions per faith (Christian grace/resurrection/
+  greatest commandment/Gospels/Pentecost/cross; Muslim Shahada/
+  Pillars/Ramadan/Quran/Salah/Zakat; Jewish Torah/Shabbat/Shema/
+  Passover/Abraham/kosher; Hindu dharma/karma/moksha/Vedas/atman/
+  puja; Buddhist Noble Truths/Eightfold Path/nirvana/Buddha/dukkha/
+  sangha; Spiritual reflective practice/values scored by fit).
+  Draw 3 shuffled, answers shuffled, basics only, no denominational
+  traps. Correct +10 attraction + affirmation; wrong pulls back,
+  costs a glass, date teaches the correct answer briefly.
+- Miss 2 total: DEALBREAKER — FAITH ending, date walks (label vs
+  knowledge), Dealer verdict + report. Finish 3 with <=1 miss:
+  passed, +5 faith-trust bonus, report line.
+- Ace fakes faith too: Ace mirrors player's faith and passes the
+  player easily with an ace hint (temptation tell, no spoiler).
+- Choice data RUN.faithTest asked/correct/missed/passed/dealbreaker
+  + per-question log. HOW TO PLAY note added.
+- Markers/CACHE 0.95.

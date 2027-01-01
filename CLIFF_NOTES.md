@@ -1826,3 +1826,27 @@ Locked composition (s-date):
   when used/unaffordable — note text explains instead. Bet chips
   above balance stay disabled (unaffordable option, not a dead path).
 - Markers/CACHE 0.93.
+
+## 1 Jan 2027 — Cliff: v0.94 response variety + BETA label (D.L.)
+- D.L.: more responses so a different path doesn't feel the same;
+  add BETA in front of the version number.
+- Shuffle-bag engine (bagPick): every line in a pool plays once
+  before any repeat within a run; refill avoids immediate repeat.
+  Scoring/anti-gaming untouched — voice only. Date first-person,
+  Dealer names the date, glass text stays truthful.
+- 372 new lines: reaction tails 72 (8 per level x lean/ok/pull,
+  appended to question-specific L2/L3 lines; L1 ok/pull drawn from
+  pool) + faith-aware tails (same-faith/central variants), Dealer
+  coach 85 (lean/ok/pull-glass/pull-safe/chips win-loss/ask/draw
+  per level/buyback/reshuffle/blackjack/start/guest gate), opt-out
+  quote variants 35 (5 per reason, bagged with each card's own
+  quote) + reply variants 9, table-event outcomes 48 (2 alt per
+  event per score), blackjack reactions 18, transitions/endings
+  41 (halfway/clear/not-connected/mate/walked/opt-out), Dealer
+  screen lines 36, chip verdicts 14, report insights 4, MEET
+  greatTxt 10 (was one identical line for all 10 pool questions).
+- Intro version pill now reads "BETA v0.94" (only version display).
+- Validated: JS syntax all inline scripts + sw.js; bag sim (pool
+  sizes 3/6/8 x 200 cycles) no repeat within cycle, no immediate
+  refill repeat. Luna Groq/auth untouched.
+- Markers/CACHE 0.94.

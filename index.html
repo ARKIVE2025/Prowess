@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.93-->
+<!--PROWESS_VERSION:0.94-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -865,7 +865,7 @@ const MEET_POOL=[
 {id:'meet-drawn',q:"What usually draws you to someone?",a:[["Their drive — they know where they're going.",'ambition'],["Their spirit — faith you can feel.",'faith'],["Their warmth with people.",'family'],["Their spark — chemistry you can't fake.",'romance']],goodTxt:"And tonight, that spark is answering back."},
 {id:'meet-pace',q:"How fast do you move when you like someone?",a:[["Steady and sure. No rushing, no games.",'stability'],["Honest about it early — I say what I feel.",'honesty'],["Slow. Let trust grow roots.",'peace'],["I follow the chemistry where it leads.",'romance']],goodTxt:"That pace feels right to them."},
 {id:'meet-legacy',q:"What are you hoping this season of life builds?",a:[["A family and a name that means something.",'family'],["Freedom — options, travel, no chains.",'freedom'],["A business / career that provides.",'ambition'],["A faith that carries my house.",'faith']],goodTxt:"Building the same thing. That matters here."}];
-MEET_POOL.forEach(Q=>{Q.greatTxt="They are really starting to take you serious.";});
+const GREAT_TXT=["They are really starting to take you serious.","*leans in* Okay — now you have my full attention.","That answer just changed the temperature at this table.","*smiles slow* Keep answering like that and I might stay.","You read me right. Twice. That is not luck.","*taps the felt* Yes. That is the energy I came for.","Careful — I am starting to believe you.","That is the second true thing you have said. I collect those.","*laughs, surprised* Where have you been hiding that answer?","Noted, and noted well. The night just got interesting."];MEET_POOL.forEach((Q,i)=>{Q.greatTxt=GREAT_TXT[i%GREAT_TXT.length];});
 const QVALUE={faithDaily:['faith','peace','freedom'],patterns:['honesty','stability','ambition'],disagree:['peace','stability','ambition'],honesty:['honesty','peace','ambition'],family:['family','stability','freedom'],values:['stability','honesty','ambition'],loyalty:['family','peace','freedom'],future:['peace','stability','ambition'],
 repair:['honesty','peace','ambition'],bills:['stability','family','freedom'],boundaries:['stability','peace','family'],kidsFuture:['family','stability','freedom'],faithPressure:['faith','family','freedom'],temptation:['honesty','peace','freedom'],hardSeason:['family','stability','ambition'],legacy:['faith','stability','romance']};
 
@@ -997,6 +997,124 @@ function dateFlavor(score,glassLost){
   return '';
 }
 
+/* ===== v0.94 response variety (D.L. Jan 1): different path must not
+   feel the same. Shuffle-bag pools: every line in a pool plays once
+   before any repeats within a run; refill avoids immediate repeat.
+   Scoring/anti-gaming untouched — variety is voice only. Date speaks
+   first-person; Dealer names the date; glass text stays truthful. */
+const _bags={}, _bagLast={};
+function bagPick(key,arr){
+  if(!arr||!arr.length) return '';
+  if(!_bags[key]||!_bags[key].length){
+    _bags[key]=shuffle(arr.slice());
+    if(arr.length>1&&_bags[key][0]===_bagLast[key]){ const t=_bags[key][0];_bags[key][0]=_bags[key][1];_bags[key][1]=t; }
+  }
+  const v=_bags[key].shift(); _bagLast[key]=v; return v;
+}
+function fmtLine(t){ return String(t).replace(/\{name\}/g,date?date.name:'your date')
+  .replace(/\{nick\}/g,date?date.nick:'').replace(/\{faith\}/g,date&&FAITH_NAMES[date.faith]?FAITH_NAMES[date.faith]:''); }
+const REACT_TAILS={
+1:{2:["*leans in* Okay — now I'm curious.","*smiles for real this time* Keep talking like that.","That answer just moved you up my list.","*taps the table once* Yes. That one.","You read me better than most. Noted.","*laughs, surprised* I did not expect that answer.","Careful — keep answering like that and I'll start hoping.","That's the first answer tonight that felt like you."],
+   1:["*nods slowly* Fair. I'm still listening.","Okay. Not a no — just not a yes yet.","*tilts my head* Interesting. Go on.","Safe. I can work with safe — for now.","Hmm. There's more under that answer. I can tell.","*sips, watching you* We'll see where this goes.","Noted. The night is young.","Alright. You didn't lose me. Yet."],
+   0:["*pulls back* Hmm. That's not my vibe.","*smile thins* We might want different nights.","Okay… that answer just cost you some shine.","*leans away* I don't know if we're reading the same menu.","That's a red flag waving politely.","*glances at the door, then back* Convince me I'm wrong.","Nope. That one landed wrong.","*shakes my head slowly* Try reading me again."]},
+2:{2:["*leans in* That's character. I don't say that lightly.","You just answered like a partner, not a prospect.","*quiet for a beat* …That's exactly what I needed to hear.","Depth looks good on you. Keep going.","That answer earned trust. Real trust.","*takes a slow breath* Okay. I'm in this conversation now.","Most people perform that answer. You lived it.","That's the kind of truth that builds something."],
+   1:["*nods* Honest enough. I want the rest of it, though.","Fair — but CONNECT asks for more than fair.","*studies you* Half an answer. I'll take it… this time.","Okay. You're circling the truth. Land on it.","Safe keeps us here. Brave moves us forward.","I hear you. I'm just not sure you heard yourself.","*small smile* Working on it counts. Barely.","Noted. The deeper answer is still in you."],
+   0:["*pulls back* That answer just told me plenty.","No. I don't build on that.","*arms cross* And there it is.","That might work on somebody. Not me.","*looks away* I wanted a different answer.","Character shows under pressure. So did yours.","Hmm. CONNECT just got harder.","*quiet* I don't think you heard the question I asked."]},
+3:{2:["*takes your hand* That's commitment talking.","Yes. That's the person I could build with.","*eyes shine* You answered like forever matters.","That's not charm. That's covenant energy.","I believe you. Do you know how rare that is?","*leans across the table* Say that again in five years.","Partner. That's the word your answer just earned.","*smiles through it* Okay. Now I'm really listening."],
+   1:["*nods slowly* Close. COMMIT needs all of you, though.","Safe won't carry a household, love.","Halfway there. I need the whole truth.","*studies you* I hear intention. I need decision.","Okay — but 'probably' doesn't sign a lease.","That answer keeps us talking. It doesn't close the deal.","*small smile* Almost. Almost isn't commitment.","I want to believe that. Help me."],
+   0:["*pulls back* And that's where we break.","No. I won't carry that answer into a marriage.","*quiet* Commitment just left the table.","That told me who shows up when it's hard. Not you.","*shakes my head* I asked for a partner.","Real life just graded that answer. It failed.","I felt the chemistry die a little just now.","*stands straighter* I know my worth. That wasn't it."]}};
+function faithTail(score){
+  if(!date||!playerFaith) return null;
+  if(score===2&&date.faith===playerFaith&&date.faith!=='none')
+    return bagPick('faithSameLean',["Shared "+FAITH_NAMES[date.faith]+" roots — that steadies me.","We stand on the same ground. I feel that.","Same faith, same direction. That matters more than chemistry."]);
+  if(score===2&&playerCentral==='central'&&date.openness==='open')
+    return bagPick('faithCentralLean',["Your faith is central and you don't hide it. I respect a person who knows their foundation.","Central, not casual — I can honor that."]);
+  if(score===0&&playerCentral==='not'&&date.openness==='same')
+    return "Faith isn't decoration for me. I need it lived, not mentioned.";
+  return null;
+}
+function reactTail(level,score){
+  const f=(Math.random()<0.35)?faithTail(score):null;
+  if(f) return ' '+f;
+  return ' '+bagPick('react'+level+'_'+score,REACT_TAILS[level][score]);
+}
+const COACH={
+ lean:["That landed with {name}. Keep being that honest.","{name} felt that one — in the good way.","Read {name} right. The table approves.","Careful, darling — {name} is starting to hope.","That's how you play this game: truth, timed right.","{name} just leaned closer. Don't fumble it now.","Good read. {name} noticed, and so did I.","Chemistry up. Character showing. Keep going."],
+ ok:["Safe answer. {name} wants the deeper one.","Steady. {name} is still reading you.","Not wrong, darling — just not enough yet.","{name} heard you. Now make {name} feel it.","Playing it safe keeps glasses. It doesn't win mates.","Hmm. {name} is waiting for the real answer.","You survived that card. Surviving isn't winning.","Fair. Now be brave on the next one."],
+ pullGlass:["Careful — that cost a glass. {name} felt it.","A glass gone. {name} is recalculating, darling.","That answer cracked something. Mind the next card.","{name} pulled back — and a glass paid for it.","Wrong read. Glasses don't grow back on their own.","Ouch. {name} heard that loud and clear.","One glass down. Read {name}, not your ego.","The table just got colder, darling. Warm it up."],
+ pullNoGlass:["Careful — {name} pulled back, but your glasses survived.","That stung {name}. Glasses intact — barely.","Wrong note, darling. {name} noticed.","{name} cooled off. No glass lost. Recover."],
+ chipsWin:["Chips won. You read that right — the stack grows.","Paid. Confidence backed by a good read.","The house respects a correct read, darling.","Chips up. {name} is impressed and so am I.","Bet placed, bet honored. Well played.","That's how a stack is built — one true read at a time."],
+ chipsLoss:["Chips gone. Confidence is not the same as reading the person.","The felt keeps those. Read {name} closer.","Expensive lesson, darling. Learn it cheap.","Betting big on a bad read — the table collects.","Chips down. Pride up. Fix one of those.","{name} wasn't who you bet on. Adjust."],
+ ask:["Read {name}, darling. Bet on your read if you trust it — then answer true.","Eyes on {name}. The answer is in the person, not the pattern.","Bet if you trust your read. Then tell the truth.","{name} is listening for character now. Answer like it.","No hints at my table. Read {name} and commit.","Think about who {name} is — then answer."],
+ draw1:["Your date is seated. Draw a card — mind your glasses.","{name} is waiting. Draw when you're ready, darling.","Cards on the felt. Pick one and start reading {name}.","MEET rules: charm opens, honesty keeps. Draw."],
+ draw2:["Draw a deeper card. {name} is listening for character now.","CONNECT, darling. Draw — and mean it.","The shallow end is closed. Draw deep.","{name} wants the person under the polish. Draw."],
+ draw3:["Level 3. Draw a real-life card — and mean your answer.","COMMIT, darling. Draw like a partner.","Real life is on the felt. Pick a card.","{name} is deciding forever. Draw carefully."],
+ buyback:["Glass bought back. Once per level, darling — spend the rest on reading, not recovering.","One glass restored. The table shows mercy once.","Bought back. Don't make me sell you another.","Mercy purchased. Now earn it."],
+ reshuffle:["New hand, darling — same answers, same opt-outs. The table remembers what you paid for it.","Fresh five. Same door answers. Choose better.","Reshuffled. The deck forgives once.","New cards, same truth at the door. Pick wisely."],
+ bjSkip:["No bet, no hand. {name} notes the discipline — or the fear.","Passed. {name} is deciding which that was.","Discipline or fear — {name} will figure it out.","No hand played. The date continues."],
+ bjStart:["Blackjack. Beat my 17, darling — and mind how it looks from across the table.","Cards live. {name} is watching how you play, not just if you win.","Beat 17. And remember who's watching.","One hand. Play it like {name} is grading — because {name} is."],
+ start2:["Level 2 · CONNECT. Lights lower, questions deeper. This is where chemistry becomes character.","CONNECT. The crowd hushes — now it's just truth.","Level 2, darling. Charm got you here. Character keeps you.","Lights down. {name} wants depth now."],
+ start3:["Level 3 · COMMIT. Real life, real stakes. Answer like a partner, not a prospect.","COMMIT. No charm discount at this level.","Level 3, darling. {name} is picturing forever — or walking.","Real life enters. Answer like it costs something."],
+ guestGate:["Guest cleared MEET. Sign in with Google to continue to CONNECT.","MEET cleared, darling. Google unlocks the rest of the night.","You earned CONNECT. Sign in to claim it."]};
+function dealerCoachVar(key){ dealerCoach(fmtLine(bagPick('coach_'+key,COACH[key]||COACH.ok))); }
+const OUT_ALT={
+ kidsYes:["I admire a parent. I'm just not ready to become one by Friday.","Your kids deserve someone all-in. That isn't me — not yet.","A ready-made family is a beautiful thing. It's just not my hand.","I won't compete with your children for your heart. They should win.","Honest answer? Kids change everything, and I'm not there."],
+ smokeYes:["Smoke follows you home, and I won't live with it.","Health is my line in the sand. I don't move it for chemistry.","That smell in my hair, my clothes, my house? No thank you.","I quit making excuses for habits. Yours included.","Clean air, clear head — that's my standard."],
+ drinkYes:["I don't trust the version of people that comes out of a bottle.","A drinker needs a drinking partner. That will never be me.","I've buried too many nights to alcohol to date it again.","Sober is my peace. I protect it.","One drink is never one drink. I've seen the film."],
+ nightOwl:["Sunrise is my church. Night owls sleep through my whole life.","I need a partner awake for the life I'm building.","My mornings are sacred and I won't spend them alone.","Up early, purpose first — that's the rhythm I need beside me.","Luck favors the early. I said what I said."],
+ earlyRiser:["The night is where I come alive. Dawn people drain me.","I don't do bedtimes. I do encores.","Sleep early if you want — just don't expect me beside you.","My best hours start when yours end. That never works.","I chase midnight. You chase sunrise. Different worlds."],
+ faithSame:["My faith is my foundation. I need someone standing on the same ground.","I don't date across the deepest line in my life.","Same altar, same direction — that's not negotiable for me.","Love without shared faith is a house split at the root.","I prayed about this before you sat down. The answer is no."],
+ faithSecular:["I respect your walk. It's just not the road I'm on.","Central faith and my freedom don't harmonize.","Believe what you believe — just don't ask me to live it.","Your foundation would become my ceiling. I won't shrink.","Two different compasses never reach the same home."]};
+const OUT_RESP_ALT={
+ promise:["Promises are cheap at this table, darling. Show me a changed life, not a changed answer.","You'd change for a month and resent me by the second. I know the pattern.","Change for yourself, not for a card you just met."],
+ smooth:["Smooth. But charm doesn't move a dealbreaker.","A drink won't fix a foundation, sugar. Points for trying.","Flattery is a short road. My mind took the long one already."],
+ grace:["That grace just made you the best goodbye of my night.","Respect like that is rare here. Whoever gets you is lucky.","No argument, no ego. That's a grown soul. Thank you."]};
+const EVENT_ALT={
+ ex:{2:["*exhales* You stayed present. That's the whole test, passed.","*touches your arm* Old chapter closed. This one? Opening."],1:["*nods* I'm here. Just give me a second.","*stays, distracted but staying*"],0:["*pulls back* Jealousy is not protection. It's a warning.","*goes quiet* You just became the drama."]},
+ song:{2:["*breathless, laughing* You joined my joy instead of watching it.","*glowing* That dance just said more than answers do."],1:["*smiles* Half a dance is still a dance.","*sways with you* Okay, that was sweet."],0:["*sits back down, light dimmer* Noted.","*files that away* Joy refused is joy remembered."]},
+ strangerDrink:{2:["*grins* Secure looks good on you.","*leans toward you* Claimed without a scene. Yes."],1:["*shrugs it off with you* Moving on.","*smiles* Handled. Mostly."],0:["*recalculates quietly* Possessive is not protective.","*watches you* That energy just cost you."]},
+ familyText:{2:["*returns softer* Family respected is family earned.","*squeezes your hand* Thank you for not competing."],1:["*comes back to you* Handled. Where were we?","*nods* Quick and back. Appreciate it."],0:["*tight smile* My family is not your rival.","*answers it anyway* Measured. And found wanting."]},
+ spill:{2:["*laughing with you* Grace under pressure — again.","*grins* Table baptism accepted."],1:["Cleaned up. Night saved.","*nods* Calm fixes most things."],0:["*goes quiet* Blame is ugly on anybody.","*watches* Character, revealed by a spill."]},
+ truth10:{2:["*blinks* Real. Finally, somebody real.","*leans in* Ten seconds, all truth. Noted."],1:["*smiles* True enough. This time.","*nods* Half a truth is a start."],0:["*tilts my head* Rehearsed. I can always tell.","*sits back* Performance noted."]},
+ slowSong:{2:["*leans closer* This moment just became the memory.","*quiet, close* Don't ruin it by talking."],1:["A quiet moment, shared.","*stays in it with you*"],0:["*sits back* The phone won. I noticed.","*light dims* Presence is the whole gift. You declined."]},
+ friendCheck:{2:["*tells the friend* I'm good — and means it.","*smiles at you* Passed the friend test."],1:["*stays* The friend moves on, unconvinced but quiet.","*nods* Almost smooth."],0:["*answers a beat too late* The friend noticed. So did I.","*quiet* Speaking for me is a red flag with a smile."]}};
+const BJ_LINES={
+ reckless:["*pulls back a little* Chasing it past reason? I have dated that energy before.","*winces* Greed at the table looks like greed in life.","*quiet* You didn't know when to stop. I noticed."],
+ thrillWin:["*leans in, eyes bright* Bold. I like a player who commits.","*grins* Double down and deliver? That's attractive.","*laughs* Risk with a payoff. My kind of player."],
+ cautious:["*relaxes* Smart play. You know when to stand — in cards and, I hope, in life.","*nods* Discipline. That's rarer than luck.","*smiles* You protected the stack. Partner energy."],
+ win:["*grins* Winner looks good on you.","*laughs* The house blinked first.","*leans in* Lucky and composed. Noted."],
+ push:["*shrugs with a smile* Even. Like a good first conversation.","*nods* Nobody lost. There's wisdom in that.","*smiles* A push keeps the night alive."],
+ lose:["*winces kindly* The house wins sometimes. How you lose tells me more.","*soft* Grace in a loss. That's character.","*nods* Chips gone, composure kept. I saw that."]};
+const TRANSITIONS={
+ halfway2:["Halfway through CONNECT. The crowd is quieter now — just you two and the truth. Do not perform. Connect.","Half of CONNECT gone. {name} is deciding if depth lives here.","Midway, darling. The band dropped, the truth rose. Keep connecting.","Halfway through CONNECT — chemistry brought you here, character decides."],
+ halfway3:["Halfway through COMMIT. The crowd is gone quiet — this is the part of the night that decides what morning looks like.","Half of COMMIT answered. {name} is picturing a life, or a goodbye.","Midway through COMMIT, darling. No charm left to hide behind.","Halfway. Real life is grading every answer now."],
+ clear1:["Level 1 · MEET — cleared. {name} is still here, and the attraction is real. I'm lowering the lights and quieting the crowd. Level 2 · CONNECT asks the deeper questions now. Answer like you mean it.","MEET cleared. {name} chose to stay — now CONNECT asks who you really are. Lights lower, darling.","Level 1 done, and {name} is still holding your gaze. CONNECT is deeper water. Swim honest.","MEET was chemistry. CONNECT is character. {name} is waiting, darling."],
+ clear2:["Level 2 · CONNECT — cleared. {name} is still holding your gaze, and the room just got quieter. Level 3 · COMMIT is not about charm anymore — conflict, money, family, loyalty. Real life. Show me who you are when it costs something.","CONNECT cleared. {name} believes the depth is real. COMMIT tests if it survives real life.","Level 2 done. {name} stayed through the deep questions — now COMMIT asks the expensive ones.","CONNECT was truth. COMMIT is proof. {name} is listening, darling."],
+ notConnected:["I wanted this to be deeper than it was. I don't think we're connecting.","The chemistry was real. The connection never arrived.","I asked for depth and got surface. I have to go.","MEET was fun. CONNECT showed me we're different people."],
+ mateSay:["I came here tonight to be chosen well — and you just showed me character, not just chemistry. Second date. Same table. Don't be late.","You met me, connected with me, and committed to the truth. Second date — I'm choosing you back.","Three levels, no performance. That's the man/woman I prayed for. Second date.","Chemistry opened the door. Character kept you in the room. Second date, same table."],
+ mateEnd:["{name} slides their card across the felt to you — face up, no games. The Dealer's verdict: “You met, you connected, you committed to the truth when it cost you. That is prowess.” You stayed for the character underneath the chemistry. That is how a mate is chosen.","{name} turns the card face up and pushes it to your side of the felt. The Dealer nods: “Three levels, one honest player. That's a mate, darling.”","The Dealer collects the glasses — none broken that mattered. {name} chose you back. “Prowess,” she says, “is character under lights.”"],
+ walkedSay:["I felt the chemistry. I even felt the connection. But commitment is where I live — and {reason}. I have to walk.","Close isn't commitment. I won't settle for almost.","You connected with my heart and failed my future. I have to walk.","I wanted this to work. COMMIT showed me it wouldn't."],
+ walkedEnd:["{name} thanks you for an honest night and walks with respect — Level 3 asked for a partner, and the table gave a prospect. The Dealer notes where it ended.","{name} leaves the card face down and walks. The Dealer: “COMMIT doesn't grade on effort, darling.”","Respectful goodbye. {name} wanted a partner; the answers offered a prospect."],
+ optOutSay:["It's been nice talking to you, but I don't feel this is going anywhere.","I gave this table a fair chance. My answer is no.","The glasses told the story before I had to. I'm out.","Chemistry without care is just noise. Goodnight."],
+ optOutEnd:["{name} has opted to no longer continue conversation.","{name} walks with the glasses empty and the lesson paid for.","The Dealer gathers the cards. {name} has left the table."]};
+function transitionLine(key,extra){ let t=bagPick('trans_'+key,TRANSITIONS[key]); if(extra) t=t.replace('{reason}',extra); return fmtLine(t); }
+const DEALER_SCREEN_LINES={
+ 's-outside':["I'm The Dealer. This is my table — step up when you're ready.","Five cards wait inside, darling. One pick. Enter when you're brave.","The club is warm, the deck is shuffled. Step up."],
+ 's-how':["Listen close. One pick, no take-backs — that's the game.","Rules are simple. Reading people is the hard part.","Hear me out, then trust your read."],
+ 's-exit':["Not tonight, sweetheart. Come back when you're grown.","House rules are house rules. Another year, another night."],
+ 's-login':["Guest gets MEET. Google gets the whole night.","Sign in for CONNECT and COMMIT, darling. Guest stops at MEET.","Your name at my table, or guest for one level. Choose."],
+ 's-age':["House rules first. Over 18, or the night ends here.","Age first, chemistry second. That's the law of my table."],
+ 's-greet':["Let's see how good you really are.","Everybody thinks they can choose. Tonight we find out.","Answer honest. Your dates are listening."],
+ 's-gender':["Queens or Kings — tell me which deck to deal from.","Choose your deck, darling. The cards are listening.","Queens or Kings. One deck, one night."],
+ 's-life':["Answer honestly. Every answer can cost you a date.","The door questions are the first hand. Play them true.","Honesty at the door saves heartbreak at the table."],
+ 's-out':["They flipped their own cards. Nothing personal — that's the game.","Opted out, not rejected. There's a difference, darling.","Some cards walk so the right one can stay."],
+ 's-pick':["Shuffled and dealt. Five cards, one pick. Choose wisely.","Five cards, one chance. Read the person, not just the picture.","The table is set. One pick, darling."],
+ 's-date':["Your date is seated. Draw a card — mind your glasses.","Seated and watching. Draw when ready.","The date begins. Mind your glasses, darling."],
+ 's-mate':["Hold on — not everyone left.","The bar kept a secret, darling. Look who's still here."],
+ 's-end':["That's the hand. Shuffle up and play again whenever you're ready.","Night's over, darling. The deck remembers.","That's the hand you played. Another shuffle awaits."]};
+const CHIP_VERDICTS={ace:['the house kept the temptation stack','temptation paid out, then collected'],rich:['sharp reader — the stack says so','a reader, not a gambler — the chips agree','the stack grew because the read was true'],even:['held your own at the table','broke even with your pride intact','the table respects a steady hand'],low:['the table taught you something','tuition paid — lessons pending','chips down, wisdom up'],broke:['broke — confidence outran the read','the felt took it all. Read closer next time','empty stack, full lesson']};
+const INSIGHT_LINES=["{n} nights at my table. I'm learning your type.","{n} hands played. Your pattern is showing, darling.","I keep the receipts, darling — {n} nights and counting.","The deck remembers {n} nights of your choices."];
+
 const LIFE = [
  {q:"Do you have kids?", btns:[["YES","kidsYes"],["NO",null]]},
  {q:"Do You Smoke?", btns:[["YES","smokeYes"],["NO",null]]},
@@ -1015,7 +1133,7 @@ const OUT_QUOTES = {
  faithSecular:{F:"I respect your walk. It's just not the road I'm on.", M:"I respect your walk. It's just not the road I'm on."}
 };
 const CARD_QUOTES={"sophia": {"out": "I light up rooms, baby — but I won't dim mine for anybody."}, "emily": {"out": "I'm up with the sun and chasing fire. Night owls burn out on me."}, "jasmine": {"out": "Jazz doesn't do sloppy. If the bottle leads, I'm out.", "faith": "I respect your faith, truly. But if it runs your whole life, we won't harmonize."}, "mia": {"out": "I keep my air clean and my mind clear. Smoke clouds both."}, "aaliyah": {"out": "I am building my future first. A ready-made family isn't my hand.", "faith": "My faith is my compass. I need a man walking the same direction."}, "liam": {"out": "I've got my pride to raise already. No room for a bigger one yet."}, "jaden": {"out": "I move too fast for hangovers. Drink heavy, lose me.", "faith": "Faith is cool — just not my co-pilot. If it's central for you, I'm out."}, "ethan": {"out": "I'm up before the city. Sleep till noon and you'll miss me."}, "dante": {"out": "I play with fire, not smoke. That habit's a dealbreaker."}, "noah": {"out": "I chart my course at dawn. Night owls drift off my map."}, "valentina": {"out": "A vixen sips, she doesn't stumble. Keep up or step aside."}, "grace": {"out": "Grace rises early and shines. I need a man who meets the morning.", "faith": "God first, always. I need a king who kneels before he leads."}, "chloe": {"out": "Luck favors the early. I'm not waiting on a sleepy king."}, "priya": {"out": "My mornings are sacred. A night owl would dim my pearl."}, "raven": {"out": "Royale doesn't breathe secondhand anything. Smoke and I'm gone."}, "marcus": {"out": "Midas touch, full house already. I'm not adding kids to the pot.", "faith": "Midas is nothing without God. Same faith or no deal."}, "diego": {"out": "Diablo's hot enough without cigarettes. That smoke kills the mood."}, "andre": {"out": "Ace of Hearts, but my table's full. Kids aren't in my hand right now."}, "tyler": {"out": "Tex rides at sunrise. Stay up all night and you'll ride alone."}, "kenji": {"out": "Kingpin moves early and quiet. Late sleepers lose the board."}, "nia": {"out": "The rhythm's mine — I don't miss a beat for anybody."}, "camille": {"out": "Velvet voice, soft heart, firm boundaries. Respect all three."}, "sasha": {"out": "I think three moves ahead. That move? Already counted out.", "faith": "My faith is three moves deep. I can't build on different ground."}, "destiny": {"out": "I am building an empire, not inheriting a family. Not yet.", "faith": "My hustle is blessed and covered. I need a man under the same covering."}, "rosa": {"out": "I feed people I love — but I'm not raising yours. Lo siento."}, "imani": {"out": "I'm the anchor for everybody at work. Home needs to be my calm."}, "bianca": {"out": "I ink forever for a living. Smoke on your breath? Hard pass.", "faith": "I ink what I believe on skin. Organized faith running the show? Not for me."}, "tanya": {"out": "Top shelf only, honey. If you can't hold your liquor, hold the door."}, "hope": {"out": "I chase sunrises at a run. Sleep in and you'll never catch me."}, "mei": {"out": "I tend quiet gardens and early light. Late nights wilt me."}, "jordan": {"out": "Smooth keys, steady tempo. I don't change my tune for anyone."}, "caleb": {"out": "I build on solid ground. Some foundations I won't move.", "faith": "I build my life on my faith. Different foundation, no house."}, "omar": {"out": "My verses come from somewhere sacred. I protect that source.", "faith": "My poetry prays before it speaks. I need a heart that answers the same call."}, "deshawn": {"out": "Coach's rule: discipline wins. I need a teammate, not a project."}, "victor": {"out": "Vintage taste, clear head. A drunk date is a scratched record."}, "silas": {"out": "I drift light and sober. Heavy drinking anchors me down."}, "kofi": {"out": "The griot rises with the story. Night owls miss the first chapter."}, "ren": {"out": "High score needs a clear head and early start. Game over otherwise.", "faith": "I respect the path. It's just not my game. Central faith and me don't mix."}, "emeka": {"out": "I forge with fire and patience. Smoke just clouds the work."}, "hugo": {"out": "Harvest starts before dawn. A night owl starves my schedule."}};
-function quoteFor(c,tag){const q=CARD_QUOTES[c.id]; if(q&&q[tag])return q[tag]; if(q&&(tag==='faithSame'||tag==='faithSecular')&&q.faith)return q.faith; if(q&&q.out)return q.out; return OUT_QUOTES[tag]?OUT_QUOTES[tag][c.dates]:'';}
+function quoteFor(c,tag){const q=CARD_QUOTES[c.id]; const own=(q&&q[tag])||(q&&(tag==='faithSame'||tag==='faithSecular')&&q.faith)||(q&&q.out)||(OUT_QUOTES[tag]?OUT_QUOTES[tag][c.dates]:''); const alts=OUT_ALT[tag]||[]; return bagPick('outq_'+tag+'_'+c.id,[own].concat(alts));}
 let pool=[], dealt=[], eliminated=new Set(), lifeIdx=0, pendingOut=[], myGender='F';
 let lifeAnswers=[], doorLocked=false, pendingCorrections=[];
 let date=null, attraction=0, glasses=3, bartenderUsed=false, qOrder=[], qIdx=0, correctCount=0;
@@ -1053,7 +1171,7 @@ function dealerInsight(){ try{ const runs=JSON.parse(localStorage.getItem('prowe
   if(bent>=2) return `<br><i>The Dealer: "Faith is central to you — yet ${bent} times you picked across faith. Your heart negotiates."</i>`;
   const whys=runs.map(r=>r.whyPick||r.why).filter(Boolean); const top=whys.sort((a,b)=>whys.filter(x=>x===b).length-whys.filter(x=>x===a).length)[0];
   if(top && whys.filter(x=>x===top).length>=2) return `<br><i>The Dealer: "I see a pattern — you keep choosing for ${top.toLowerCase()}. Noted."</i>`;
-  return `<br><i>The Dealer: "${runs.length} nights at my table. I'm learning your type."</i>`; }catch(e){ return ''; } }
+  return `<br><i>The Dealer: "${bagPick('insight',INSIGHT_LINES).replace('{n}',runs.length)}"</i>`; }catch(e){ return ''; } }
 
 const DEALER_LINES={
  's-outside':"I'm The Dealer. This is my table — step up when you're ready.",
@@ -1078,7 +1196,7 @@ function go(id){document.getElementById('app').dataset.screen=id;document.queryS
     bgEl.classList.toggle('dim', !inside); if(window.clubAudio) clubAudio(inside); }
  const d=document.getElementById('dealer');
  if(id==='s-pick' && typeof dealt!=='undefined' && dealt.length){document.getElementById('dealerLine').textContent="Shuffled and dealt. "+dealt.length+" card"+(dealt.length===1?"":"s")+" on the table, one pick. Choose wisely.";d.classList.add('on');}
- else if(DEALER_LINES[id]){document.getElementById('dealerLine').textContent=DEALER_LINES[id];d.classList.add('on');}
+ else if(DEALER_SCREEN_LINES[id]){document.getElementById('dealerLine').textContent=bagPick('screen_'+id,DEALER_SCREEN_LINES[id]);d.classList.add('on');}
  else d.classList.remove('on');
  const mb=document.getElementById('menuBtn'); if(mb) mb.style.display=(id==='s-outside')?'none':'flex';
  const iv=window.__introVideo; if(iv){ if(id==='s-outside'&&!document.hidden) iv.play().catch(function(){}); else iv.pause(); }}
@@ -1204,7 +1322,7 @@ function dealPick(reshuffle){
     </div><div class="cap">${c.name} — ${c.nick}</div></div>`).join('') || '<p class="card-q">Everyone opted out. Tough crowd.</p>';
   renderReshuffle();
   go('s-pick');
-  if(reshuffle) dealerCoach('New hand, darling — same answers, same opt-outs. The table remembers what you paid for it.');
+  if(reshuffle) dealerCoachVar('reshuffle');
 }
 function renderReshuffle(){
   const el=document.getElementById('reshuffleBox'); if(!el) return;
@@ -1338,22 +1456,22 @@ function settleBet(score){
   const delta=payout-bet;
   chips=Math.max(0,chips+payout); drawChips(payout); updateMeter();
   if(RUN){ RUN.bets=RUN.bets||[]; RUN.bets.push({level:dateLevel,bet:bet,score:score,delta:delta,balance:chips}); }
-  if(delta>0) dealerCoach('Chips won. You read that right — the stack grows.');
-  else if(delta<0) dealerCoach('Chips gone. Confidence is not the same as reading the person.');
+  if(delta>0) dealerCoachVar('chipsWin');
+  else if(delta<0) dealerCoachVar('chipsLoss');
 }
 function buyGlass(){
   if(glasses>=3||glasses<=0||chips<CHIP_RULES.buybackCost||chipBuybacks[dateLevel]) return;
   chips-=CHIP_RULES.buybackCost; chipBuybacks[dateLevel]=true; glasses++; drawChips(-CHIP_RULES.buybackCost); drawGlasses();
   if(RUN){ RUN.buybacks=RUN.buybacks||[]; RUN.buybacks.push({level:dateLevel,cost:CHIP_RULES.buybackCost,balance:chips}); }
-  dealerCoach('Glass bought back. Once per level, darling — spend the rest on reading, not recovering.');
+  dealerCoachVar('buyback');
   drawQCards();
 }
 function chipVerdict(){
-  if(date&&date.ace&&RUN&&RUN.aceRevealed) return 'the house kept the temptation stack';
-  if(chips>=20) return 'sharp reader — the stack says so';
-  if(chips>=10) return 'held your own at the table';
-  if(chips>0) return 'the table taught you something';
-  return 'broke — confidence outran the read';
+  if(date&&date.ace&&RUN&&RUN.aceRevealed) return bagPick('cv_ace',CHIP_VERDICTS.ace);
+  if(chips>=20) return bagPick('cv_rich',CHIP_VERDICTS.rich);
+  if(chips>=10) return bagPick('cv_even',CHIP_VERDICTS.even);
+  if(chips>0) return bagPick('cv_low',CHIP_VERDICTS.low);
+  return bagPick('cv_broke',CHIP_VERDICTS.broke);
 }
 /* Table events: live moments between questions, ~1 per level, never
    before the first question or during a level transition. Choices are
@@ -1476,10 +1594,10 @@ function answerEvent(id,i){
   else { attraction=Math.max(0,attraction-8); chips=Math.max(0,chips-CHIP_RULES.eventLoss); drawChips(-CHIP_RULES.eventLoss);
     if(ev.risky){ glasses--; drawGlasses(); } }
   drawChips(); updateMeter(); reactCue(score,score===0&&ev.risky);
-  dealerCoach(score===2?'That landed with '+date.name+'. The room noticed too.':score===1?'Steady. '+date.name+' is still reading you.':(ev.risky?'Careful — that cost a glass. '+date.name+' felt it.':'Careful — '+date.name+' pulled back, but your glasses survived.'));
+  dealerCoachVar(score===2?'lean':score===1?'ok':(ev.risky?'pullGlass':'pullNoGlass'));
   eventMemory.push(ev.memory);
   if(RUN){ RUN.events=RUN.events||[]; RUN.events.push({id:id,level:dateLevel,choice:i<0?'timeout':ev.a[i][0],score:score}); }
-  const line=((score===2?ev.good:score===1?ev.ok:ev.bad).replace(/\{name\}/g,date.name))+(date.ace?aceHint():'');
+  const line=(bagPick('evt_'+ev.id+'_'+score,[score===2?ev.good:score===1?ev.ok:ev.bad].concat((EVENT_ALT[ev.id]||{})[score]||[])).replace(/\{name\}/g,date.name))+(date.ace?aceHint():'');
   if(glasses<=0 && !bartenderUsed){
     bartenderUsed=true; glasses=1; drawGlasses();
     say(line+' The bartender slides you one last glass. "One more shot. Make it count."',()=>afterAnswer(),date.name.toUpperCase());
@@ -1548,7 +1666,7 @@ function showBlackjackBet(){
 }
 function bjSkip(){ bjMode(false);
   if(RUN){ RUN.blackjack=RUN.blackjack||[]; RUN.blackjack.push({level:dateLevel,bet:0,result:'skipped'}); }
-  dealerCoach('No bet, no hand. '+date.name+' notes the discipline — or the fear.');
+  dealerCoachVar('bjSkip');
   drawQCards();
 }
 function bjStart(bet){
@@ -1559,7 +1677,7 @@ function bjStart(bet){
   /* deal order: player, dealer up, player, dealer hole */
   bj.player.push(deck.shift()); bj.dealer.push(deck.shift());
   bj.player.push(deck.shift()); bj.dealer.push(deck.shift());
-  dealerCoach('Blackjack. Beat my 17, darling — and mind how it looks from across the table.');
+  dealerCoachVar('bjStart');
   if(bjIsBlackjack(bj.player)||bjIsBlackjack(bj.dealer)){ bjSettle(); return; }
   bjRender(false);
 }
@@ -1623,12 +1741,12 @@ function bjSettle(){
   dealerCoach(headline+(net>0?' +'+net+' chips.':net<0?' '+net+' chips.':''));
   let line;
   if(date.ace) line='“See? The house always loves me. Easy, right?” *smiles like winning is a habit*'+aceHint();
-  else if(reckless) line='*pulls back a little* “Chasing it past reason? I have dated that energy before.”';
-  else if(net>0&&bj.doubled&&style==='thrill') line='*leans in, eyes bright* “Bold. I like a player who commits.”';
-  else if(net>=0&&style==='cautious') line='*relaxes* “Smart play. You know when to stand — in cards and, I hope, in life.”';
-  else if(net>0) line='*grins* “Winner looks good on you.”';
-  else if(net===0) line='*shrugs with a smile* “Even. Like a good first conversation.”';
-  else line='*winces kindly* “The house wins sometimes. How you lose tells me more.”';
+  else if(reckless) line=bagPick('bj_reckless',BJ_LINES.reckless);
+  else if(net>0&&bj.doubled&&style==='thrill') line=bagPick('bj_thrill',BJ_LINES.thrillWin);
+  else if(net>=0&&style==='cautious') line=bagPick('bj_cautious',BJ_LINES.cautious);
+  else if(net>0) line=bagPick('bj_win',BJ_LINES.win);
+  else if(net===0) line=bagPick('bj_push',BJ_LINES.push);
+  else line=bagPick('bj_lose',BJ_LINES.lose);
   bjRender(true);
   document.getElementById('spkName').textContent=date.name.toUpperCase();
   document.getElementById('dateSpeech').textContent=line;
@@ -1639,14 +1757,14 @@ function bjFinish(){ const b=document.getElementById('bjContinue'); if(b) b.disa
 
 function setDateBeat(beat){ const el=document.getElementById('s-date'); if(el) el.classList.toggle('answering',beat==='answer'); }
 function drawQCards(){ setDateBeat('draw');
-  dealerCoach(dateLevel===3?'Level 3. Draw a real-life card — and mean your answer.':dateLevel===2?'Draw a deeper card. '+(date?date.name:'Your date')+' is listening for character now.':'Your date is seated. Draw a card — mind your glasses.');
+  dealerCoachVar('draw'+dateLevel);
   const deep=dateLevel===2, commit=dateLevel===3;
   const buy=(glasses<3&&glasses>0&&chips>=CHIP_RULES.buybackCost&&!chipBuybacks[dateLevel])?`<button class="btn small" onclick="buyGlass()">🪙 ${CHIP_RULES.buybackCost} CHIPS — BUY BACK A GLASS</button>`:'';
   document.getElementById('dateBody').innerHTML='<p class="note">'+(commit?'Level 3 · COMMIT — draw a real-life card':deep?'Level 2 · CONNECT — draw a deeper card':'Draw a question card')+'</p><div class="qcards">'+
     [0,1,2].map(i=>`<div class="qcard${commit?' commit':deep?' deep':''}" onclick="ask()"></div>`).join('')+'</div>'+buy;
 }
 function ask(){ setDateBeat('answer');
-  dealerCoach('Read '+(date?date.name:'your date')+', darling. Bet on your read if you trust it — then answer true.');
+  dealerCoachVar('ask');
   if(dateLevel===3){
     if(l3Idx>=l3Order.length){ finishLevel3(); return; }
     const Q=COMMIT_QUESTIONS[l3Order[l3Idx]];
@@ -1707,10 +1825,10 @@ function applyAiResult(playerText, reply, delta){
   if(RUN){ RUN.l1Answers=RUN.l1Answers||[]; RUN.l1Answers.push({id:Q.id,answer:playerText,fit:delta>=25?2:delta<=-10?0:1,ai:true}); RUN.aiExchanges=RUN.aiExchanges||[]; RUN.aiExchanges.push({id:date.id, q:Q.q, said:playerText, reply:reply, delta:delta}); }
   settleBet(delta>=25?2:delta<=-10?0:1); attraction=Math.max(0, Math.min(100, attraction+delta)); updateMeter();
   if(delta>=25){
-    correctCount++; reactCue(2,false); dealerCoach('That landed with '+date.name+'. Keep being that honest.');
+    correctCount++; reactCue(2,false); dealerCoachVar('lean');
     say(reply, ()=> afterAnswer(), date.name.toUpperCase());
   } else if(delta<=-10){
-    glasses--; drawGlasses(); reactCue(0,true); dealerCoach('Careful — that cost a glass. '+date.name+' felt it.');
+    glasses--; drawGlasses(); reactCue(0,true); dealerCoachVar('pullGlass');
     if(glasses<=0 && !bartenderUsed){
       say(reply, ()=>{ bartenderUsed=true; glasses=1; drawGlasses();
         say(myGender==='M'
@@ -1723,7 +1841,7 @@ function applyAiResult(playerText, reply, delta){
       say(reply, ()=> afterAnswer(), date.name.toUpperCase());
     }
   } else {
-    reactCue(1,false); dealerCoach('Safe answer. '+date.name+' wants the deeper one.');
+    reactCue(1,false); dealerCoachVar('ok');
     say(reply, ()=> afterAnswer(), date.name.toUpperCase());
   }
 }
@@ -1740,15 +1858,15 @@ function answer(i){
   const fit=date.ace?2:(Q.a[i]&&Array.isArray(Q.a[i])?valueFit(Q.a[i][1]):(i===Q.good?2:0));
   if(RUN){ RUN.l1Answers=RUN.l1Answers||[]; RUN.l1Answers.push({id:Q.id,answer:Array.isArray(Q.a[i])?Q.a[i][0]:Q.a[i],fit:fit}); } settleBet(fit);
   if(fit===1){
-    attraction=Math.min(100, attraction+25); updateMeter(); reactCue(1,false); dealerCoach('Safe answer. '+date.name+' is still deciding.');
-    say("Noted. I am still deciding what that answer says about you.", ()=> afterAnswer(), date.name.toUpperCase());
+    attraction=Math.min(100, attraction+25); updateMeter(); reactCue(1,false); dealerCoachVar('ok');
+    say(bagPick('l1ok',REACT_TAILS[1][1]), ()=> afterAnswer(), date.name.toUpperCase());
   } else if(fit===2){
-    correctCount++; attraction=Math.min(100, attraction+50); updateMeter(); reactCue(2,false); dealerCoach('That landed with '+date.name+'. Keep being that honest.');
+    correctCount++; attraction=Math.min(100, attraction+50); updateMeter(); reactCue(2,false); dealerCoachVar('lean');
     const useGreat = Q.greatTxt && correctCount>1;
-    say((useGreat ? Q.greatTxt : Q.goodTxt)+(date.ace?aceHint():''), ()=> afterAnswer(),
+    say((useGreat ? Q.greatTxt : Q.goodTxt)+reactTail(1,2)+(date.ace?aceHint():''), ()=> afterAnswer(),
         (!useGreat && qIdx===1) ? date.name.toUpperCase() : 'THE DEALER');
   } else {
-    glasses--; drawGlasses(); reactCue(0,true); dealerCoach('Careful — that cost a glass. '+date.name+' felt it.');
+    glasses--; drawGlasses(); reactCue(0,true); dealerCoachVar('pullGlass');
     if(glasses<=0 && !bartenderUsed){
       bartenderUsed=true; glasses=1; drawGlasses();
       say(myGender==='M'
@@ -1758,7 +1876,7 @@ function answer(i){
     } else if(glasses<=0){
       optOut();
     } else {
-      say("Hmm… I don't know if that's really my vibe. Let's keep things light and fun, though!", ()=> afterAnswer(), date.name.toUpperCase());
+      say(bagPick('l1pull',REACT_TAILS[1][0]), ()=> afterAnswer(), date.name.toUpperCase());
     }
   }
 }
@@ -1770,8 +1888,8 @@ function answerDeep(i){
   else if(score===1){ attraction=Math.min(100,attraction+5); }
   else { attraction=Math.max(0,attraction-10); glasses--; drawGlasses(); }
   updateMeter(); reactCue(score,score===0);
-  const line=(score===2?Q.good:score===1?Q.ok:Q.bad)+dateFlavor(score,score===0)+(date.ace?aceHint():'');
-  dealerCoach(score===2?'That landed with '+date.name+'. Keep being that honest.':score===1?'Safe answer. '+date.name+' wants deeper, darling.':'Careful — that cost a glass. '+date.name+' felt it.');
+  const line=(score===2?Q.good:score===1?Q.ok:Q.bad)+reactTail(2,score)+dateFlavor(score,score===0)+(date.ace?aceHint():'');
+  dealerCoachVar(score===2?'lean':score===1?'ok':'pullGlass');
   if(glasses<=0 && !bartenderUsed){
     bartenderUsed=true; glasses=1; drawGlasses();
     say(line+" The bartender slides you one last glass. \"One more shot. Make it count.\"",
@@ -1779,7 +1897,7 @@ function answerDeep(i){
   } else if(glasses<=0){
     say(line, ()=> optOut(), date.name.toUpperCase());
   } else if(l2Answered===2 && l2Idx<l2Order.length){
-    say(line, ()=> say("Halfway through CONNECT. The crowd is quieter now — just you two and the truth. Do not perform. Connect.",
+    say(line, ()=> say(transitionLine('halfway2'),
       ()=> afterAnswer(), 'THE DEALER'), date.name.toUpperCase());
   } else {
     say(line, ()=> afterAnswer(), date.name.toUpperCase());
@@ -1793,7 +1911,7 @@ function startLevel2(){
   try{ const band=document.getElementById('clubBand'), amb=document.getElementById('clubAmb');
     if(band&&!band.paused) fadeTo(band,0.11,2500);
     if(amb&&!amb.paused) fadeTo(amb,0.06,2500); }catch(e){}
-  dealerCoach('Level 2 · CONNECT. Lights lower, questions deeper. This is where chemistry becomes character.');
+  dealerCoachVar('start2');
   document.getElementById('dateSpeechBox').style.display='none';
   drawQCards();
 }
@@ -1805,8 +1923,8 @@ function answerCommit(i){
   else if(score===1){ attraction=Math.min(100,attraction+2); }
   else { attraction=Math.max(0,attraction-15); glasses--; drawGlasses(); }
   updateMeter(); reactCue(score,score===0);
-  const line=(score===2?Q.good:score===1?Q.ok:Q.bad)+dateFlavor(score,score===0);
-  dealerCoach(score===2?'That is commitment talking, and '+date.name+' heard it. Stay right there.':score===1?'Safe. '+date.name+' needs the whole truth at Level 3, darling.':'That cost a glass here. '+date.name+' felt that answer.');
+  const line=(score===2?Q.good:score===1?Q.ok:Q.bad)+reactTail(3,score)+dateFlavor(score,score===0);
+  dealerCoachVar(score===2?'lean':score===1?'ok':'pullGlass');
   if(glasses<=0 && !bartenderUsed){
     bartenderUsed=true; glasses=1; drawGlasses();
     say(line+" The bartender slides you one last glass. \"One more shot. Make it count.\"",
@@ -1814,7 +1932,7 @@ function answerCommit(i){
   } else if(glasses<=0){
     say(line, ()=> optOut(), date.name.toUpperCase());
   } else if(l3Answered===2 && l3Idx<l3Order.length){
-    say(line, ()=> say("Halfway through COMMIT. The crowd is gone quiet — this is the part of the night that decides what morning looks like.", ()=> afterAnswer(), 'THE DEALER'), date.name.toUpperCase());
+    say(line, ()=> say(transitionLine('halfway3'), ()=> afterAnswer(), 'THE DEALER'), date.name.toUpperCase());
   } else {
     say(line, ()=> afterAnswer(), date.name.toUpperCase());
   }
@@ -1827,27 +1945,26 @@ function startLevel3(){
   try{ const band=document.getElementById('clubBand'), amb=document.getElementById('clubAmb');
     if(band&&!band.paused) fadeTo(band,0.06,2500);
     if(amb&&!amb.paused) fadeTo(amb,0.025,2500); }catch(e){}
-  dealerCoach('Level 3 · COMMIT. Real life, real stakes. Answer like a partner, not a prospect.');
+  dealerCoachVar('start3');
   document.getElementById('dateSpeechBox').style.display='none';
   drawQCards();
 }
 function finishLevel2(){
   if(attraction>=70 && glasses>0){
-    say(`Level 2 · CONNECT — cleared. ${date.name} is still holding your gaze, and the room just got quieter. Level 3 · COMMIT is not about charm anymore — conflict, money, family, loyalty. Real life. Show me who you are when it costs something.`,
-      ()=> startLevel3(), 'THE DEALER');
+    say(transitionLine('clear2'), ()=> startLevel3(), 'THE DEALER');
   } else {
-    say(`“I wanted this to be deeper than it was. I don't think we're connecting.”`, ()=> end("NOT CONNECTED", `${date.name} thanks you for the night, but Level 2 asked for more than the table gave.`), date.name.toUpperCase());
+    say('“'+transitionLine('notConnected')+'”', ()=> end("NOT CONNECTED", `${date.name} thanks you for the night, but Level 2 asked for more than the table gave.`), date.name.toUpperCase());
   }
 }
 function finishLevel3(){
   if(attraction>=85 && glasses>0){
-    say(`“I came here tonight to be chosen well — and you just showed me character, not just chemistry. Second date. Same table. Don't be late.”`,
-      ()=> end("MATE — SECOND DATE", `${date.name} slides their card across the felt to you — face up, no games. The Dealer's verdict: “You met, you connected, you committed to the truth when it cost you. That is prowess.” You stayed for the character underneath the chemistry. That is how a mate is chosen.`),
+    say('“'+transitionLine('mateSay')+'”',
+      ()=> end("MATE — SECOND DATE", transitionLine('mateEnd')),
       date.name.toUpperCase());
   } else {
     const reason=l3Correct===0?'commitment answers never landed':attraction<70?'the real-life answers pulled us apart':'we were close, but close is not commitment';
-    say(`“I felt the chemistry. I even felt the connection. But commitment is where I live — and ${reason}. I have to walk.”`,
-      ()=> end("WALKED AT COMMIT", `${date.name} thanks you for an honest night and walks with respect — Level 3 asked for a partner, and the table gave a prospect. The Dealer notes where it ended.`),
+    say('“'+transitionLine('walkedSay',reason)+'”',
+      ()=> end("WALKED AT COMMIT", transitionLine('walkedEnd')),
       date.name.toUpperCase());
   }
 }
@@ -1906,7 +2023,7 @@ function pickReply(tone){
   const R=(OUT_RESPONSES[c._outReason]||OUT_RESPONSES._default);
   document.getElementById('outTalkBtns').style.display='none';
   const resp=document.getElementById('outTalkResp');
-  resp.innerHTML = "<b style='font-style:normal;color:#ffb46b'>"+c.name.toUpperCase()+":</b> “"+R[tone]+"”";
+  resp.innerHTML = "<b style='font-style:normal;color:#ffb46b'>"+c.name.toUpperCase()+":</b> “"+bagPick('outresp_'+(c._outReason||'x')+'_'+tone,[R[tone]].concat(OUT_RESP_ALT[tone]||[]))+"”";
   resp.style.display='block';
   document.getElementById('outTalkDone').style.display='block';
   renderOutButtons();
@@ -1952,7 +2069,7 @@ function skipOut(){
 }
 function optOut(){
   if(missedMate && !mateUsed && date && date.id!==missedMate.id){ showMateSave(); return; }
-  say(`“It's been nice talking to you, but I don't feel this is going anywhere.”`, ()=> end("OPTED OUT", `${date.name} has opted to no longer continue conversation.`), date.name.toUpperCase());
+  say('“'+transitionLine('optOutSay')+'”', ()=> end("OPTED OUT", transitionLine('optOutEnd')), date.name.toUpperCase());
 }
 function showMateSave(){
   const m=missedMate;
@@ -1972,10 +2089,9 @@ function showMateSave(){
 function meetMate(){ mateUsed=true; startDate(missedMate.id); }
 function endNight(){ end("OPTED OUT", `${date.name} has opted to no longer continue conversation.`); }
 function finish(){
-  if(attraction>=50 && glasses>0 && !window.__prowessUser){ pendingConnect=true; if(RUN){RUN.guestGate=true;} document.getElementById('loginGate').classList.add('on'); dealerCoach('Guest cleared MEET. Sign in with Google to continue to CONNECT.'); return; }
+  if(attraction>=50 && glasses>0 && !window.__prowessUser){ pendingConnect=true; if(RUN){RUN.guestGate=true;} document.getElementById('loginGate').classList.add('on'); dealerCoachVar('guestGate'); return; }
   if(attraction>=50 && glasses>0){
-    say(`Level 1 · MEET — cleared. ${date.name} is still here, and the attraction is real. I'm lowering the lights and quieting the crowd. Level 2 · CONNECT asks the deeper questions now. Answer like you mean it.`,
-      ()=> startLevel2(), 'THE DEALER');
+    say(transitionLine('clear1'), ()=> startLevel2(), 'THE DEALER');
   } else optOut();
 }
 function end(title, txt){
@@ -1990,9 +2106,9 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.93';
+const GAME_VERSION='0.94';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
-(function(){var el=document.getElementById('verLabel'); if(el) el.textContent='v'+GAME_VERSION;})();
+(function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
 async function checkUpdate(){
   try{

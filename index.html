@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:1.01-->
+<!--PROWESS_VERSION:1.02-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -616,7 +616,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <p id="gateMsg" style="color:#ffb3c2;font-size:13px;min-height:20px"></p>
 </div></div>
 
-<!-- BANNED (v1.01 admin) -->
+<!-- BANNED (v1.02 admin) -->
 <section class="screen" id="s-banned">
   <img class="liveDealer" data-asset="dealerPose" alt="The Dealer">
   <p class="card-q">REMOVED FROM THE TABLE</p>
@@ -1305,7 +1305,7 @@ let missedMate=null, mateUsed=false, mateReason='';
 let playerFaith=null, playerCentral=null;
 let RUN=null, dealTime=0, lastTap=null, highlightedPick=null; /* v0.77: highlighted != chosen; only CHOOSE confirms */
 function newRun(g){ RUN={t:Date.now(),gender:(typeof myGender!=='undefined'?myGender:null),version:(typeof GAME_VERSION!=='undefined'?GAME_VERSION:null),uid:(window.__prowessUser?window.__prowessUser.uid:null),guest:!window.__prowessUser,deck:g,answers:{},eliminated:[],dealt:[],secondChance:[],taps:[],pick:null,whyPick:null,whyInferred:null,outcome:null,corrections:pendingCorrections}; pendingCorrections=[]; }
-/* v1.01 abuse flag: typed answers scanned client-side; admin reviews queue */
+/* v1.02 abuse flag: typed answers scanned client-side; admin reviews queue */
 const ABUSE_WORDS=['fuck','shit','bitch','whore','slut','nigger','nigga','faggot','retard','kill yourself','kys','rape','send nudes','dick pic','pussy','cock','cum '];
 function flagTyped(text){ const t=' '+(text||'').toLowerCase()+' '; const hits=ABUSE_WORDS.filter(w=>t.includes(w)); return hits.length?{flagged:true,reasons:hits}:{flagged:false,reasons:[]}; }
 function saveRun(){ if(!RUN||RUN._saved) return; if(window.__prowessUser){RUN.uid=window.__prowessUser.uid;RUN.guest=false;} RUN._saved=true; try{ const runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]'); runs.push(RUN); localStorage.setItem('prowessRuns',JSON.stringify(runs.slice(-50))); }catch(e){} if(window.syncRunToCloud)try{syncRunToCloud(RUN);}catch(e){} }
@@ -2416,7 +2416,7 @@ function end(title, txt){ clearSave();
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='1.01';
+const GAME_VERSION='1.02';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -2684,7 +2684,7 @@ window.addEventListener('pageshow',_authRecheck);
 window.addEventListener('focus',_authRecheck);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)_authRecheck();});
 
-/* v1.01 admin + data collection (D.L. sharing game): signed-in runs sync
+/* v1.02 admin + data collection (D.L. sharing game): signed-in runs sync
    to Firestore prowessRuns; guest local only until sign-in merge.
    No email in run docs. Bans in prowessBans/{uid}. Rules deploy pending
    (backend/admin/README) — sync fails soft until then. */

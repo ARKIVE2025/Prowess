@@ -8,7 +8,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 .big{font-size:28px;color:#ffd98a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 .note{opacity:.8;font-size:13px}.flag{color:#ffb3c2}</style></head><body>
 <h1>♠ PROWESS Admin — The Dealer's Ledger</h1>
-<p class="note">Setup: add D.L.'s Google email to <code>ADMIN_EMAILS</code> below AND in <code>backend/admin/firestore.rules</code>, then deploy rules (see backend/admin/README.md). Until then this page denies everyone.</p>
+<p class="note">The Dealer's ledger — player choices, dating patterns, and abuse watch. Admin only.</p>
 <div id="authBox" class="card"><button onclick="signIn()">SIGN IN WITH GOOGLE</button> <span id="who"></span></div>
 <div id="dash" style="display:none">
  <div class="grid" id="stats"></div>
@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* ADMIN ALLOWLIST — D.L.: put your Google email here (and in firestore.rules) */
-var ADMIN_EMAILS=['REPLACE_WITH_DL_GOOGLE_EMAIL'];
+var ADMIN_EMAILS=['mywestin1@gmail.com'];
 var CONFIG={"apiKey": "AIzaSyCHEToLLuAWqpUDnQ-ohBS16iiQ81hn938", "authDomain": "modals-270fa.firebaseapp.com", "projectId": "modals-270fa", "storageBucket": "modals-270fa.firebasestorage.app", "messagingSenderId": "729181437460", "appId": "1:729181437460:web:1e44c95703d1c6f0897101"};
 /* apiKey replaced at build from game config */
 var RUNS=[];

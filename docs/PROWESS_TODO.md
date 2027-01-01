@@ -15,11 +15,11 @@ Open items only. Remove when done; phone verdict stays until D.L. confirms.
 - [ ] Old unreferenced assets (assets-11.js, old Dealer a3/a5/a6, old Valentina a27), dead CSS, build_mvp.py parity
 
 ## Systems (future, D.L. direction)
-- [x] Admin + data collection built BETA v1.01 (admin.html, run sync, abuse flags, bans, delete-my-data) — PENDING: D.L. Google email in ADMIN_EMAILS + firestore.rules, rules deploy from Cloud Shell (backend/admin/README.md)
+- [x] Admin + data collection built BETA v1.01, admin email wired v1.02 — PENDING: Luna rules deploy from Cloud Shell: `firebase deploy --only firestore:rules --project modals-270fa` (backend/admin/README.md)
 - [ ] Chips bigger plan — awaiting D.L.; keep CHIP_RULES extensible
 
 ## Phone verdicts owed (D.L.)
-- [ ] BETA v1.01 admin: sign in admin.html after allowlist+rules, run appears, ban test
+- [ ] BETA v1.02 admin: sign in admin.html (allowlist wired), after rules deploy run appears, ban test
 - [ ] BETA v1.00 crash save/restore: close mid-date, reopen, RESUME restores beat
 - [ ] BETA v0.99 music rotation (3 songs), v0.98 Groq CONNECT/COMMIT after redeploy
 - [ ] Faith test, reshuffle, opt-out buttons, sign-in loop fix, install prompt

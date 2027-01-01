@@ -1,12 +1,11 @@
 rules_version = '2';
 // PROWESS admin/data rules — D.L. Jan 1 2027.
-// SETUP: replace REPLACE_WITH_DL_GOOGLE_EMAIL with D.L.'s Google email
-// (same email as ADMIN_EMAILS in admin.html), then deploy — README.md.
+// Admin allowlist wired Jan 1 2027. Deploy pending — README.md.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email in ['REPLACE_WITH_DL_GOOGLE_EMAIL'];
+        && request.auth.token.email in ['mywestin1@gmail.com'];
     }
     // Runs: player creates/reads/deletes ONLY own; admin reads/deletes all.
     // No updates by players after create except own merge-sync of same doc.

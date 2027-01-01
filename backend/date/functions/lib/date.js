@@ -26,8 +26,17 @@ const PERSONAS = {
     faith: "christian",
     openness: "open",
     topics: [
+      "I light up rooms, baby — what do you bring to one?",
       "What would you say is your best quality when it comes to dating?",
-      "What's the first thing you notice about someone when you meet them?"
+      "What's the first thing you notice about someone when you meet them?",
+      "Pick a perfect Saturday together:",
+      "How do you like conversation to go on a first date?",
+      "What matters most in the person beside you?",
+      "The night is going well. What do you do?",
+      "What does 'home' mean to you?",
+      "What usually draws you to someone?",
+      "How fast do you move when you like someone?",
+      "What are you hoping this season of life builds?"
     ]
   }
 };

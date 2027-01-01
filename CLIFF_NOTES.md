@@ -1908,3 +1908,22 @@ Locked composition (s-date):
   L3 3; faith 3; bet buttons 3; zero console errors. Syntax 7
   inline scripts + sw OK.
 - Markers/CACHE 0.97.
+
+## 1 Jan 2027 — Luna: backend fix — prowessDate accepts Sophia's current questions
+
+- Cliff's v0.72 gave every date their own opener + a
+  shared 10-question MEET pool, but the deployed
+  prowessDate only accepted Sophia's two ORIGINAL
+  questions. Her opener was refused every time and her
+  second question usually was too — typed answers fell
+  back to scripted lines ("music swallowed that one").
+  The game hid it; D.L. asking for a Sophia test guide
+  surfaced it.
+- Fix is backend-only (no game change, no version bump):
+  Sophia's accepted topics now = her opener + all 10
+  MEET_POOL questions. Persona, scoring, clamps and
+  guardrails unchanged. Node tests 8/8 pass (off-list
+  topics still rejected).
+- Needs one redeploy from Cloud Shell:
+  firebase deploy --only functions:prowessDate
+  --project modals-270fa (from backend/date).

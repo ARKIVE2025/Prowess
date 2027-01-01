@@ -2014,3 +2014,24 @@ Locked composition (s-date):
 - Verified locally (headless): band swaps to the new
   track at end and back again; credit line present.
 - Built on v0.98 head, head gated. Markers/CACHE 0.99.
+
+## 1 Jan 2027 — Cliff: BETA v1.00 crash save/restore + to-do list (D.L.)
+
+- D.L. approved build+push. Autosave unfinished run to localStorage
+  every beat (1s interval + pagehide/hidden): screen, door answers,
+  opt-outs heard, hand/highlight, date, level, attraction, glasses,
+  chips, question orders/indexes, faith test, reshuffle, event/
+  blackjack state, RUN log. Guest and signed-in (uid) saves keyed
+  separately; no save on intro/login.
+- On load with unfinished save: Dealer prompt "Welcome back — resume
+  your date?" RESUME restores exact beat (date answers pop via tap/
+  600ms failsafe), START FRESH clears. Cleared on end, sign-out,
+  restart/exit. Version guard: corrupt/mismatched save ignored+cleared.
+- docs/PROWESS_TODO.md created: Luna Groq redeploy, share.jpg,
+  white-face art pass, Dealer multi-shots approval, asset cleanup,
+  bartender animation, backend choice-data sync, chips bigger plan,
+  phone verdicts.
+- DOM click-through verified (jsdom): door -> pick -> date answers 4
+  -> autosave -> reload -> resume gate -> RESUME -> s-date answers 4;
+  corrupt save cleared; end clears save. Luna Groq/music untouched.
+- Built on Luna v0.99 dc1a804, head rechecked. Markers/CACHE 1.00.

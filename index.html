@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.99-->
+<!--PROWESS_VERSION:1.00-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -460,6 +460,11 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 @media (hover:hover) and (pointer:fine){#s-pick .dcard.picked:hover{transform:translateY(-16px) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){#s-pick .dcard{transition:none}#s-pick .dcard.picked{transform:none}}
 /* v0.80 Google login + guest limit (D.L.): guest MEET only, Google full date */
+#resumeGate{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(5,0,20,.82);backdrop-filter:blur(4px);padding:20px}
+#resumeGate.on{display:flex}
+#resumeGate .box{max-width:440px;width:100%;text-align:center;background:rgba(20,4,28,.96);border:1px solid #d4af37;border-radius:18px;padding:26px 22px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+#resumeGate h3{color:#f3d27a;letter-spacing:.14em;margin:6px 0 10px}
+#resumeGate p{color:#f5e9d0;line-height:1.45}
 #loginGate{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(5,0,20,.78);backdrop-filter:blur(4px);padding:20px}
 #loginGate.on{display:flex}
 #loginGate .box{max-width:440px;width:100%;text-align:center;background:rgba(20,4,28,.94);border:1px solid #d4af37;border-radius:18px;padding:26px 22px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
@@ -600,6 +605,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <p class="note" style="font-size:12px;opacity:.8">Your account tracks your choices and progress so the Dealer can deal you a better hand.</p>
   <button class="btn backBtn" onclick="go('s-outside')">← BACK</button>
 </section>
+<div id="resumeGate" role="dialog" aria-label="Resume saved game"><div class="box"><img class="dealerFace" data-asset="dealerFace" alt="The Dealer"><span class="dealerTag">THE DEALER</span><h3>WELCOME BACK</h3><p id="resumeTxt">Welcome back — resume your date?</p><button class="btn" onclick="resumeSaved()">RESUME</button><button class="btn ghost" onclick="freshSaved()">START FRESH</button></div></div>
 <div id="loginGate" role="dialog" aria-label="Sign in to continue"><div class="box">
   <h3>LEVEL 2 · CONNECT</h3>
   <p id="gateTxt">You cleared MEET, guest. The lights go lower from here — sign in with Google to continue this date and save your progress, chips and choices to your account.</p>
@@ -1331,6 +1337,102 @@ const DEALER_LINES={
  's-date':"Your date is seated. Draw a card — mind your glasses.",
  's-mate':"Hold on — not everyone left.",
  's-end':"That's the hand. Shuffle up and play again whenever you're ready."};
+
+/* v1.00 crash save/restore (D.L. Jan 1): autosave unfinished run to
+   localStorage every beat; on load Dealer offers RESUME / START FRESH.
+   Guest and signed-in saves keyed separately. Cleared on end, sign-out,
+   restart/exit, fresh. Corrupt/version-mismatched saves ignored. */
+const SAVE_VER=1, SAVE_SCREENS=['s-life','s-out','s-pick','s-date','s-mate'];
+function saveKey(){ return 'prowessSave_'+(window.__prowessUser?window.__prowessUser.uid:'guest'); }
+function clearSave(){ try{localStorage.removeItem(saveKey());}catch(e){} }
+function cardState(c){ return c?{id:c.id,quote:c._outQuote||null,reason:c._outReason||null,heard:!!c._heard,xchg:c._xchg||null,tone:c._tone||null}:null; }
+function autosave(){
+  try{
+    const scr=document.getElementById('app').dataset.screen;
+    if(!RUN||!SAVE_SCREENS.includes(scr)) return;
+    const ft=faithTest?Object.assign({},faithTest,{queue:faithTest.queue.map(q=>q.q),current:faithTest.current?faithTest.current.q:null}):null;
+    const data={v:SAVE_VER,t:Date.now(),screen:scr,myGender,lifeIdx,lifeAnswers,doorLocked,
+      pendingOut:pendingOut.map(cardState),dealt:dealt.map(c=>c.id),highlightedPick,chips,currentBet,reshuffleUsed,
+      dateId:date?date.id:null,dateLevel,attraction,glasses,bartenderUsed,correctCount,
+      qOrder:qOrder.map(q=>q.id),qIdx,l2Order,l2Idx,l2Correct,l2Answered,l3Order,l3Idx,l3Correct,l3Answered,
+      faithTest:ft,aceHintsShown,chipBuybacks,eventDone,eventAt,eventMemory,bjDone,aiHistory,
+      missedMate:cardState(missedMate),mateUsed,mateReason,playerFaith,playerCentral,
+      pendingConnect:!!(typeof pendingConnect!=='undefined'&&pendingConnect),RUN:JSON.parse(JSON.stringify(RUN))};
+    localStorage.setItem(saveKey(),JSON.stringify(data));
+  }catch(e){}
+}
+function loadSave(){
+  try{ const d=JSON.parse(localStorage.getItem(saveKey())||'null');
+    if(!d||d.v!==SAVE_VER||!SAVE_SCREENS.includes(d.screen)||!d.RUN) { if(d) clearSave(); return null; }
+    return d; }catch(e){ clearSave(); return null; }
+}
+function applyCardState(c,st){ if(c&&st){c._outQuote=st.quote;c._outReason=st.reason;c._heard=st.heard;c._xchg=st.xchg;c._tone=st.tone;} return c; }
+function renderPickSave(){
+  const deckEl=document.getElementById('pickDeck'); deckEl.classList.remove('hasPick');
+  deckEl.innerHTML=dealt.map((c,i)=>`<div class="cwrap" data-pick-wrap="${c.id}"><div class="dcard${c.new?' nc':''}" data-pick="${c.id}" role="button" tabindex="0" aria-pressed="false" aria-label="Highlight ${c.name}" style="animation-delay:${i*0.13}s" onclick="showProfile('${c.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showProfile('${c.id}')}"><div class="face"><img src="${c.card}"></div></div><div class="cap">${c.name} — ${c.nick}</div></div>`).join('');
+  document.getElementById('pickBox').innerHTML=''; renderReshuffle(); go('s-pick');
+  if(highlightedPick&&dealt.some(c=>c.id===highlightedPick)) showProfile(highlightedPick);
+}
+function renderOutSave(){
+  document.getElementById('outTitle').textContent=pendingOut.length+" date(s) opted out!";
+  document.getElementById('outDeck').innerHTML=pendingOut.map((c,i)=>`<div class="cwrap"><div class="dcard${c.new?' nc':''}${c._heard?' out':''}" onclick="flipOut(this,${i})"><div class="face"><img src="${c.card}"></div><div class="back"><img src="${window.PROWESS_ASSETS.a4}"><p>“${c._outQuote||''}”</p><p class="outTag">OPTED OUT</p></div></div><div class="cap">${c.name}</div></div>`).join('')+'<p class="note" style="width:100%">Tap a card to hear them out — or skip and keep moving</p>';
+  document.getElementById('outTalk').style.display='none'; renderOutButtons(); go('s-out');
+}
+function resumeSaved(){
+  const d=window.__pendingSave; window.__pendingSave=null;
+  document.getElementById('resumeGate').classList.remove('on');
+  if(!d) return;
+  try{
+    myGender=d.myGender; pool=CARDS.filter(c=>c.dates===(myGender==='M'?'F':'M')&&c.art);
+    lifeAnswers=d.lifeAnswers||[]; lifeIdx=d.lifeIdx||0; doorLocked=!!d.doorLocked; RUN=d.RUN;
+    recomputeDoor(d.screen==='s-out'?lifeIdx+1:lifeIdx);
+    pendingOut=(d.pendingOut||[]).map(st=>applyCardState(findCard(st.id),st)).filter(Boolean);
+    dealt=(d.dealt||[]).map(id=>findCard(id)).filter(Boolean); highlightedPick=d.highlightedPick||null;
+    chips=d.chips; currentBet=0; reshuffleUsed=!!d.reshuffleUsed; drawChips();
+    date=d.dateId?findCard(d.dateId):null; dateLevel=d.dateLevel||1; attraction=d.attraction||0;
+    glasses=d.glasses; bartenderUsed=!!d.bartenderUsed; correctCount=d.correctCount||0;
+    qOrder=(d.qOrder||[]).map(id=>id===(FIRST_QUESTIONS[date&&date.id]||{}).id?FIRST_QUESTIONS[date.id]:MEET_POOL.find(q=>q.id===id)).filter(Boolean);
+    qIdx=d.qIdx||0; l2Order=d.l2Order||[]; l2Idx=d.l2Idx||0; l2Correct=d.l2Correct||0; l2Answered=d.l2Answered||0;
+    l3Order=d.l3Order||[]; l3Idx=d.l3Idx||0; l3Correct=d.l3Correct||0; l3Answered=d.l3Answered||0;
+    aceHintsShown=d.aceHintsShown||[]; chipBuybacks=d.chipBuybacks||{}; eventDone=d.eventDone||{};
+    eventAt=d.eventAt||{}; eventMemory=d.eventMemory||[]; bjDone=d.bjDone||{}; bj=null; aiHistory=d.aiHistory||[];
+    missedMate=d.missedMate?applyCardState(findCard(d.missedMate.id),d.missedMate):null;
+    mateUsed=!!d.mateUsed; mateReason=d.mateReason||''; playerFaith=d.playerFaith; playerCentral=d.playerCentral;
+    faithTest=null;
+    if(d.faithTest){ faithTest=Object.assign({},d.faithTest);
+      faithTest.queue=(d.faithTest.queue||[]).map(q=>(FAITH_POOLS[faithTest.faith]||[]).find(x=>x.q===q)).filter(Boolean);
+      faithTest.current=null; if(RUN) RUN.faithTest=faithTest; }
+    document.getElementById('app').classList.toggle('level2',dateLevel===2);
+    document.getElementById('app').classList.toggle('level3',dateLevel===3); updateLevelTag();
+    if(d.screen==='s-life'){ showLife(); }
+    else if(d.screen==='s-out'){ renderOutSave(); }
+    else if(d.screen==='s-pick'){ renderPickSave(); }
+    else if(d.screen==='s-mate'&&missedMate){ showMateSave(); }
+    else if(date){
+      document.getElementById('dateFace').src=date.face;
+      const tc=document.getElementById('tableCard'); tc.src=date.card; tc.style.aspectRatio=date.new?'293/502':'2/3';
+      drawGlasses(); updateMeter(); go('s-date');
+      if(d.pendingConnect&&!window.__prowessUser){ pendingConnect=true; document.getElementById('loginGate').classList.add('on'); }
+      else drawQCards(); /* answers pop via tap/600ms failsafe */
+    } else showLife();
+    dealerCoach('Welcome back, darling. Right where you left the table.');
+    autosave();
+  }catch(e){ clearSave(); go('s-outside'); }
+}
+function freshSaved(){ window.__pendingSave=null; clearSave();
+  document.getElementById('resumeGate').classList.remove('on'); resetRun(); go('s-outside'); }
+function offerResume(){
+  if(window.__resumeOffered) return;
+  const d=loadSave(); if(!d) return;
+  window.__resumeOffered=true; window.__pendingSave=d;
+  const who=d.dateId&&findCard(d.dateId)?findCard(d.dateId).name:null;
+  document.getElementById('resumeTxt').textContent='Welcome back — resume your '+(who?('date with '+who):'night')+'? The table kept your seat.';
+  document.getElementById('resumeGate').classList.add('on');
+}
+setInterval(autosave,1000);
+window.addEventListener('pagehide',autosave);
+document.addEventListener('visibilitychange',function(){ if(document.hidden) autosave(); });
+
 function go(id){document.getElementById('app').dataset.screen=id;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');
   document.getElementById('app').classList.toggle('questionFade', ['s-login','s-age','s-how','s-exit','s-gender','s-life','s-out'].includes(id));
   const bgEl=document.getElementById('bgImg'), A=window.PROWESS_ASSETS||{};
@@ -2290,7 +2392,7 @@ function finish(){
     say(transitionLine('clear1'), ()=> startLevel2(), 'THE DEALER');
   } else optOut();
 }
-function end(title, txt){
+function end(title, txt){ clearSave();
   document.getElementById('endTitle').textContent=title;
   document.getElementById('endText').textContent=txt;
   document.getElementById('endReport').innerHTML=
@@ -2302,7 +2404,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.99';
+const GAME_VERSION='1.00';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -2440,8 +2542,8 @@ function enterClub(){
 function resetRun(){ doorLocked=false; lifeAnswers=[]; lifeIdx=0; date=null; attraction=0; glasses=3; bartenderUsed=false; qOrder=[]; qIdx=0; correctCount=0; dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0; l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0; missedMate=null; mateUsed=false; mateReason=''; document.getElementById('app').classList.remove('level2','level3'); updateLevelTag(); }
 function openMenu(){ document.getElementById('menuOverlay').classList.add('on'); }
 function closeMenu(){ document.getElementById('menuOverlay').classList.remove('on'); }
-function doRestart(){ closeMenu(); resetRun(); go('s-greet'); }
-function doExit(){ closeMenu(); resetRun(); go('s-outside'); }
+function doRestart(){ closeMenu(); clearSave(); resetRun(); go('s-greet'); }
+function doExit(){ closeMenu(); clearSave(); resetRun(); go('s-outside'); }
 function toggleMute(){
   musicOn=!musicOn;
   ['bgm','clubBand','clubAmb'].forEach(id=>{ const a=document.getElementById(id); if(a) a.muted=!musicOn; });
@@ -2449,7 +2551,7 @@ function toggleMute(){
   document.getElementById('muteBtn').textContent=musicOn?'♪':'✕';
 }
 /* backdrop paints via #bgImg (v0.35) */
-go('s-outside');
+go('s-outside'); setTimeout(offerResume,800);
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2507,7 +2609,7 @@ function reflectAuth(u){window.__prowessUser=u||null;
     var pic=document.getElementById('acctPic'); if(u.photoURL){pic.src=u.photoURL;pic.style.display='';}else pic.style.display='none';
     chip.style.display='flex';cont.style.display='';gb.style.display='none';so.style.display='';
     if(ma)ma.textContent='Signed in as '+(u.displayName||'player'); if(mb)mb.textContent='SIGN OUT';
-    mergeGuestRuns(u.uid); if(RUN){RUN.uid=u.uid;RUN.guest=false;}
+    mergeGuestRuns(u.uid); if(RUN){RUN.uid=u.uid;RUN.guest=false;} setTimeout(offerResume,300);
     authMsg('');_diagRender();
     var intent=_intentGet(), scr=_curScreen();
     var onDoor=['s-outside','s-login',''].includes(scr);
@@ -2556,7 +2658,7 @@ function signInGoogle(){authMsg('Opening Google sign-in\u2026');_authSignedOut=f
   /* Persistence LOCAL awaited before sign-in (set at init; usually
      already resolved so the tap gesture still opens the popup). */
   if(window.__persistReady)window.__persistReady.then(start,start);else start();}
-function signOutGoogle(){_authSignedOut=true;_intentClear();
+function signOutGoogle(){_authSignedOut=true;_intentClear();clearSave();
   if(_authWatch){clearInterval(_authWatch);_authWatch=null;}
   firebase.auth().signOut().then(function(){_authSignedOut=false;}).catch(authError);}
 function menuAuth(){closeMenu(); if(window.__prowessUser)signOutGoogle(); else go('s-login');}

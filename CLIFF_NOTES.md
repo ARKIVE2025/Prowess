@@ -1993,3 +1993,24 @@ Locked composition (s-date):
   lands, L2/L3 typed answers fall back to scripted
   lines gracefully.
 - Built on e7b0c18, head gated. Markers/CACHE 0.98.
+
+## 1 Jan 2027 — Luna: v0.99 second club track — rotation + credit
+
+- D.L. picked "Soul Music" by StudioKolomna (Pixabay,
+  2:38, free under the Pixabay Content License) as the
+  second inside-club track. It ROTATES with the current
+  club band track ("Piano Hop Jazz Something", Antti
+  Luode CC BY 3.0): one ends, the other starts.
+- New asset clubBand2 in assets/assets-21.js (base64,
+  same pattern as clubBand). #clubBand keeps its loop
+  off and swaps src on 'ended'; every fade/duck/mute
+  path is unchanged — they only ever address #clubBand.
+- Credit added on the How to Play page beside the
+  existing club credits: "Soul Music" by StudioKolomna
+  (Pixabay Content License). D.L.'s call: the credit
+  goes on the credits page linked at the game's start.
+- Also his ruling today: the Nina Simone intro track
+  stays permanently — the rights question is closed.
+- Verified locally (headless): band swaps to the new
+  track at end and back again; credit line present.
+- Built on v0.98 head, head gated. Markers/CACHE 0.99.

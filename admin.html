@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROWESS Admin — The Dealer's Ledger</title>
+<style>body{background:#0b0620;color:#f5e9d0;font-family:Georgia,serif;margin:0;padding:20px}
+h1{color:#ffd98a} .card{background:#1a1038;border:1px solid #8a6d2f;border-radius:12px;padding:16px;margin:12px 0}
+button{background:#3a1450;color:#ffd98a;border:1px solid #ffd98a;border-radius:8px;padding:8px 14px;cursor:pointer;margin:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #443;padding:6px;text-align:left;vertical-align:top}
+.big{font-size:28px;color:#ffd98a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.note{opacity:.8;font-size:13px}.flag{color:#ffb3c2}</style></head><body>
+<h1>♠ PROWESS Admin — The Dealer's Ledger</h1>
+<p class="note">Setup: add D.L.'s Google email to <code>ADMIN_EMAILS</code> below AND in <code>backend/admin/firestore.rules</code>, then deploy rules (see backend/admin/README.md). Until then this page denies everyone.</p>
+<div id="authBox" class="card"><button onclick="signIn()">SIGN IN WITH GOOGLE</button> <span id="who"></span></div>
+<div id="dash" style="display:none">
+ <div class="grid" id="stats"></div>
+ <div class="card"><h3>Win rate by gender / faith</h3><div id="rates"></div></div>
+ <div class="card"><h3>Most picked</h3><div id="picks"></div></div>
+ <div class="card"><h3>Level reached</h3><div id="levels"></div></div>
+ <div class="card"><h3 class="flag">Flagged typed answers — abuse queue</h3><div id="flags"></div></div>
+ <div class="card"><h3>Recent runs</h3>
+ <button onclick="exportData('json')">EXPORT JSON</button><button onclick="exportData('csv')">EXPORT CSV</button>
+ <div id="runs"></div></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ADMIN ALLOWLIST — D.L.: put your Google email here (and in firestore.rules) */
+var ADMIN_EMAILS=['REPLACE_WITH_DL_GOOGLE_EMAIL'];
+var CONFIG={"apiKey": "AIzaSyCHEToLLuAWqpUDnQ-ohBS16iiQ81hn938", "authDomain": "modals-270fa.firebaseapp.com", "projectId": "modals-270fa", "storageBucket": "modals-270fa.firebasestorage.app", "messagingSenderId": "729181437460", "appId": "1:729181437460:web:1e44c95703d1c6f0897101"};
+/* apiKey replaced at build from game config */
+var RUNS=[];
+firebase.initializeApp(CONFIG);
+function signIn(){firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){who(e.message);});}
+function who(t){document.getElementById('who').textContent=t;}
+firebase.auth().onAuthStateChanged(function(u){
+ if(!u){who('Signed out.');return;}
+ if(ADMIN_EMAILS.indexOf(u.email)<0){who('Denied: '+u.email+' is not on the admin allowlist.');document.getElementById('dash').style.display='none';return;}
+ who('Admin: '+u.email);document.getElementById('dash').style.display='';load();
+});
+function load(){firebase.firestore().collection('prowessRuns').orderBy('finishedAt','desc').limit(500).get()
+ .then(function(qs){RUNS=[];qs.forEach(function(d){var r=d.data();r._id=d.id;RUNS.push(r);});render();})
+ .catch(function(e){who('Load failed: '+e.message+' (rules deployed?)');});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function win(r){return /MATE|SECOND DATE/i.test(r.outcome||'')&&!/NOT A MATE|TEMPTATION/i.test(r.outcome||'');}
+function rate(list){return list.length?Math.round(100*list.filter(win).length/list.length)+'% ('+list.filter(win).length+'/'+list.length+')':'—';}
+function render(){
+ var male=RUNS.filter(function(r){return r.gender==='M';}),female=RUNS.filter(function(r){return r.gender==='F';});
+ var players={};RUNS.forEach(function(r){players[r.uid]=1;});
+ document.getElementById('stats').innerHTML=
+  [['Total runs',RUNS.length],['Players',Object.keys(players).length],['Male players runs',male.length],['Female players runs',female.length],
+   ['Overall win rate',rate(RUNS)],['Flagged runs',RUNS.filter(function(r){return r.flagged;}).length]]
+  .map(function(x){return '<div class="card"><div class="big">'+x[1]+'</div>'+x[0]+'</div>';}).join('');
+ var faiths={};RUNS.forEach(function(r){var f=r.faith||'unknown';(faiths[f]=faiths[f]||[]).push(r);});
+ document.getElementById('rates').innerHTML='<p>Male: '+rate(male)+' · Female: '+rate(female)+'</p>'+
+  Object.keys(faiths).map(function(f){return '<p>'+esc(f)+': '+rate(faiths[f])+'</p>';}).join('');
+ var picks={};RUNS.forEach(function(r){if(r.pick)picks[r.pick]=(picks[r.pick]||0)+1;});
+ document.getElementById('picks').innerHTML=Object.keys(picks).sort(function(a,b){return picks[b]-picks[a];}).slice(0,15)
+  .map(function(p){return '<p>'+esc(p)+' — '+picks[p]+'</p>';}).join('')||'<p>No picks yet.</p>';
+ var lv={1:0,2:0,3:0};RUNS.forEach(function(r){lv[r.level||r.levelReached||1]=(lv[r.level||r.levelReached||1]||0)+1;});
+ document.getElementById('levels').innerHTML='<p>MEET '+lv[1]+' · CONNECT '+lv[2]+' · COMMIT '+lv[3]+'</p>';
+ var flags=[];
+ RUNS.forEach(function(r){(r.aiExchanges||[]).filter(function(x){return x.flagged;}).forEach(function(x){flags.push({r:r,x:x});});});
+ document.getElementById('flags').innerHTML=flags.length?flags.map(function(f){
+   return '<p class="flag">"'+esc(f.x.said)+'" — uid '+esc(f.r.uid)+' · '+esc((f.x.reasons||[]).join(','))+
+   ' <button onclick="ban(\''+esc(f.r.uid)+'\',true)">BAN PLAYER</button><button onclick="ban(\''+esc(f.r.uid)+'\',false)">UNBAN</button></p>';}).join('')
+  :'<p>No flagged answers. Clean table.</p>';
+ document.getElementById('runs').innerHTML='<table><tr><th>When</th><th>Gender</th><th>Faith</th><th>Pick</th><th>Why</th><th>Level</th><th>Outcome</th><th>Chips</th><th>UID</th><th></th></tr>'+
+  RUNS.slice(0,100).map(function(r){return '<tr><td>'+new Date(r.finishedAt||r.t||0).toLocaleString()+'</td><td>'+esc(r.gender)+'</td><td>'+esc(r.faith)+'/'+esc(r.centrality)+'</td><td>'+esc(r.pick)+'</td><td>'+esc(r.whyPick)+'</td><td>'+esc(r.level||r.levelReached)+'</td><td>'+esc(r.outcome)+'</td><td>'+esc(r.chips)+'</td><td>'+esc(r.uid)+'</td><td><button onclick="ban(\''+esc(r.uid)+'\',true)">BAN</button></td></tr>';}).join('')+'</table>';
+}
+function ban(uid,on){if(!confirm((on?'Ban':'Unban')+' player '+uid+'?'))return;
+ firebase.firestore().collection('prowessBans').doc(uid).set({banned:on,at:Date.now(),by:firebase.auth().currentUser.email})
+ .then(function(){alert(on?'Banned. Dealer removes them at the door.':'Unbanned.');}).catch(function(e){alert(e.message);});}
+function exportData(kind){var blob;
+ if(kind==='json')blob=new Blob([JSON.stringify(RUNS,null,2)],{type:'application/json'});
+ else{var cols=['finishedAt','uid','gender','faith','centrality','pick','whyPick','level','outcome','chips','flagged'];
+  var csv=cols.join(',')+'\n'+RUNS.map(function(r){return cols.map(function(c){return '"'+String(r[c]==null?'':r[c]).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  blob=new Blob([csv],{type:'text/csv'});}
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prowess-runs.'+kind;a.click();}
+</script></body></html>

@@ -1,0 +1,29 @@
+rules_version = '2';
+// PROWESS admin/data rules — D.L. Jan 1 2027.
+// SETUP: replace REPLACE_WITH_DL_GOOGLE_EMAIL with D.L.'s Google email
+// (same email as ADMIN_EMAILS in admin.html), then deploy — README.md.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['REPLACE_WITH_DL_GOOGLE_EMAIL'];
+    }
+    // Runs: player creates/reads/deletes ONLY own; admin reads/deletes all.
+    // No updates by players after create except own merge-sync of same doc.
+    match /prowessRuns/{runId} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid
+            && request.resource.data.uid == request.auth.uid);
+    }
+    // Bans: player reads own ban status; only admin writes.
+    match /prowessBans/{uid} {
+      allow read: if isAdmin()
+        || (request.auth != null && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+  }
+}

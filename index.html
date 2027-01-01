@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:1.00-->
+<!--PROWESS_VERSION:1.01-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -585,6 +585,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <p>6. <b>Blackjack:</b> once per level the Dealer deals a hand at your table. Bet 1–3 chips or skip the hand — hit, stand, or double down. Your date is watching how you play, not just whether you win.</p>
     <p>7. Lose all 3 glasses and the bartender gives you one more shot. Once. Win your date over before they opt out.</p>
     <p style="font-size:12px;opacity:.8">Accounts: guests play Level 1 MEET only. Sign in with Google for CONNECT + COMMIT and to save progress, chips and choices to your account for tracking. Guest choices stay on this device until you sign in. Pattern insights stay private to your account/device — the Dealer only mirrors, never steers your pick.</p>
+    <p style="font-size:12px;opacity:.85"><b>Data &amp; safety:</b> when you sign in, your choices are collected to study dating patterns — how good people are at choosing a mate. Typed answers are reviewed for abuse; abusive players are removed from the table. Guests stay on this device until sign-in. You can delete your data from the sign-in screen.</p>
     <p style="font-size:11px;opacity:.75">Club band: "Piano Hop Jazz Something" by Antti Luode (CC BY 3.0) and "Soul Music" by StudioKolomna (Pixabay Content License). Club ambience: "Cafe ambiance" by Marble Toast (CC0).</p>
   </div>
   <button class="btn" onclick="go('s-outside')">BACK</button>
@@ -602,7 +603,8 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <button class="btn ghost" id="signOutBtn" style="display:none" onclick="signOutGoogle()">SIGN OUT</button>
   <p id="loginMsg"></p>
   <p id="authDiag">auth: checking…</p>
-  <p class="note" style="font-size:12px;opacity:.8">Your account tracks your choices and progress so the Dealer can deal you a better hand.</p>
+  <p class="note" style="font-size:12px;opacity:.85">By signing in you agree: your choices are collected to study dating patterns, and typed answers are reviewed for abuse — abusive players are removed from playing.</p>
+  <button class="btn ghost" id="deleteDataBtn" style="display:none" onclick="deleteMyData()">DELETE MY DATA</button>
   <button class="btn backBtn" onclick="go('s-outside')">← BACK</button>
 </section>
 <div id="resumeGate" role="dialog" aria-label="Resume saved game"><div class="box"><img class="dealerFace" data-asset="dealerFace" alt="The Dealer"><span class="dealerTag">THE DEALER</span><h3>WELCOME BACK</h3><p id="resumeTxt">Welcome back — resume your date?</p><button class="btn" onclick="resumeSaved()">RESUME</button><button class="btn ghost" onclick="freshSaved()">START FRESH</button></div></div>
@@ -614,6 +616,13 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <p id="gateMsg" style="color:#ffb3c2;font-size:13px;min-height:20px"></p>
 </div></div>
 
+<!-- BANNED (v1.01 admin) -->
+<section class="screen" id="s-banned">
+  <img class="liveDealer" data-asset="dealerPose" alt="The Dealer">
+  <p class="card-q">REMOVED FROM THE TABLE</p>
+  <div class="speech" style="max-width:520px"><b>THE DEALER</b><br>You're removed from my table. Typed answers here are reviewed, and abuse ends the night — permanently. This account no longer plays PROWESS.</div>
+  <button class="btn ghost" onclick="signOutGoogle();go('s-outside')">SIGN OUT</button>
+</section>
 <!-- AGE GATE -->
 <section class="screen" id="s-age">
   <div class="gatePanel">
@@ -1295,8 +1304,11 @@ let l3Order=[], l3Idx=0, l3Correct=0, l3Answered=0;
 let missedMate=null, mateUsed=false, mateReason='';
 let playerFaith=null, playerCentral=null;
 let RUN=null, dealTime=0, lastTap=null, highlightedPick=null; /* v0.77: highlighted != chosen; only CHOOSE confirms */
-function newRun(g){ RUN={t:Date.now(),uid:(window.__prowessUser?window.__prowessUser.uid:null),guest:!window.__prowessUser,deck:g,answers:{},eliminated:[],dealt:[],secondChance:[],taps:[],pick:null,whyPick:null,whyInferred:null,outcome:null,corrections:pendingCorrections}; pendingCorrections=[]; }
-function saveRun(){ if(!RUN||RUN._saved) return; if(window.__prowessUser){RUN.uid=window.__prowessUser.uid;RUN.guest=false;} RUN._saved=true; try{ const runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]'); runs.push(RUN); localStorage.setItem('prowessRuns',JSON.stringify(runs.slice(-50))); }catch(e){} }
+function newRun(g){ RUN={t:Date.now(),gender:(typeof myGender!=='undefined'?myGender:null),version:(typeof GAME_VERSION!=='undefined'?GAME_VERSION:null),uid:(window.__prowessUser?window.__prowessUser.uid:null),guest:!window.__prowessUser,deck:g,answers:{},eliminated:[],dealt:[],secondChance:[],taps:[],pick:null,whyPick:null,whyInferred:null,outcome:null,corrections:pendingCorrections}; pendingCorrections=[]; }
+/* v1.01 abuse flag: typed answers scanned client-side; admin reviews queue */
+const ABUSE_WORDS=['fuck','shit','bitch','whore','slut','nigger','nigga','faggot','retard','kill yourself','kys','rape','send nudes','dick pic','pussy','cock','cum '];
+function flagTyped(text){ const t=' '+(text||'').toLowerCase()+' '; const hits=ABUSE_WORDS.filter(w=>t.includes(w)); return hits.length?{flagged:true,reasons:hits}:{flagged:false,reasons:[]}; }
+function saveRun(){ if(!RUN||RUN._saved) return; if(window.__prowessUser){RUN.uid=window.__prowessUser.uid;RUN.guest=false;} RUN._saved=true; try{ const runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]'); runs.push(RUN); localStorage.setItem('prowessRuns',JSON.stringify(runs.slice(-50))); }catch(e){} if(window.syncRunToCloud)try{syncRunToCloud(RUN);}catch(e){} }
 /* v0.82 pattern mirror (D.L.): insight only, no steering/blocking/shaming.
    Internal opaque appearance/background group codes; never shown in UI,
    never labels the player. Deal stays diverse; preference is player's right. */
@@ -2098,7 +2110,7 @@ function applyAiDeep(playerText, reply, delta){
   const Q=DEEP_QUESTIONS[l2Order[l2Idx]]; l2Idx++; l2Answered++;
   const tier = delta>=10 ? 2 : (delta<=-8 ? 0 : 1);
   aiHistory.push({who:'date', text:deepQuestionText(Q)},{who:'player', text:playerText});
-  if(RUN){ RUN.l2Answers=RUN.l2Answers||[]; RUN.l2Answers.push({q:Q.id,answer:playerText,score:tier,ai:true}); RUN.aiExchanges=RUN.aiExchanges||[]; RUN.aiExchanges.push({id:date.id, level:2, q:Q.id, said:playerText, reply:reply, delta:delta}); }
+  if(RUN){ RUN.l2Answers=RUN.l2Answers||[]; RUN.l2Answers.push({q:Q.id,answer:playerText,score:tier,ai:true}); RUN.aiExchanges=RUN.aiExchanges||[]; RUN.aiExchanges.push(Object.assign({id:date.id, level:2, q:Q.id, said:playerText, reply:reply, delta:delta},flagTyped(playerText))); if(flagTyped(playerText).flagged){RUN.flagged=true;RUN.flagReasons=(RUN.flagReasons||[]).concat(flagTyped(playerText).reasons);}; }
   settleBet(tier);
   if(tier===2) l2Correct++;
   attraction=Math.max(0, Math.min(100, attraction+delta));
@@ -2121,7 +2133,7 @@ function applyAiCommit(playerText, reply, delta){
   const Q=COMMIT_QUESTIONS[l3Order[l3Idx]]; l3Idx++; l3Answered++;
   const tier = delta>=10 ? 2 : (delta<=-10 ? 0 : 1);
   aiHistory.push({who:'date', text:commitQuestionText(Q)},{who:'player', text:playerText});
-  if(RUN){ RUN.l3Answers=RUN.l3Answers||[]; RUN.l3Answers.push({q:Q.id,answer:playerText,score:tier,ai:true}); RUN.aiExchanges=RUN.aiExchanges||[]; RUN.aiExchanges.push({id:date.id, level:3, q:Q.id, said:playerText, reply:reply, delta:delta}); }
+  if(RUN){ RUN.l3Answers=RUN.l3Answers||[]; RUN.l3Answers.push({q:Q.id,answer:playerText,score:tier,ai:true}); RUN.aiExchanges=RUN.aiExchanges||[]; RUN.aiExchanges.push(Object.assign({id:date.id, level:3, q:Q.id, said:playerText, reply:reply, delta:delta},flagTyped(playerText))); if(flagTyped(playerText).flagged){RUN.flagged=true;RUN.flagReasons=(RUN.flagReasons||[]).concat(flagTyped(playerText).reasons);}; }
   settleBet(tier);
   if(tier===2) l3Correct++;
   attraction=Math.max(0, Math.min(100, attraction+delta));
@@ -2404,7 +2416,7 @@ function end(title, txt){ clearSave();
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='1.00';
+const GAME_VERSION='1.01';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -2555,6 +2567,7 @@ go('s-outside'); setTimeout(offerResume,800);
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* v0.80 Google login (D.L.): shared Firebase project modals-270fa with Luna Groq/XTRIX.
    Public web config only. Guest = MEET only; Google = full 3 levels + account tracking. */
@@ -2607,9 +2620,9 @@ function reflectAuth(u){window.__prowessUser=u||null;
   var wasUser=_authPrevUser, first=!_authBaseline; _authBaseline=true; _authPrevUser=u||null;
   if(u){document.getElementById('acctName').textContent=u.displayName||'Signed in';
     var pic=document.getElementById('acctPic'); if(u.photoURL){pic.src=u.photoURL;pic.style.display='';}else pic.style.display='none';
-    chip.style.display='flex';cont.style.display='';gb.style.display='none';so.style.display='';
+    chip.style.display='flex';cont.style.display='';gb.style.display='none';so.style.display='';var dd=document.getElementById('deleteDataBtn');if(dd)dd.style.display='';checkBan(u);
     if(ma)ma.textContent='Signed in as '+(u.displayName||'player'); if(mb)mb.textContent='SIGN OUT';
-    mergeGuestRuns(u.uid); if(RUN){RUN.uid=u.uid;RUN.guest=false;} setTimeout(offerResume,300);
+    mergeGuestRuns(u.uid); if(RUN){RUN.uid=u.uid;RUN.guest=false;} setTimeout(function(){syncLocalRuns(u.uid);},600); setTimeout(offerResume,300);
     authMsg('');_diagRender();
     var intent=_intentGet(), scr=_curScreen();
     var onDoor=['s-outside','s-login',''].includes(scr);
@@ -2618,7 +2631,7 @@ function reflectAuth(u){window.__prowessUser=u||null;
        Boot with a persisted user and no intent stays on the intro —
        ENTER then skips login. Explicit sign-out never navigates. */
     if(!_authSignedOut&&((intent&&onDoor)||(!first&&!wasUser&&onDoor)||pendingConnect)) _authNavigate();
-  }else{chip.style.display='none';cont.style.display='none';gb.style.display='';so.style.display='none';
+  }else{chip.style.display='none';cont.style.display='none';gb.style.display='';so.style.display='none';var dd=document.getElementById('deleteDataBtn');if(dd)dd.style.display='none';
     if(ma)ma.textContent='Playing as guest \u2014 MEET only'; if(mb)mb.textContent='SIGN IN WITH GOOGLE';_diagRender();}}
 function authError(e){_intentClear(); var c=(e&&e.code)||'';
   _diag.error=c||'unknown';_diagSave();_diagRender();
@@ -2670,6 +2683,41 @@ function _authRecheck(){try{var u=firebase.auth().currentUser;
 window.addEventListener('pageshow',_authRecheck);
 window.addEventListener('focus',_authRecheck);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)_authRecheck();});
+
+/* v1.01 admin + data collection (D.L. sharing game): signed-in runs sync
+   to Firestore prowessRuns; guest local only until sign-in merge.
+   No email in run docs. Bans in prowessBans/{uid}. Rules deploy pending
+   (backend/admin/README) — sync fails soft until then. */
+function _db(){try{return firebase.firestore();}catch(e){return null;}}
+function _cleanRun(r){var o={};Object.keys(r).forEach(function(k){if(k[0]==='_')return;try{o[k]=JSON.parse(JSON.stringify(r[k]));}catch(e){}});return o;}
+window.syncRunToCloud=function(run){var u=window.__prowessUser;if(!u||!run)return Promise.resolve(false);
+  var db=_db();if(!db)return Promise.resolve(false);
+  var doc=_cleanRun(run);doc.uid=u.uid;doc.guest=false;
+  doc.gender=doc.gender||(typeof myGender!=='undefined'?myGender:null);
+  doc.faith=(typeof playerFaith!=='undefined'?playerFaith:null);
+  doc.centrality=(typeof playerCentral!=='undefined'?playerCentral:null);
+  doc.hand=doc.dealt||[];doc.level=doc.levelReached||1;doc.chips=doc.chipsEnd;
+  doc.ace=!!(doc.aceDealt||doc.acePicked);doc.flagged=!!doc.flagged;
+  doc.version=(typeof GAME_VERSION!=='undefined'?GAME_VERSION:null);
+  doc.startedAt=doc.t||Date.now();doc.finishedAt=Date.now();
+  return db.collection('prowessRuns').doc(u.uid+'_'+(doc.t||Date.now())).set(doc,{merge:true})
+    .then(function(){return true;}).catch(function(){return false;});};
+function syncLocalRuns(uid){try{var runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]');
+  runs.filter(function(r){return r.uid===uid&&!r._synced;}).forEach(function(r){
+    window.syncRunToCloud(r).then(function(ok){if(ok){r._synced=true;
+      try{localStorage.setItem('prowessRuns',JSON.stringify(runs));}catch(e){}}});});}catch(e){}}
+function checkBan(u){var db=_db();if(!db||!u)return;
+  db.collection('prowessBans').doc(u.uid).get().then(function(d){
+    if(d.exists&&d.data()&&d.data().banned){window.__prowessBanned=true;go('s-banned');}
+  }).catch(function(){});}
+function deleteMyData(){var u=window.__prowessUser;if(!u)return;
+  if(!confirm('Delete all your PROWESS data? This cannot be undone.'))return;
+  var db=_db();var done=function(){try{localStorage.removeItem('prowessRuns');}catch(e){}
+    authMsg('Your data is deleted. The Dealer forgets.');};
+  if(!db){done();return;}
+  db.collection('prowessRuns').where('uid','==',u.uid).get().then(function(qs){
+    var batch=db.batch();qs.forEach(function(d){batch.delete(d.ref);});
+    return batch.commit();}).then(done).catch(function(){authMsg('Delete hit a snag — try again.');});}
 try{firebase.initializeApp(PROWESS_FIREBASE_CONFIG);
   window.__persistReady=firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)
     .then(function(){_diag.persist='LOCAL';_diagSave();_diagRender();})

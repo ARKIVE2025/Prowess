@@ -2035,3 +2035,23 @@ Locked composition (s-date):
   -> autosave -> reload -> resume gate -> RESUME -> s-date answers 4;
   corrupt save cleared; end clears save. Luna Groq/music untouched.
 - Built on Luna v0.99 dc1a804, head rechecked. Markers/CACHE 1.00.
+
+## 1 Jan 2027 — Cliff: BETA v1.01 admin + data collection (D.L. sharing game)
+
+- Consent plain at login + How to Play: choices collected to study
+  dating patterns, typed answers reviewed for abuse, abusive players
+  removed. Signed-in runs sync to Firestore prowessRuns (modals-270fa)
+  on finish + local merge on sign-in; guest local only. Fields: uid,
+  gender, door answers, faith/centrality, hand, pick, whyInferred,
+  reshuffle, all answers incl typed, chips, level, outcome, faithTest,
+  ace, timestamps, version. No email in run docs.
+- Abuse: client wordlist flags typed answers (flagged + reasons);
+  prowessBans/{uid} checked on sign-in -> Dealer REMOVED FROM THE
+  TABLE screen. Delete-my-data button on login screen.
+- admin.html: Google sign-in, ADMIN_EMAILS allowlist placeholder,
+  totals, male/female split, win rate gender/faith, most picked,
+  level reached, flagged queue, recent runs, ban/unban, JSON/CSV export.
+- backend/admin/firestore.rules + README: players own runs only,
+  admin read all, bans admin-write. PENDING D.L.: his Google email in
+  both allowlists + rules deploy Cloud Shell. Sync fails soft until then.
+- Built on BETA v1.00 6753149, head rechecked. Markers/CACHE 1.01.

@@ -1875,3 +1875,20 @@ Locked composition (s-date):
 - Choice data RUN.faithTest asked/correct/missed/passed/dealbreaker
   + per-question log. HOW TO PLAY note added.
 - Markers/CACHE 0.95.
+
+## 1 Jan 2027 — Cliff: BETA v0.96 answers pop + full audit (D.L.)
+- D.L. Jasmine screenshot: question bubble shown, draw cards, no
+  answers. Root: drawQCards left stale question visible while next
+  draw waited. Fix: draw beat hides speech, scrolls top, prompt
+  "Tap a card — your answers pop up", cards pulse + keyboard
+  button role, ask() scrolls top, answers pop-in animation.
+  HUD pinned fixed on date screen all beats (was scroll-cropped).
+- Full audit checklist PASS (code paths + sims + syntax 7 scripts
+  + sw): install/update, login/guest CONNECT gate, door back,
+  opt-out hear/skip/continue, pick highlight, reshuffle 3 chips,
+  MEET/CONNECT/COMMIT, unique first questions, faith test miss-2,
+  Ace, chips escrow transactions, table events, blackjack,
+  buyback, missed-mate, endings/report, choice data inference,
+  Groq Sophia + fallback, music pause/resume, share OG meta,
+  manifest/icons 200, SW precache. No other broken feature found.
+- Markers/CACHE 0.96.

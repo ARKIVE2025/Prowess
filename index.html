@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:0.95-->
+<!--PROWESS_VERSION:0.96-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -525,6 +525,21 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-date.answering #pmShield{left:10px;bottom:auto;top:132px;width:46px;z-index:5}
 #s-date.answering .aiBox{width:min(74vw,540px);margin-left:10px}
 @media(min-width:900px){#s-date.answering .ans{margin-left:8%}#s-date.answering .betBar{padding-left:8%}#s-date.answering #tableCard{right:10%;width:96px}#s-date.answering #pmShield{left:8%;top:150px;width:56px}}
+
+/* v0.96 answers didn't pop (D.L. Jasmine screenshot): draw beat
+   cleared stale question, pulsing tap cards, HUD pinned always,
+   answers pop in. */
+#s-date .hud{position:fixed;top:8px;left:0;right:0;z-index:30;pointer-events:none}
+#s-date .qcard{animation:qPulse 1.6s ease-in-out infinite}
+#s-date .qcard:nth-child(2){animation-delay:.25s}
+#s-date .qcard:nth-child(3){animation-delay:.5s}
+@keyframes qPulse{0%,100%{box-shadow:0 16px 22px rgba(0,0,0,.72),0 0 0 0 rgba(255,217,138,0)}50%{box-shadow:0 16px 22px rgba(0,0,0,.72),0 0 0 4px rgba(255,217,138,.55),0 0 26px rgba(255,190,90,.8)}}
+#s-date .ans{animation:ansPop .35s ease both}
+#s-date .ans:nth-of-type(2){animation-delay:.05s}
+#s-date .ans:nth-of-type(3){animation-delay:.1s}
+#s-date .ans:nth-of-type(4){animation-delay:.15s}
+@keyframes ansPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#s-date .qcard,#s-date .ans{animation:none}}
 </style></head>
 <body>
 <div id="app">
@@ -1883,11 +1898,15 @@ function setDateBeat(beat){ const el=document.getElementById('s-date'); if(el) e
 function drawQCards(){ setDateBeat('draw');
   dealerCoachVar('draw'+dateLevel);
   const deep=dateLevel===2, commit=dateLevel===3;
+  /* v0.96: clear stale question — bubble showed last question while
+     draw cards waited, so answers looked missing (D.L. Jasmine). */
+  const sb=document.getElementById('dateSpeechBox'); if(sb) sb.style.display='none';
+  const sc=document.getElementById('s-date'); if(sc) sc.scrollTop=0; window.scrollTo(0,0);
   const buy=(glasses<3&&glasses>0&&chips>=CHIP_RULES.buybackCost&&!chipBuybacks[dateLevel])?`<button class="btn small" onclick="buyGlass()">🪙 ${CHIP_RULES.buybackCost} CHIPS — BUY BACK A GLASS</button>`:'';
-  document.getElementById('dateBody').innerHTML='<p class="note">'+(faithDue()?'Faith card — '+(faithTest?FAITH_NAMES[faithTest.faith]:'')+' core, from the heart':commit?'Level 3 · COMMIT — draw a real-life card':deep?'Level 2 · CONNECT — draw a deeper card':'Draw a question card')+'</p><div class="qcards">'+
-    [0,1,2].map(i=>`<div class="qcard${commit?' commit':deep?' deep':''}" onclick="ask()"></div>`).join('')+'</div>'+buy;
+  document.getElementById('dateBody').innerHTML='<p class="note">👆 '+(faithDue()?'Faith card — tap a card, your answers pop up':commit?'Tap a card — Level 3 · COMMIT answers pop up':deep?'Tap a card — Level 2 · CONNECT answers pop up':'Tap a card — your answers pop up')+'</p><div class="qcards">'+
+    [0,1,2].map(i=>`<div class="qcard${commit?' commit':deep?' deep':''}" role="button" tabindex="0" aria-label="Draw a question card" onclick="ask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ask();}"></div>`).join('')+'</div>'+buy;
 }
-function ask(){ setDateBeat('answer');
+function ask(){ setDateBeat('answer'); const _sc=document.getElementById('s-date'); if(_sc) _sc.scrollTop=0; window.scrollTo(0,0);
   if(faithDue()){ askFaith(); return; }
   dealerCoachVar('ask');
   if(dateLevel===3){
@@ -2234,7 +2253,7 @@ function end(title, txt){
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='0.95';
+const GAME_VERSION='0.96';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

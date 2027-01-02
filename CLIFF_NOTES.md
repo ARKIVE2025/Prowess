@@ -2305,3 +2305,13 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
 - DOM click-through all beats: cut0-2, beats 1-6 actions,
   reactions, CONTINUE, ending; zero duplicate captions, no errors.
 - Markers/CACHE 1.12. Built on 49f0ce5 (v1.11). Phone verdict pending.
+
+## 2 Jan 2027 — Cliff: BETA v1.13 living comic Level 4 (D.L.)
+- D.L.: background supports transition, comic cards movement, live story.
+- App backdrop tints per beat (door/street, candlelight table/phone/
+  bill, blue rain, warm doorway) 1.4s crossfade; panels slide in
+  comic-page style; scene art Ken Burns zoom/pan alternate direction;
+  candle glow flicker; rain streaks Beat 5; phone buzz chip Beat 3;
+  bill receipt slides Beat 4; light sweep other beats; date inset
+  breathing, lean/pull alive; answers pop. Transform/opacity only,
+  reduced-motion kills all. Markers/CACHE 1.13. Built on 9ae84ec.

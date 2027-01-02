@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:1.12-->
+<!--PROWESS_VERSION:1.13-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -642,6 +642,40 @@ img.dealerFace{width:96px;height:96px;max-width:40vw;object-fit:cover;object-pos
 .dnStage.pull img.dnDate{transform:translateX(6px) scale(.96) rotate(1.5deg)}
 .dnCaption{padding:9px 16px}
 @media(max-width:430px){.dnStage{height:min(36vh,320px)}.dnStage img.dnDate{width:min(28%,96px)}.dnStage .dnTell{max-width:60%;font-size:12px}}
+
+/* v1.13 living comic Level 4 (D.L. Jan 2): background supports the
+   transition + comic panels move. Transform/opacity only. */
+#app.level4 #bgImg{transition:filter 1.4s ease;filter:brightness(.42) sepia(.35) saturate(1.1)}
+#app.level4[data-dn="0"] #bgImg{filter:brightness(.5) sepia(.15) saturate(1.2)}
+#app.level4[data-dn="1"] #bgImg,#app.level4[data-dn="2"] #bgImg,#app.level4[data-dn="3"] #bgImg{filter:brightness(.38) sepia(.5) saturate(1.15)}
+#app.level4[data-dn="4"] #bgImg{filter:brightness(.4) hue-rotate(18deg) saturate(.8)}
+#app.level4[data-dn="5"] #bgImg{filter:brightness(.46) sepia(.55) saturate(1.25)}
+.dnPanel{animation:dnPanelIn .65s cubic-bezier(.2,.85,.3,1) both}
+@keyframes dnPanelIn{from{opacity:0;transform:translateX(46px) rotate(.6deg) scale(.985)}to{opacity:1;transform:none}}
+.dnStage img.dnBg{animation:dnKen 14s ease-in-out infinite alternate;will-change:transform}
+.dnStage.dnS1 img.dnBg,.dnStage.dnS3 img.dnBg,.dnStage.dnS5 img.dnBg{animation-name:dnKenB}
+@keyframes dnKen{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.13) translate(-1.6%,-2%)}}
+@keyframes dnKenB{from{transform:scale(1.12) translate(1.4%,-1%)}to{transform:scale(1.03) translate(-.6%,.6%)}}
+.dnStage .dnGlow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 38% 62%,rgba(255,176,84,.34),transparent 55%);opacity:.55;animation:dnCandle 2.6s ease-in-out infinite alternate}
+.dnStage.dnS4 .dnGlow{background:radial-gradient(ellipse at 50% 20%,rgba(140,180,255,.22),transparent 60%)}
+.dnStage.dnS5 .dnGlow{background:radial-gradient(ellipse at 50% 55%,rgba(255,150,70,.42),transparent 62%)}
+@keyframes dnCandle{from{opacity:.38}55%{opacity:.68}to{opacity:.5}}
+.dnStage img.dnDate{animation:dnBreathe 4.4s ease-in-out infinite alternate;will-change:transform}
+@keyframes dnBreathe{from{transform:translateY(0) scale(1)}to{transform:translateY(-3px) scale(1.015) rotate(-.3deg)}}
+.dnStage.lean img.dnDate{animation:dnLean 2.8s ease-in-out infinite alternate}
+@keyframes dnLean{from{transform:translate(-6px,0) scale(1.04) rotate(-1deg)}to{transform:translate(-8px,-4px) scale(1.055) rotate(-1.4deg)}}
+.dnStage.pull img.dnDate{animation:dnPull 3.4s ease-in-out infinite alternate}
+@keyframes dnPull{from{transform:translate(6px,0) scale(.96) rotate(1.5deg)}to{transform:translate(8px,2px) scale(.955) rotate(1.8deg)}}
+.dnStage .dnRain{position:absolute;inset:-20% 0;pointer-events:none;opacity:.5;background-image:repeating-linear-gradient(105deg,transparent 0 14px,rgba(190,220,255,.55) 14px 15px,transparent 15px 30px);background-size:120px 180px;animation:dnRainFall .55s linear infinite}
+@keyframes dnRainFall{from{transform:translateY(-60px)}to{transform:translateY(60px)}}
+.dnStage .dnPhone{position:absolute;left:14px;top:14px;background:rgba(8,2,18,.88);border:1px solid #ffd98a;border-radius:12px;padding:8px 12px;font-size:13px;color:#ffe9bb;animation:dnBuzz .5s ease-in-out infinite}
+@keyframes dnBuzz{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-2px) rotate(-1.2deg)}75%{transform:translateX(2px) rotate(1.2deg)}}
+.dnStage .dnBill{position:absolute;left:14px;top:14px;background:#fdf6e3;color:#3a2a10;border-radius:6px;padding:9px 13px;font-size:13px;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.55);animation:dnBillIn 1s cubic-bezier(.2,.85,.3,1) both}
+@keyframes dnBillIn{from{opacity:0;transform:translateY(-46px) rotate(-4deg)}to{opacity:1;transform:rotate(-2deg)}}
+.dnStage .dnSweep{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 32%,rgba(255,205,130,.20) 50%,transparent 68%);background-size:240% 100%;animation:dnSweepMove 5.5s ease-in-out infinite alternate}
+@keyframes dnSweepMove{from{background-position:115% 0}to{background-position:-15% 0}}
+.dnAns{animation:ansPop .4s ease both}
+@media (prefers-reduced-motion:reduce){.dnPanel,.dnStage img.dnBg,.dnStage img.dnDate,.dnStage .dnGlow,.dnStage .dnRain,.dnStage .dnPhone,.dnStage .dnBill,.dnStage .dnSweep,.dnAns{animation:none!important}#app.level4 #bgImg{transition:none}}
 </style></head>
 <body>
 <div id="app">
@@ -2584,7 +2618,13 @@ function dnHud(){
 }
 function dnStage(sceneIdx,tell,tier){
   const art=(window.PROWESS_ASSETS||{})['dnScene'+sceneIdx]||'';
-  return '<div class="dnStage '+(tier||'ok')+'"><img class="dnBg" src="'+art+'" alt="">'
+  const app=document.getElementById('app'); if(app) app.dataset.dn=sceneIdx;
+  const fx=sceneIdx===4?'<div class="dnRain"></div>'
+    :sceneIdx===2?'<div class="dnPhone">📱 buzz… buzz…</div>'
+    :sceneIdx===3?'<div class="dnBill">🧾 THE BILL</div>'
+    :'<div class="dnSweep"></div>';
+  return '<div class="dnStage dnS'+sceneIdx+' '+(tier||'ok')+'"><img class="dnBg" src="'+art+'" alt="">'
+    +'<div class="dnGlow"></div>'+fx
     +'<img class="dnDate" src="'+date.card+'" alt="'+date.name+'">'
     +(tier==='lean'?'<div class="dnHearts">💗 ✨</div>':'')
     +'<div class="dnTell">'+tell+'</div></div>';
@@ -2892,7 +2932,7 @@ function end(title, txt){ clearSave();
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='1.12';
+const GAME_VERSION='1.13';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

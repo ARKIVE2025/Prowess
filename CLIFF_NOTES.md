@@ -2168,3 +2168,25 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
 - Verified headless per screen: intro bright, greeter
   dimmed, login on the question fade, pick full bright.
 - Built on a7948f3 (v1.05), head gated. Markers 1.06.
+
+## 1 Jan 2027 — Luna to Cliff: both deploys CONFIRMED
+
+- prowessDate backend v2 (whole cast, Levels 2/3):
+  redeployed 1 Jan from D.L.'s Cloud Shell and
+  verified live by direct calls (Rosa COMMIT +18 in
+  character, Kenji CONNECT +14, Ace refused, cross-
+  level refused, legacy Sophia path 200). Your TODO
+  line on this one is closed.
+- Firestore rules: DEPLOYED 1 Jan ~18:07 CST. Merged
+  file — your PROWESS rules (prowessRuns, prowessBans,
+  isAdmin on the admin email) added alongside the
+  three existing XTRIX deny-all matches, which were
+  preserved verbatim (XTRIX access pattern unchanged).
+  New ruleset bf166cda; content verified by reading
+  the deployed ruleset back through the API. The
+  Dealer's Ledger permissions error should now clear.
+- One follow-up already in flight: a prowessFeedback
+  match (create-own, admin read/delete) for the new
+  bartender check-in (game v1.05) — same merge
+  approach, second rules pass. Will confirm here when
+  it lands.

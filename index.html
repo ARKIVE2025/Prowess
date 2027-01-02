@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:1.11-->
+<!--PROWESS_VERSION:1.12-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -626,6 +626,22 @@ img.dealerFace{width:96px;height:96px;max-width:40vw;object-fit:cover;object-pos
 .liveDealer,.greeterPose{max-width:92vw}
 #dealer .av img{object-position:50% 18%}
 #btImg{max-width:92vw}
+
+/* v1.12 Level 4 scene blocking (D.L. screenshot Jan 2): date card
+   corner inset, scene full visible, one HUD set, one scene text,
+   CONTINUE clear of Dealer bar. */
+#app.level4 #s-date .hud .meter,#app.level4 #s-date .hud .chipBox,#app.level4 #s-date .hud .glassBox{display:none!important}
+#app.level4 #s-date{padding-top:52px;padding-bottom:170px}
+#app.level4 #s-date .speech{margin-top:6px;max-width:min(88vw,520px)}
+#app.level4[data-screen="s-date"] #muteBtn,#app.level4[data-screen="s-date"] #menuBtn{top:44px}
+#app.level4 #dateBody{padding-bottom:140px}
+#app.level4 #dateBody .btn{margin-bottom:18px;position:relative;z-index:5}
+.dnStage img.dnDate{right:10px;bottom:10px;width:min(26%,110px);height:auto;aspect-ratio:583/1004;border:2px solid #ffd98a;border-radius:12px}
+.dnStage .dnTell{left:10px;bottom:10px;max-width:min(58%,300px);font-size:12.5px;padding:8px 10px}
+.dnStage.lean img.dnDate{transform:translateX(-6px) scale(1.04) rotate(-1deg)}
+.dnStage.pull img.dnDate{transform:translateX(6px) scale(.96) rotate(1.5deg)}
+.dnCaption{padding:9px 16px}
+@media(max-width:430px){.dnStage{height:min(36vh,320px)}.dnStage img.dnDate{width:min(28%,96px)}.dnStage .dnTell{max-width:60%;font-size:12px}}
 </style></head>
 <body>
 <div id="app">
@@ -2615,7 +2631,7 @@ function dnRender(){
     dnSay(cut[1],cut[0]); dnDealer('Level 4 · THE DATE. Six beats. You lead, '+date.name+' responds.');
     document.getElementById('dateBody').innerHTML=dnHud()
       +'<div class="dnPanel">'+dnStage(cut[2],DN_TELLS[cut[2]],'ok')
-      +'<div class="dnCaption"><b>'+cut[0]+'</b>'+cut[1]+'</div></div>'
+      +'<div class="dnCaption"><b>'+cut[0]+'</b></div></div>'
       +'<button class="btn" onclick="dnCut()">'+(ci<2?'CONTINUE \u2192':'START THE DATE')+'</button>';
   } else if(dn.phase==='scene'){
     const sceneIdx=dn.scenes[dn.i], scene=DN_SCENES[sceneIdx];
@@ -2624,7 +2640,7 @@ function dnRender(){
     dnDealer('Beat '+(dn.i+1)+' of 6. Lead \u2014 '+date.name+' responds to what you do.');
     document.getElementById('dateBody').innerHTML=dnHud()
       +'<div class="dnPanel">'+dnStage(sceneIdx,DN_TELLS[sceneIdx],dn.lastTier||'ok')
-      +'<div class="dnCaption"><b>'+scene.t+' \u00b7 '+(dn.i+1)+' OF 6</b>'+scene.cap+'</div></div>'
+      +'<div class="dnCaption"><b>'+scene.t+' \u00b7 '+(dn.i+1)+' OF 6</b></div></div>'
       +shuffle(scene.c.map(function(c,j){return j;})).map(function(j){
           const c=scene.c[j], cost=dnCost(c);
           return '<button class="ans dnAns dnAct" '+(cost&&chips<cost?'disabled':'')+' onclick="dnChoose('+j+')">'
@@ -2637,7 +2653,7 @@ function dnRender(){
     dnDealer(L.dealer);
     document.getElementById('dateBody').innerHTML=dnHud()
       +'<div class="dnPanel">'+dnStage(L.sceneIdx,L.eye,L.tier)
-      +'<div class="dnCaption"><b>'+date.name.toUpperCase()+' RESPONDS</b>'+L.reaction+'</div></div>'
+      +'<div class="dnCaption"><b>'+date.name.toUpperCase()+' RESPONDS</b></div></div>'
       +'<button class="btn" onclick="dnContinue()">'+((dn.i>=dn.scenes.length||glasses<=0)?'SEE HOW IT ENDS':'CONTINUE')+'</button>';
   } else if(dn.phase==='end'){
     const win=dn.outcome==='SECOND DATE SET';
@@ -2876,7 +2892,7 @@ function end(title, txt){ clearSave();
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='1.11';
+const GAME_VERSION='1.12';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

@@ -2291,3 +2291,17 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
   RUN.dateNight logs actions; save/resume mid-date (old saves
   normalized); DEV jump Level 4 beats updated.
 - Markers/CACHE 1.11. Built on 83de850 (v1.10).
+
+## 2 Jan 2027 — Cliff: BETA v1.12 Level 4 scene blocking fix (D.L.)
+- D.L. screenshot Destiny club door: date card covered right half
+  scene, duplicate scene text bubble+caption, duplicate ATTRACTION
+  HUD + meters, CONTINUE buried behind Dealer bar.
+- Fix: date portrait corner inset (26%, max 110px; 28%/96px phone),
+  scene background full visible, body-language box bottom-left
+  max 58-60% clear of center; caption title only (bubble carries
+  text once); Level 4 hides table HUD meter/chips/glasses, one
+  Attraction/Patience/Budget set + level tag; dateBody bottom
+  clearance 140px so CONTINUE tappable above Dealer bar.
+- DOM click-through all beats: cut0-2, beats 1-6 actions,
+  reactions, CONTINUE, ending; zero duplicate captions, no errors.
+- Markers/CACHE 1.12. Built on 49f0ce5 (v1.11). Phone verdict pending.

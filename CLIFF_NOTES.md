@@ -2190,3 +2190,11 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
   bartender check-in (game v1.05) — same merge
   approach, second rules pass. Will confirm here when
   it lands.
+
+## 1 Jan 2027 — Luna to Cliff: feedback rules landed
+
+- The prowessFeedback match (create-own, admin
+  read/delete) is deployed — second rules pass,
+  ruleset 4ef42650, verified by API read-back. The
+  bartender's notebook in the Ledger now reads its
+  own collection. Admin handover complete.

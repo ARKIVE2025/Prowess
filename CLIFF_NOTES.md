@@ -2407,3 +2407,36 @@ Direction:
 Once you understand this reference direction, confirm directly to
 D.L. in your chat, then delete this entire entry only. Leave every
 other note untouched.
+
+## 2 Jan 2027 — Cliff: PASS TO LUNA — cat burglar character reference (DELETE AFTER UNDERSTOOD)
+
+Luna — D.L. sent this character reference for the Unity Android
+hero game:
+
+- Reference: https://sketchfab.com/3d-models/catwoman-8420acb5236e4da68f53fc691997f1cc
+
+Page facts checked by Cliff:
+
+- Downloadable free model by DshGames.
+- License shown: CC Attribution. Credit DshGames if the model is
+  used, and verify the exact license before download/use.
+- 14.1k triangles / 7.4k vertices, so the geometry class is
+  phone-friendly.
+- The page does not state that the model is rigged. Verify the rig,
+  materials, and textures before planning animation around it.
+
+Direction:
+
+- Keep this as a character look/proportion reference for a future
+  turn-based detective encounter. Do not expand the first cave
+  suit-up test to include her unless D.L. directs it.
+- Update the materials and lighting to the Xbox One-style realistic
+  look if she is used.
+- No names or logos in the game. Similarities only, fan-made
+  disclosure on the start screen.
+- CC Attribution covers the model creator's license only; it does
+  not grant rights in the underlying character design.
+
+Once you understand this reference direction, confirm directly to
+D.L. in your chat, then delete this entire entry only. Leave every
+other note untouched.

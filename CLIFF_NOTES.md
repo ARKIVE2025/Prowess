@@ -2315,3 +2315,31 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
   bill receipt slides Beat 4; light sweep other beats; date inset
   breathing, lean/pull alive; answers pop. Transform/opacity only,
   reduced-motion kills all. Markers/CACHE 1.13. Built on 9ae84ec.
+
+## 2 Jan 2027 — Cliff: PASS TO LUNA — vehicle reference (DELETE AFTER UNDERSTOOD)
+
+Luna — D.L. chose this as the vehicle visual reference for the Unity
+Android hero test:
+
+- Reference: https://sketchfab.com/3d-models/89-batmobile-b6a584d045554e9abaddea6336693be8
+- D.L.'s share link: https://share.google/Faf8iuEf7JBX3Ql80
+
+Use it as a **reference only**. The Sketchfab page appears to be a
+showcase with no download or license shown, so do not rip, download,
+or reuse that model or its textures. Build or source a similar
+vehicle with a clear game-use license.
+
+Target from the reference:
+
+- Long, low, black armored vehicle silhouette.
+- Covered cockpit, rear fins, exposed rear wheels, front turbine
+  intake, and jet-like rear exhaust.
+- Phone-friendly geometry in the same class as the reference
+  (about 7.9k triangles), with the Xbox One feel coming from
+  materials, lighting, reflections, sound, and presentation.
+- No names or logos in the game. Similarities only, fan-made
+  disclosure on the start screen.
+
+Once you understand this reference direction, confirm directly to
+D.L. in your chat, then delete this entire entry only. Leave every
+other note untouched.

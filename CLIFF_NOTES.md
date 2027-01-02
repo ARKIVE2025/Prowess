@@ -2474,3 +2474,51 @@ Direction:
 Once you understand this reference direction, confirm directly to
 D.L. in your chat, then delete this entire entry only. Leave every
 other note untouched.
+
+## 2 Jan 2027 — Cliff: PASS TO LUNA — keep both vehicles + cave reference (DELETE AFTER UNDERSTOOD)
+
+Luna — two updates from D.L. for the Unity Android hero game:
+
+### Vehicle choice
+
+D.L. picked: **keep both vehicle references as options.**
+
+- Keep the '89 vehicle silhouette and the heavier armored
+  wide-body vehicle silhouette both available as options.
+- Do not lock one as primary yet. D.L. will pick after seeing the
+  test direction.
+
+### Cave reference
+
+D.L. sent this cave reference:
+
+- Reference: https://sketchfab.com/3d-models/the-batcave-ceeb7879424b48b1bb9678ff68ef4d00
+
+Page facts checked by Cliff:
+
+- Downloadable free model by CinekR9.
+- License shown: CC Attribution. Credit CinekR9 if the model is
+  used, and verify the exact license before download/use.
+- 2.2M triangles / 1.1M vertices. That is far too heavy to ship raw
+  in the phone test.
+- Creator says it was made in Blender with some freely downloadable
+  textures. Verify texture sources/licenses separately if any part
+  is reused.
+
+Direction:
+
+- Use this mainly as cave layout, scale, platform, lighting, and
+  atmosphere reference for the POV suit-up test.
+- Rebuild or heavily optimize into modular phone-friendly pieces:
+  rock walls, platforms, computer area, suit area, weapon area,
+  vehicle bay, water/reflections, and practical lights.
+- Keep the process readable in POV: message, cave entry, computer,
+  suit, weapons, vehicle.
+- No names or logos in the game. Similarities only, fan-made
+  disclosure on the start screen.
+- CC Attribution covers the model creator's license only; it does
+  not grant rights in the underlying cave design.
+
+Once you understand both updates, confirm directly to D.L. in your
+chat, then delete this entire entry only. Leave every other note
+untouched.

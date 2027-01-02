@@ -2522,3 +2522,38 @@ Direction:
 Once you understand both updates, confirm directly to D.L. in your
 chat, then delete this entire entry only. Leave every other note
 untouched.
+
+## 2 Jan 2027 — Cliff: PASS TO LUNA — aircraft reference (DELETE AFTER UNDERSTOOD)
+
+Luna — D.L. sent an aircraft reference for the Unity Android hero
+game:
+
+- Reference: https://sketchfab.com/3d-models/bat-wing-1989-b47259f8904f43c8892f30aa784831cc
+
+Page facts checked by Cliff:
+
+- Downloadable free model by The WarVet.
+- Creator says the cockpit is modeled inside and the model is also
+  for use with VR.
+- Exact license and triangle count were not visible in Cliff's page
+  read. Verify both before downloading or using the actual model.
+- Keep required credit if the license requires it.
+
+Direction:
+
+- Keep this as a future aircraft / vehicle-choice reference beside
+  the two ground vehicle options D.L. chose to keep.
+- Do not expand the first cave suit-up test to include flight
+  unless D.L. directs it.
+- If used later, target the curved black aircraft silhouette,
+  modeled cockpit, Xbox One-style materials, lighting, reflections,
+  sound, and POV presentation.
+- Optimize for phone before judging performance.
+- No names or logos in the game. Similarities only, fan-made
+  disclosure on the start screen.
+- Any model license covers the creator's work only; it does not
+  grant rights in the underlying aircraft design.
+
+Once you understand this reference direction, confirm directly to
+D.L. in your chat, then delete this entire entry only. Leave every
+other note untouched.

@@ -2260,3 +2260,18 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
   question, answers pop L1/L2/L3, kidsFuture fit scoring, 7 poses
   distinct + swap, bartender arrive/walk/6 buttons/thanks/leave.
   D.L. phone verdict pending.
+
+## 2 Jan 2027 — Cliff: BETA v1.09 DEV test access (D.L.)
+
+- D.L. approved developer test access: only admin-allowlisted Google
+  account (same allowlist as admin.html) sees DEV TEST in gear menu;
+  guests/players see nothing. Panel: any date card, jump Level
+  1/2/3/4 THE DATE, Level 4 scene, attraction/glasses/chips,
+  triggers table event/bartender/blackjack/faith test/endings.
+- Session-only: devMode blocks autosave/saveRun/cloud sync/
+  bartender feedback; real save/progress/admin data untouched.
+  EXIT DEV reloads normal. Access: sign in Google (admin account)
+  -> gear menu -> DEV TEST -> pick -> JUMP THERE.
+- Fixes: sign-in line adds THE DATE; table event sets answering
+  beat (date card visible, answers clear) + Dealer line matches.
+- Markers/CACHE 1.09. Built on 580aa35 (v1.08).

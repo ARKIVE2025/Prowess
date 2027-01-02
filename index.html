@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:1.08-->
+<!--PROWESS_VERSION:1.09-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -598,6 +598,20 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #btBtns .btn{min-height:48px;width:100%}
 #btBtns .wide{grid-column:1/-1}
 #btText{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #8a6d2f;background:#14092e;color:#f5e9d0;font-size:16px;margin-top:12px}
+
+/* v1.09 DEV test access (D.L. only): panel + badge, Dealer theme */
+#devBadge{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;background:#7a1020;color:#ffe9bb;border:1px solid #e8c37a;border-radius:999px;padding:3px 12px;font-size:11px;letter-spacing:.18em;display:none}
+#devOverlay{position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;background:rgba(4,2,10,.88);backdrop-filter:blur(4px);padding:14px 12px 40px;box-sizing:border-box}
+#devOverlay.on{display:block}
+#devCard{width:min(94vw,520px);margin:0 auto;background:linear-gradient(180deg,rgba(26,10,34,.98),rgba(12,5,18,.98));border:2px solid #e8c37a;border-radius:20px;padding:16px;color:#f5e9d0;box-sizing:border-box}
+#devCard h3{margin:0 0 4px;color:#ffd98a;letter-spacing:.2em;text-align:center}
+#devCard p{font-size:13px;opacity:.85;text-align:center;margin:4px 0 12px}
+#devCard label{display:block;font-size:12px;letter-spacing:.12em;color:#ffd98a;margin:12px 0 4px}
+#devCard select,#devCard input{width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #8a6d2f;background:#14092e;color:#f5e9d0;font-size:16px}
+.devRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.devGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.devGrid .btn{width:100%;min-height:48px}
+#devCard .btn.wide{width:100%;margin-top:12px;min-height:52px}
 </style></head>
 <body>
 <div id="app">
@@ -608,7 +622,29 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 <audio id="clubBand" loop preload="auto" data-asset="clubBand"></audio>
 <audio id="clubAmb" loop preload="auto" data-asset="clubAmb"></audio>
 <button id="muteBtn" onclick="toggleMute()">♪</button> <button id="menuBtn" onclick="openMenu()" aria-label="Game menu">⚙</button>
-<div id="menuOverlay"><div id="menuCard"><h3>PROWESS</h3><p>Step away from the table?</p><button class="btn" onclick="doRestart()">⟲&nbsp; START OVER</button><button class="btn" onclick="doExit()">EXIT GAME</button><div id="menuAcct" style="color:#f3d27a;font-size:13px;margin:8px 0"></div><button class="btn" id="menuAuthBtn" onclick="menuAuth()">SIGN IN WITH GOOGLE</button><button class="btn ghost" onclick="closeMenu()">KEEP PLAYING</button></div></div>
+<div id="menuOverlay"><div id="menuCard"><h3>PROWESS</h3><p>Step away from the table?</p><button class="btn" onclick="doRestart()">⟲&nbsp; START OVER</button><button class="btn" onclick="doExit()">EXIT GAME</button><div id="menuAcct" style="color:#f3d27a;font-size:13px;margin:8px 0"></div><button class="btn" id="menuAuthBtn" onclick="menuAuth()">SIGN IN WITH GOOGLE</button><button class="btn" id="devMenuBtn" style="display:none" onclick="openDev()">🛠 DEV TEST</button><button class="btn ghost" onclick="closeMenu()">KEEP PLAYING</button></div></div>
+<div id="devBadge">DEV TEST — NOT SAVED</div>
+<div id="devOverlay" role="dialog" aria-label="Developer test panel"><div id="devCard">
+<h3>🛠 DEV TEST</h3><p>Developer only. Session test — real save, progress and admin data untouched.</p>
+<label>DATE CARD</label><select id="devDate"></select>
+<label>JUMP TO LEVEL</label><select id="devLevel"><option value="1">Level 1 · MEET</option><option value="2">Level 2 · CONNECT</option><option value="3">Level 3 · COMMIT</option><option value="4" selected>Level 4 · THE DATE</option></select>
+<label>LEVEL 4 SCENE</label><select id="devScene"><option value="-1">Intro</option><option value="0">1 · Arrive</option><option value="1">2 · The Table</option><option value="2">3 · Conversation</option><option value="3">4 · Interruption</option><option value="4">5 · The Bill</option><option value="5">6 · The Walk</option><option value="6">7 · Goodbye</option><option value="7">8 · Second Date</option></select>
+<div class="devRow"><div><label>ATTRACTION %</label><input id="devAttr" type="number" min="0" max="100" value="90"></div><div><label>GLASSES</label><input id="devGlass" type="number" min="1" max="3" value="3"></div><div><label>CHIPS</label><input id="devChips" type="number" min="0" max="99" value="13"></div></div>
+<button class="btn wide" onclick="devJump()">▶ JUMP THERE</button>
+<label>TRIGGERS (current date/level)</label>
+<div class="devGrid">
+<button class="btn small" onclick="devTrigger('event')">⚡ TABLE EVENT</button>
+<button class="btn small" onclick="devTrigger('bartender')">🍸 BARTENDER</button>
+<button class="btn small" onclick="devTrigger('blackjack')">♠ BLACKJACK</button>
+<button class="btn small" onclick="devTrigger('faith')">✦ FAITH TEST</button>
+<button class="btn small" onclick="devTrigger('win')">💘 END: SECOND DATE</button>
+<button class="btn small" onclick="devTrigger('lose')">👋 END: GOODBYE</button>
+<button class="btn small" onclick="devTrigger('optout')">🃏 END: OPTED OUT</button>
+<button class="btn small" onclick="devTrigger('mate')">♛ END: MATE</button>
+</div>
+<button class="btn wide ghost" onclick="closeDev()">CLOSE PANEL</button>
+<button class="btn wide" onclick="exitDev()">EXIT DEV — BACK TO NORMAL</button>
+</div></div>
 <div id="dealer"><div class="av"><img data-asset="dealerFace" alt="The Dealer"></div><p><b>THE DEALER</b><span id="dealerLine"></span></p></div>
 <div class="patron" style="left:4%"></div><div class="patron" style="right:5%;animation-delay:1.4s"></div><div class="patron" style="left:38%;animation-delay:2.2s;height:170px"></div>
 
@@ -650,7 +686,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <img class="liveDealer" data-asset="dealerPose" alt="The Dealer">
   <p class="card-q">WHO'S AT MY TABLE?</p>
   <div id="acctChip"><img id="acctPic" alt=""><span id="acctName"></span></div>
-  <p class="note" style="max-width:460px;margin:8px auto">Sign in with Google for the full date — MEET, CONNECT and COMMIT — with your progress, chips and choices saved to your account.<br><b>Guest plays Level 1 · MEET only.</b></p>
+  <p class="note" style="max-width:460px;margin:8px auto">Sign in with Google for the full date — MEET, CONNECT, COMMIT and THE DATE — with your progress, chips and choices saved to your account.<br><b>Guest plays Level 1 · MEET only.</b></p>
   <button class="btn" id="googleBtn" onclick="signInGoogle()">SIGN IN WITH GOOGLE</button>
   <button class="btn" id="loginContinue" style="display:none" onclick="go('s-age')">CONTINUE TO THE CLUB</button>
   <button class="btn ghost" onclick="playGuest()">PLAY AS GUEST — MEET ONLY</button>
@@ -1395,7 +1431,7 @@ function newRun(g){ RUN={t:Date.now(),gender:(typeof myGender!=='undefined'?myGe
 /* v1.02 abuse flag: typed answers scanned client-side; admin reviews queue */
 const ABUSE_WORDS=['fuck','shit','bitch','whore','slut','nigger','nigga','faggot','retard','kill yourself','kys','rape','send nudes','dick pic','pussy','cock','cum '];
 function flagTyped(text){ const t=' '+(text||'').toLowerCase()+' '; const hits=ABUSE_WORDS.filter(w=>t.includes(w)); return hits.length?{flagged:true,reasons:hits}:{flagged:false,reasons:[]}; }
-function saveRun(){ if(!RUN||RUN._saved) return; if(window.__prowessUser){RUN.uid=window.__prowessUser.uid;RUN.guest=false;} RUN._saved=true; try{ const runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]'); runs.push(RUN); localStorage.setItem('prowessRuns',JSON.stringify(runs.slice(-50))); }catch(e){} if(window.syncRunToCloud)try{syncRunToCloud(RUN);}catch(e){} }
+function saveRun(){ if(window.__devMode) return; if(!RUN||RUN._saved) return; if(window.__prowessUser){RUN.uid=window.__prowessUser.uid;RUN.guest=false;} RUN._saved=true; try{ const runs=JSON.parse(localStorage.getItem('prowessRuns')||'[]'); runs.push(RUN); localStorage.setItem('prowessRuns',JSON.stringify(runs.slice(-50))); }catch(e){} if(window.syncRunToCloud)try{syncRunToCloud(RUN);}catch(e){} }
 /* v0.82 pattern mirror (D.L.): insight only, no steering/blocking/shaming.
    Internal opaque appearance/background group codes; never shown in UI,
    never labels the player. Deal stays diverse; preference is player's right. */
@@ -1446,6 +1482,7 @@ function saveKey(){ return 'prowessSave_'+(window.__prowessUser?window.__prowess
 function clearSave(){ try{localStorage.removeItem(saveKey());}catch(e){} }
 function cardState(c){ return c?{id:c.id,quote:c._outQuote||null,reason:c._outReason||null,heard:!!c._heard,xchg:c._xchg||null,tone:c._tone||null}:null; }
 function autosave(){
+  if(window.__devMode) return;
   try{
     const scr=document.getElementById('app').dataset.screen;
     if(!RUN||!SAVE_SCREENS.includes(scr)) return;
@@ -1922,6 +1959,7 @@ function maybeTableEvent(){
   return true;
 }
 function showTableEvent(ev){
+  setDateBeat('answer'); dealerCoach('Table event, darling — '+date.name+' is watching how you move.'); setDealerPose('dealing');
   document.getElementById('dateSpeechBox').style.display='block';
   document.getElementById('spkName').textContent='THE DEALER';
   document.getElementById('dateSpeech').textContent=ev.text.replace(/\{name\}/g,date.name);
@@ -2024,6 +2062,7 @@ function btDone(text){
   document.getElementById('btBtns').innerHTML='<button class="btn small wide" onclick="btLeave()">BACK TO YOUR DATE</button>';
 }
 function sendFeedback(fb){
+  if(window.__devMode) return;
   try{
     const u=window.__prowessUser; if(!u||u.guest||typeof _db!=='function') return;
     const db=_db(); if(!db) return;
@@ -2821,7 +2860,7 @@ function end(title, txt){ clearSave();
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='1.08';
+const GAME_VERSION='1.09';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -2970,6 +3009,72 @@ function toggleMute(){
 /* backdrop paints via #bgImg (v0.35) */
 go('s-outside'); setTimeout(offerResume,800);
 </script>
+<script>
+/* ===== v1.09 DEV test access (D.L. Jan 2) =====
+   Same allowlist as admin.html. Only that signed-in Google account
+   sees/opens DEV; guests/players see nothing. Session-only: devMode
+   blocks autosave, saveRun, cloud sync and bartender feedback, so
+   real save/progress/admin data stay untouched. Exit reloads normal. */
+var DEV_EMAILS=['mywestin1@gmail.com'];
+window.__devMode=false;
+function devAllowed(){ var u=window.__prowessUser; return !!(u&&u.email&&DEV_EMAILS.indexOf(String(u.email).toLowerCase())>=0); }
+window.__devReflect=function(){ var b=document.getElementById('devMenuBtn'); if(b)b.style.display=devAllowed()?'':'none';
+  if(!devAllowed()){ var o=document.getElementById('devOverlay'); if(o)o.classList.remove('on'); } };
+function openDev(){ if(!devAllowed())return; closeMenu();
+  var sel=document.getElementById('devDate');
+  if(sel&&!sel.options.length){ CARDS.concat(ACE_CARDS).forEach(function(c){
+    var o=document.createElement('option'); o.value=c.id;
+    o.textContent=c.name+' — '+c.nick+(c.ace?' (ACE)':'')+' · '+c.faith; sel.appendChild(o); });
+    sel.value='destiny'; }
+  document.getElementById('devOverlay').classList.add('on'); }
+function closeDev(){ document.getElementById('devOverlay').classList.remove('on'); }
+function devSetup(id){
+  window.__devMode=true;
+  document.getElementById('devBadge').style.display='block';
+  var c=findCard(id); myGender=(c.dates==='F'?'M':'F');
+  playerFaith=c.faith!=='none'?c.faith:'christian'; playerCentral='central';
+  RUN={t:Date.now(),dev:true,gender:myGender,version:GAME_VERSION,guest:false,answers:{},eliminated:[],dealt:[id],taps:[],pick:id,outcome:null};
+  startDate(id);
+  attraction=Math.max(0,Math.min(100,+document.getElementById('devAttr').value||90));
+  glasses=Math.max(1,Math.min(3,+document.getElementById('devGlass').value||3));
+  chips=Math.max(0,+document.getElementById('devChips').value||13);
+  drawGlasses(); drawChips(); updateMeter();
+}
+function devJump(){ if(!devAllowed())return;
+  var id=document.getElementById('devDate').value, lvl=+document.getElementById('devLevel').value;
+  closeDev(); devSetup(id);
+  if(lvl===2){ startLevel2(); }
+  else if(lvl===3){ if(date.ace){ dateLevel=3; document.getElementById('app').classList.add('level3'); updateLevelTag(); l3Order=shuffle(COMMIT_QUESTIONS.map(function(_,i){return i;})).slice(0,4); l3Idx=0;l3Answered=0;l3Correct=0; drawQCards(); } else startLevel3(); }
+  else if(lvl===4){
+    attraction=Math.max(attraction,90); updateMeter();
+    if(date.ace){ /* DEV only: test THE DATE even with Ace card */ var keep=date.ace; date.ace=false; startLevel4(); date.ace=keep; }
+    else startLevel4();
+    var sc=+document.getElementById('devScene').value;
+    if(sc>=0&&dn){ dn.scenes=[0,1,2,3,4,5,6,7]; dn.i=sc; dn.phase='scene'; dnRender(); }
+  }
+  dealerCoach('DEV test, darling — Level '+lvl+', nothing here is saved.');
+  go('s-date');
+}
+function devTrigger(kind){ if(!devAllowed())return; closeDev();
+  if(!date) devSetup(document.getElementById('devDate').value||'destiny');
+  go('s-date');
+  if(kind==='event'){ showTableEvent(TABLE_EVENTS.find(function(e){return e.id==='spill';})||TABLE_EVENTS[0]); }
+  else if(kind==='bartender'){ bartenderSurveyDone=false; btArrive(); }
+  else if(kind==='blackjack'){ bjDone={}; bjConsent=null; bjAsk(); }
+  else if(kind==='faith'){ playerFaith=date.faith!=='none'?date.faith:'christian'; initFaithTest();
+    if(!faithTest){ faithTest={faith:playerFaith,aceMode:false,active:true,asked:0,correct:0,missed:0,passed:false,dealbreaker:false,byLevel:{2:0,3:0},queue:shuffle(FAITH_POOLS[playerFaith].slice()).slice(0,3),current:null,log:[]}; }
+    dateLevel=2; document.getElementById('app').classList.add('level2'); updateLevelTag();
+    l2Answered=1; askFaith(); }
+  else if(kind==='win'){ if(dateLevel!==4||!dn) devJump4(); dnEnd(true); }
+  else if(kind==='lose'){ if(dateLevel!==4||!dn) devJump4(); dnEnd(false,'DEV test goodbye.'); }
+  else if(kind==='optout'){ end('OPTED OUT','DEV test ending — '+date.name+' opted out. Nothing saved.'); }
+  else if(kind==='mate'){ end('MATE — SECOND DATE','DEV test ending — mate. Nothing saved.'); }
+}
+function devJump4(){ attraction=Math.max(attraction,90);
+  if(date.ace){ var keep=date.ace; date.ace=false; startLevel4(); date.ace=keep; } else startLevel4(); }
+function exitDev(){ window.__devMode=false; location.reload(); }
+window.__devReflect();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -3018,7 +3123,7 @@ function _authNavigate(){_intentClear();_authSignedOut=false;
   if(pendingConnect){pendingConnect=false;var g=document.getElementById('loginGate');if(g)g.classList.remove('on');go('s-date');
     say('Level 1 \u00b7 MEET \u2014 cleared, and now you have a name at my table. Lights lower. Level 2 \u00b7 CONNECT asks the deeper questions. Answer like you mean it.',function(){startLevel2();},'THE DEALER');}
   else go('s-age');}
-function reflectAuth(u){window.__prowessUser=u||null;
+function reflectAuth(u){window.__prowessUser=u||null; if(window.__devReflect)window.__devReflect();
   var chip=document.getElementById('acctChip'),cont=document.getElementById('loginContinue'),
       gb=document.getElementById('googleBtn'),so=document.getElementById('signOutBtn'),
       ma=document.getElementById('menuAcct'),mb=document.getElementById('menuAuthBtn');
@@ -3095,7 +3200,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)_aut
    (backend/admin/README) — sync fails soft until then. */
 function _db(){try{return firebase.firestore();}catch(e){return null;}}
 function _cleanRun(r){var o={};Object.keys(r).forEach(function(k){if(k[0]==='_')return;try{o[k]=JSON.parse(JSON.stringify(r[k]));}catch(e){}});return o;}
-window.syncRunToCloud=function(run){var u=window.__prowessUser;if(!u||!run)return Promise.resolve(false);
+window.syncRunToCloud=function(run){if(window.__devMode||(run&&run.dev))return Promise.resolve(false);var u=window.__prowessUser;if(!u||!run)return Promise.resolve(false);
   var db=_db();if(!db)return Promise.resolve(false);
   var doc=_cleanRun(run);doc.uid=u.uid;doc.guest=false;
   doc.gender=doc.gender||(typeof myGender!=='undefined'?myGender:null);

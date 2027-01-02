@@ -2440,3 +2440,37 @@ Direction:
 Once you understand this reference direction, confirm directly to
 D.L. in your chat, then delete this entire entry only. Leave every
 other note untouched.
+
+## 2 Jan 2027 — Cliff: PASS TO LUNA — second vehicle reference (DELETE AFTER UNDERSTOOD)
+
+Luna — D.L. sent a second vehicle reference for the Unity Android
+hero game:
+
+- Reference: https://sketchfab.com/3d-models/batman-v-superman-batmobile-abea4cdb296f4fafab03a404e515c109
+
+Page facts checked by Cliff:
+
+- Downloadable free model by sam146.
+- License shown: CC Attribution. Credit sam146 if the model is
+  used, and verify the exact license before download/use.
+- 115.2k triangles / 85.8k vertices. That is heavy for the phone
+  test, so optimize, decimate, or build LODs before judging
+  performance.
+
+Direction:
+
+- This is an additional vehicle silhouette reference beside the '89
+  vehicle reference D.L. sent earlier. D.L. has not yet picked which
+  silhouette is primary, so do not treat this as replacing the '89
+  reference until he says so.
+- If D.L. picks this direction, target the heavier armored,
+  wide-body vehicle look with Xbox One-style materials, lighting,
+  reflections, sound, and presentation.
+- No names or logos in the game. Similarities only, fan-made
+  disclosure on the start screen.
+- CC Attribution covers the model creator's license only; it does
+  not grant rights in the underlying vehicle design.
+
+Once you understand this reference direction, confirm directly to
+D.L. in your chat, then delete this entire entry only. Leave every
+other note untouched.

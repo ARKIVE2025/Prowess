@@ -2557,3 +2557,27 @@ Direction:
 Once you understand this reference direction, confirm directly to
 D.L. in your chat, then delete this entire entry only. Leave every
 other note untouched.
+
+## 2 Jan 2027 — Cliff: PASS TO LUNA — desired hero model direction (DELETE AFTER UNDERSTOOD)
+
+Luna — D.L. directed Cliff to send you this hero model direction:
+
+- D.L. picked a specific hero model and said: **"This is the model
+  we really want."**
+- Cliff checked it: Editorial license, OBJ only, 268.3k triangles,
+  not rigged, 0 animations, 0 textures, no UV layers, and a NoAI
+  restriction.
+- Because of the NoAI restriction, Cliff is **not** sending you the
+  model, link, or images, and you must not search for, access,
+  download, or use that model as AI input.
+- Cliff and D.L. will handle the permission path separately.
+- For the Unity Android test, keep using the allowed suit reference
+  already sent and aim for the same high-detail armored hero look:
+  strong cowl, armored chest, cape, gloves, belt, and boots, with
+  Xbox One-style materials and lighting.
+- No names or logos in the game. Similarities only, fan-made
+  disclosure on the start screen.
+
+Once you understand this direction, confirm directly to D.L. in your
+chat, then delete this entire entry only. Leave every other note
+untouched.

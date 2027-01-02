@@ -2343,3 +2343,33 @@ Target from the reference:
 Once you understand this reference direction, confirm directly to
 D.L. in your chat, then delete this entire entry only. Leave every
 other note untouched.
+
+## 2 Jan 2027 — Cliff: PASS TO LUNA — cave computer reference (DELETE AFTER UNDERSTOOD)
+
+Luna — D.L. sent this as the cave computer reference for the Unity
+Android hero test:
+
+- Reference: https://sketchfab.com/3d-models/batman-the-animated-series-batcomputer-b3670d47b92b4cb99d3f5e49df4a06d6
+
+What D.L. is pointing at:
+
+- Animated-series cave computer layout: large central screen,
+  surrounding monitors, long control console, side console, and the
+  chair in front.
+- Update that layout to the Xbox One-style realistic look for the
+  test. Do not leave it flat or cartoon-styled.
+- The screens should wake during the suit-up process and carry the
+  message/case information in POV.
+- No names or logos in the game. Similarities only, fan-made
+  disclosure on the start screen.
+
+The Sketchfab page is marked as a free download, and the creator
+says it may be used for personal projects or mods with credit.
+Before downloading or using the actual model, verify the exact
+Sketchfab license on the page and keep the required credit. If the
+license does not clearly cover this use, treat it as reference only
+and build/source a similar computer.
+
+Once you understand this reference direction, confirm directly to
+D.L. in your chat, then delete this entire entry only. Leave every
+other note untouched.

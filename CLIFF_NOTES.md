@@ -2120,3 +2120,34 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
   on a pass). The end-of-night Report still names the
   outcome after the fact — debrief, not a hint.
 - Built on af3a701 (v1.03), head gated. Markers 1.04.
+
+## 1 Jan 2027 — Luna: v1.05 bartender check-in + Dealer bar fix (D.L.)
+
+- NEW: the bartender pops in once per date (after the
+  first MEET answer) and asks how the GAME is treating
+  the player: ALL SMOOTH / SOMETHING'S BUGGY / A QUESTION
+  FELT UNFAIR / SOUND-MUSIC / TOO HARD-TOO EASY /
+  SOMETHING ELSE, plus an optional one-line detail.
+  Completing it pays +3 chips on the house
+  (CHIP_RULES.bartenderReward). Feedback rides the run
+  record (RUN.feedback) into the Ledger and, for
+  signed-in players, also writes the prowessFeedback
+  collection. Admin page gained "the bartender's
+  notebook" card that reads the collection and falls
+  back to run-record feedback. NOTE: the collection
+  needs one more rules block (create-own + admin-read)
+  — Luna deploys it with the admin rules merge; until
+  then the write fails soft and the run record carries
+  the data. No bartender sprite yet (art pass is on
+  the to-do, D.L. approval pending) — he speaks through
+  the usual speech surface as THE BARTENDER.
+- FIX (D.L. screenshot): the Dealer bar at the bottom
+  blocked the AI answer box's SEND button. The bar now
+  hides while the player types in the AI box (and the
+  bartender's line), and the AI box carries bottom
+  clearance so SEND rests well above the bar. Verified
+  with a real tap at phone size: the tap lands.
+- Verified headless: bartender fires once, both paths
+  (category+detail, all-smooth) pay +3 and log; return
+  lands back on the draw beat; no re-fire.
+- Built on cbada9c (v1.04), head gated. Markers 1.05.

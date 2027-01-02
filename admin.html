@@ -16,6 +16,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
  <div class="card"><h3>Most picked</h3><div id="picks"></div></div>
  <div class="card"><h3>Level reached</h3><div id="levels"></div></div>
  <div class="card"><h3 class="flag">Flagged typed answers — abuse queue</h3><div id="flags"></div></div>
+ <div class="card"><h3>Player feedback — the bartender's notebook</h3><div id="feedback"><p class="note">Loading…</p></div></div>
  <div class="card"><h3>Recent runs</h3>
  <button onclick="exportData('json')">EXPORT JSON</button><button onclick="exportData('csv')">EXPORT CSV</button>
  <div id="runs"></div></div>
@@ -38,7 +39,7 @@ firebase.auth().onAuthStateChanged(function(u){
  who('Admin: '+u.email);document.getElementById('dash').style.display='';load();
 });
 function load(){firebase.firestore().collection('prowessRuns').orderBy('finishedAt','desc').limit(500).get()
- .then(function(qs){RUNS=[];qs.forEach(function(d){var r=d.data();r._id=d.id;RUNS.push(r);});render();})
+ .then(function(qs){RUNS=[];qs.forEach(function(d){var r=d.data();r._id=d.id;RUNS.push(r);});render();loadFeedback();})
  .catch(function(e){who('Load failed: '+e.message+' (rules deployed?)');});}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function win(r){return /MATE|SECOND DATE/i.test(r.outcome||'')&&!/NOT A MATE|TEMPTATION/i.test(r.outcome||'');}
@@ -67,6 +68,13 @@ function render(){
  document.getElementById('runs').innerHTML='<table><tr><th>When</th><th>Gender</th><th>Faith</th><th>Pick</th><th>Why</th><th>Level</th><th>Outcome</th><th>Chips</th><th>UID</th><th></th></tr>'+
   RUNS.slice(0,100).map(function(r){return '<tr><td>'+new Date(r.finishedAt||r.t||0).toLocaleString()+'</td><td>'+esc(r.gender)+'</td><td>'+esc(r.faith)+'/'+esc(r.centrality)+'</td><td>'+esc(r.pick)+'</td><td>'+esc(r.whyPick)+'</td><td>'+esc(r.level||r.levelReached)+'</td><td>'+esc(r.outcome)+'</td><td>'+esc(r.chips)+'</td><td>'+esc(r.uid)+'</td><td><button onclick="ban(\''+esc(r.uid)+'\',true)">BAN</button></td></tr>';}).join('')+'</table>';
 }
+function loadFeedback(){var box=document.getElementById('feedback');if(!box)return;
+ firebase.firestore().collection('prowessFeedback').orderBy('t','desc').limit(100).get()
+ .then(function(qs){var rows=[];qs.forEach(function(d){rows.push(d.data());});renderFeedback(rows,'');})
+ .catch(function(e){var rows=RUNS.filter(function(r){return r.feedback;}).map(function(r){var f=Object.assign({},r.feedback);f.uid=r.uid;return f;});
+  renderFeedback(rows,'Feedback collection not readable yet ('+e.message+') — showing feedback stored inside run records.');});}
+function renderFeedback(rows,note){var box=document.getElementById('feedback');
+ box.innerHTML=(note?'<p class="note">'+esc(note)+'</p>':'')+(rows.length?rows.map(function(f){return '<p><b>'+esc(f.category)+'</b> — '+esc(f.text||'(no detail)')+'<br><span class="note">'+new Date(f.t||f.at||0).toLocaleString()+' \u00B7 level '+esc(f.level)+' \u00B7 date '+esc(f.dateId||'')+' \u00B7 v'+esc(f.version||'')+' \u00B7 uid '+esc(f.uid||'')+'</span></p>';}).join(''):'<p>No feedback yet. The bar is quiet.</p>');}
 function ban(uid,on){if(!confirm((on?'Ban':'Unban')+' player '+uid+'?'))return;
  firebase.firestore().collection('prowessBans').doc(uid).set({banned:on,at:Date.now(),by:firebase.auth().currentUser.email})
  .then(function(){alert(on?'Banned. Dealer removes them at the door.':'Unbanned.');}).catch(function(e){alert(e.message);});}

@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:1.04-->
+<!--PROWESS_VERSION:1.05-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -528,7 +528,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-date.answering .betBar{justify-content:flex-start;padding-left:12px}
 #s-date.answering #tableCard{right:3%;bottom:26vh;width:min(19vw,80px);z-index:5}
 #s-date.answering #pmShield{left:10px;bottom:auto;top:132px;width:46px;z-index:5}
-#s-date.answering .aiBox{width:min(74vw,540px);margin-left:10px}
+#s-date.answering .aiBox{width:min(74vw,540px);margin-left:10px;margin-bottom:88px}
 @media(min-width:900px){#s-date.answering .ans{margin-left:8%}#s-date.answering .betBar{padding-left:8%}#s-date.answering #tableCard{right:10%;width:96px}#s-date.answering #pmShield{left:8%;top:150px;width:56px}}
 
 /* v0.96 answers didn't pop (D.L. Jasmine screenshot): draw beat
@@ -584,6 +584,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <p>5. <b>Chips:</b> you start the date with 10 chips. Before each answer, bet 0, 1 or 3 on how well you read your date — lean-in wins double, pull-back loses the bet. 5 chips can buy back a glass, once per level. And watch the room: table events happen live between questions.</p>
     <p>6. <b>Blackjack:</b> once per level your date may ask if you play. Say yes and the Dealer deals one hand at your table — bet 1–3 chips or skip the hand; hit, stand, or double down. Never played? Your date will teach you the basics. Your date is watching how you play, not just whether you win.</p>
     <p>7. Lose all 3 glasses and the bartender gives you one more shot. Once. Win your date over before they opt out.</p>
+    <p>8. The bartender may swing by your table and ask how the game itself is treating you. Answer honestly — chips on the house, and word reaches the Dealer.</p>
     <p style="font-size:12px;opacity:.8">Accounts: guests play Level 1 MEET only. Sign in with Google for CONNECT + COMMIT and to save progress, chips and choices to your account for tracking. Guest choices stay on this device until you sign in. Pattern insights stay private to your account/device — the Dealer only mirrors, never steers your pick.</p>
     <p style="font-size:12px;opacity:.85"><b>Data &amp; safety:</b> when you sign in, your choices are collected to study dating patterns — how good people are at choosing a mate. Typed answers are reviewed for abuse; abusive players are removed from the table. Guests stay on this device until sign-in. You can delete your data from the sign-in screen.</p>
     <p style="font-size:11px;opacity:.75">Club band: "Piano Hop Jazz Something" by Antti Luode (CC BY 3.0) and "Soul Music" by StudioKolomna (Pixabay Content License). Club ambience: "Cafe ambiance" by Marble Toast (CC0).</p>
@@ -1295,7 +1296,7 @@ const CARD_QUOTES={"sophia": {"out": "I light up rooms, baby — but I won't dim
 function quoteFor(c,tag){const q=CARD_QUOTES[c.id]; const own=(q&&q[tag])||(q&&(tag==='faithSame'||tag==='faithSecular')&&q.faith)||(q&&q.out)||(OUT_QUOTES[tag]?OUT_QUOTES[tag][c.dates]:''); const alts=OUT_ALT[tag]||[]; return bagPick('outq_'+tag+'_'+c.id,[own].concat(alts));}
 let pool=[], dealt=[], eliminated=new Set(), lifeIdx=0, pendingOut=[], myGender='F';
 let lifeAnswers=[], doorLocked=false, pendingCorrections=[];
-let date=null, attraction=0, glasses=3, bartenderUsed=false, qOrder=[], qIdx=0, correctCount=0;
+let date=null, attraction=0, glasses=3, bartenderUsed=false, bartenderSurveyDone=false, qOrder=[], qIdx=0, correctCount=0;
 let dateLevel=1, l2Order=[], l2Idx=0, l2Correct=0, l2Answered=0;
 let chips=10, currentBet=0, reshuffleUsed=false, chipBuybacks={}, eventDone={}, eventAt={}, eventMemory=[], _evtTimer=null;
 let bjDone={}, bj=null, bjConsent=null;
@@ -1365,7 +1366,7 @@ function autosave(){
     const ft=faithTest?Object.assign({},faithTest,{queue:faithTest.queue.map(q=>q.q),current:faithTest.current?faithTest.current.q:null}):null;
     const data={v:SAVE_VER,t:Date.now(),screen:scr,myGender,lifeIdx,lifeAnswers,doorLocked,
       pendingOut:pendingOut.map(cardState),dealt:dealt.map(c=>c.id),highlightedPick,chips,currentBet,reshuffleUsed,
-      dateId:date?date.id:null,dateLevel,attraction,glasses,bartenderUsed,correctCount,
+      dateId:date?date.id:null,dateLevel,attraction,glasses,bartenderUsed,bartenderSurveyDone,correctCount,
       qOrder:qOrder.map(q=>q.id),qIdx,l2Order,l2Idx,l2Correct,l2Answered,l3Order,l3Idx,l3Correct,l3Answered,
       faithTest:ft,aceHintsShown,chipBuybacks,eventDone,eventAt,eventMemory,bjDone,bjConsent,aiHistory,
       missedMate:cardState(missedMate),mateUsed,mateReason,playerFaith,playerCentral,
@@ -1402,7 +1403,7 @@ function resumeSaved(){
     dealt=(d.dealt||[]).map(id=>findCard(id)).filter(Boolean); highlightedPick=d.highlightedPick||null;
     chips=d.chips; currentBet=0; reshuffleUsed=!!d.reshuffleUsed; drawChips();
     date=d.dateId?findCard(d.dateId):null; dateLevel=d.dateLevel||1; attraction=d.attraction||0;
-    glasses=d.glasses; bartenderUsed=!!d.bartenderUsed; correctCount=d.correctCount||0;
+    glasses=d.glasses; bartenderUsed=!!d.bartenderUsed; bartenderSurveyDone=!!d.bartenderSurveyDone; correctCount=d.correctCount||0;
     qOrder=(d.qOrder||[]).map(id=>id===(FIRST_QUESTIONS[date&&date.id]||{}).id?FIRST_QUESTIONS[date.id]:MEET_POOL.find(q=>q.id===id)).filter(Boolean);
     qIdx=d.qIdx||0; l2Order=d.l2Order||[]; l2Idx=d.l2Idx||0; l2Correct=d.l2Correct||0; l2Answered=d.l2Answered||0;
     l3Order=d.l3Order||[]; l3Idx=d.l3Idx||0; l3Correct=d.l3Correct||0; l3Answered=d.l3Answered||0;
@@ -1647,7 +1648,7 @@ function chooseDate(id){
   startDate(id); /* straight to the date — no why-pick screen */
 }
 function startDate(id){
-  date=findCard(id); aceHintsShown=[]; initFaithTest(); attraction=0; glasses=3; bartenderUsed=false; correctCount=0; aiHistory=[];
+  date=findCard(id); aceHintsShown=[]; initFaithTest(); attraction=0; glasses=3; bartenderUsed=false; bartenderSurveyDone=false; correctCount=0; aiHistory=[];
   dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0; chipsReset(); scheduleEvent(1);
   l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0;
   document.getElementById('app').classList.remove('level2','level3'); updateLevelTag();
@@ -1695,7 +1696,7 @@ function clinkSound(score){
    deliberately extensible — CHIP_RULES + chipsReset/placeBet/settleBet/
    buyGlass/chipVerdict are the API surface for D.L.'s bigger chips
    plan later; do not hardcode amounts elsewhere. */
-const CHIP_RULES={start:10,bets:[0,1,3],buybackCost:5,bonusPerChip:2,eventWin:2,eventLoss:2,bjBets:[1,2,3],bjAttractionCap:5};
+const CHIP_RULES={start:10,bets:[0,1,3],buybackCost:5,bonusPerChip:2,eventWin:2,eventLoss:2,bjBets:[1,2,3],bjAttractionCap:5,bartenderReward:3};
 function chipsReset(){ /* balance carries from pick (reshuffle cost stays paid) */ currentBet=0; chipBuybacks={}; eventDone={}; eventAt={}; eventMemory=[]; bjDone={}; bj=null; bjConsent=null; drawChips(); }
 function drawChips(){ const el=document.getElementById('chipCount'); if(el) el.textContent=chips; }
 function placeBet(n){ if(n>chips+currentBet) return;
@@ -1874,6 +1875,52 @@ function answerEvent(id,i){
   }
 }
 
+/* The bartender's check-in (v1.05, D.L.): once a date he
+   swings by the table and asks how the GAME is treating the
+   player — bugs, rough edges, unfair questions. Completing
+   it pays chips on the house (CHIP_RULES.bartenderReward).
+   The answer rides the run record to the Dealer's Ledger
+   and, for signed-in players, also lands in the
+   prowessFeedback collection the admin reads. */
+let btCategory=null;
+function maybeBartender(){
+  if(bartenderSurveyDone||dateLevel!==1||answeredThisLevel()<1) return false;
+  bartenderSurveyDone=true;
+  btAsk();
+  return true;
+}
+function btAsk(){
+  document.getElementById('dateSpeechBox').style.display='block';
+  document.getElementById('spkName').textContent='THE BARTENDER';
+  document.getElementById('dateSpeech').textContent='Pardon the interruption — I keep this bar. While I am at the table: how’s the game treating you tonight? Anything feel off — a bug, a rough edge, a question that wasn’t fair — you tell me. Honest answers earn: chips on the house for the trouble.';
+  const cats=[['smooth','ALL SMOOTH'],['bug','SOMETHING’S BUGGY'],['unfair','A QUESTION FELT UNFAIR'],['audio','SOUND / MUSIC'],['difficulty','TOO HARD / TOO EASY'],['other','SOMETHING ELSE']];
+  document.getElementById('dateBody').innerHTML='<p class="bjTag">\uD83C\uDF78 THE BARTENDER ASKS — HOW’S THE GAME?</p>'+
+   '<div class="bjBtns">'+cats.map(c=>'<button class="btn small" onclick="btPick(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div>';
+}
+function btPick(cat){
+  btCategory=cat;
+  if(cat==='smooth'){ btDone(''); return; }
+  document.getElementById('dateSpeech').textContent='Say more — one line is plenty. Or skip the details; the word still counts.';
+  document.getElementById('dateBody').innerHTML='<p class="bjTag">\uD83C\uDF78 ONE LINE — WHAT HAPPENED?</p>'+
+   '<input id="btText" maxlength="140" onfocus="aiFocus()" onblur="aiBlur()" placeholder="Tell the bartender…" style="width:92%;padding:10px;border-radius:8px;border:1px solid #8a6d2f;background:#14092e;color:#f5e9d0;font-size:15px">'+
+   '<div class="bjBtns"><button class="btn small" onclick="btDone(document.getElementById(\'btText\').value)">SEND IT</button>'+
+   '<button class="btn small" onclick="btDone(\'\')">NO — THAT’S ALL</button></div>';
+}
+function btDone(text){
+  const fb={category:btCategory,text:(text||'').slice(0,140),level:dateLevel,dateId:date?date.id:null,at:Date.now(),version:GAME_VERSION};
+  if(RUN) RUN.feedback=fb;
+  sendFeedback(fb);
+  chips+=CHIP_RULES.bartenderReward; drawChips();
+  document.getElementById('dateSpeech').textContent='Appreciate it. That goes straight to the house — and these are on it. +'+CHIP_RULES.bartenderReward+' chips.';
+  document.getElementById('dateBody').innerHTML='<div class="bjBtns"><button class="btn small" onclick="drawQCards()">BACK TO YOUR DATE</button></div>';
+}
+function sendFeedback(fb){
+  try{
+    const u=window.__prowessUser; if(!u||u.guest||typeof _db!=='function') return;
+    const db=_db(); if(!db) return;
+    db.collection('prowessFeedback').doc(u.uid+'_'+fb.at).set({uid:u.uid,t:fb.at,category:fb.category,text:fb.text,level:fb.level,dateId:fb.dateId,version:fb.version}).catch(function(){});
+  }catch(e){}
+}
 /* Blackjack side game (v0.75, D.L.): one hand per level between
    question cards — never before Q1, never in the same beat as a table
    event or a level transition. Real chips via CHIP_RULES; attraction
@@ -2111,9 +2158,11 @@ function ask(){ _drawTok++; setDateBeat('answer'); const _sc=document.getElement
   currentBet=0; document.getElementById('dateBody').innerHTML = betBarHTML() + shuffle(Q.a.map((t,i)=>[Array.isArray(t)?t[0]:t,i])).map(x=>
     `<button class="ans" onclick="answer(${x[1]})">${x[0]}</button>`).join('');
 }
+function aiFocus(){ const d=document.getElementById('dealer'); if(d){ d.dataset.aiHide=d.classList.contains('on')?'1':''; d.classList.remove('on'); } }
+function aiBlur(){ const d=document.getElementById('dealer'); if(d&&d.dataset.aiHide){ d.classList.add('on'); d.dataset.aiHide=''; } }
 function aiBoxHTML(){
   return `<div class="aiBox"><p class="note">…or answer ${date.name} in your own words:</p>`+
-    `<input id="aiText" maxlength="500" autocomplete="off" placeholder="Type your answer…" onkeydown="if(event.key==='Enter')aiSend()">`+
+    `<input id="aiText" maxlength="500" autocomplete="off" placeholder="Type your answer…" onfocus="aiFocus()" onblur="aiBlur()" onkeydown="if(event.key==='Enter')aiSend()">`+
     `<button class="btn small" id="aiSendBtn" onclick="aiSend()">SEND</button></div>`;
 }
 /* Groq conversation: Levels 2/3 only, whole cast except the Aces
@@ -2194,6 +2243,7 @@ function afterAnswer(nextFn){
   if(dateLevel===1 && qIdx>=qOrder.length) finish();
   else if(dateLevel===2 && l2Idx>=l2Order.length) finishLevel2();
   else if(dateLevel===3 && l3Idx>=l3Order.length) finishLevel3();
+  else if(maybeBartender()) return;
   else if(maybeTableEvent()) return;
   else if(maybeBlackjack()) return;
   else drawQCards();
@@ -2453,7 +2503,7 @@ function end(title, txt){ clearSave();
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='1.04';
+const GAME_VERSION='1.05';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

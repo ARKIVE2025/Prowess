@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:1.05-->
+<!--PROWESS_VERSION:1.06-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -73,7 +73,8 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #seatedDate{height:33vh;max-width:62vw;object-fit:cover;object-position:top;border-radius:14px;border:2px solid #e8c37a;filter:drop-shadow(0 16px 22px rgba(0,0,0,.6));z-index:2;position:relative}
 #spkName{color:#8f0f18;letter-spacing:.14em;font-size:11px}
 #s-outside{background:radial-gradient(ellipse at 50% 28%,#17111d,#07080c 78%)}
-/* v0.41: no dimming overlay — intro loads full brightness (D.L.) */
+/* v0.41: intro loads full brightness (D.L.) — the mood dim lives
+   on the doorway screens only, reinstated v1.06 (D.L.) */
 #s-outside>*{position:relative;z-index:2}
 .doorstep{color:#ffb46b;letter-spacing:.3em;font-size:11px;margin:18px 0 4px}
 .neonSign{margin-top:6vh;display:inline-block;padding:22px 30px 16px;border:3px solid #ff9d2e;border-radius:18px;box-shadow:0 0 18px #ff9d2e,0 0 46px rgba(255,157,46,.55),inset 0 0 18px rgba(255,157,46,.5),inset 0 0 46px rgba(255,157,46,.22);background:rgba(10,0,8,.38)}
@@ -238,7 +239,7 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #bgImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 #s-greet{justify-content:flex-start;padding-top:26px}
 #bgImg{transition:filter .6s ease}
-#bgImg.dim{filter:brightness(1)}
+#bgImg.dim{filter:brightness(.48)}
 .back{justify-content:flex-start;overflow:hidden}.back p:first-of-type{margin-top:2px}.outTag{margin-top:auto;white-space:nowrap;font-size:10px}.cwrap .cap{margin-top:2px}
 
 /* v0.48 pick layout (D.L. screenshot): all 5 cards, full names, hint above Dealer bubble */
@@ -1452,7 +1453,7 @@ function go(id){document.getElementById('app').dataset.screen=id;document.queryS
   if(bgEl){ const inside=['s-pick','s-date','s-mate','s-end'].includes(id);
     const want=inside?A.a38:A.clubfull;
     if(want && bgEl.getAttribute('src')!==want) bgEl.src=want;
-    bgEl.classList.toggle('dim', !inside); if(window.clubAudio) clubAudio(inside); }
+    bgEl.classList.toggle('dim', !inside && id!=='s-outside'); if(window.clubAudio) clubAudio(inside); }
  const d=document.getElementById('dealer');
  if(id==='s-pick' && typeof dealt!=='undefined' && dealt.length){document.getElementById('dealerLine').textContent="Shuffled and dealt. "+dealt.length+" card"+(dealt.length===1?"":"s")+" on the table, one pick. Choose wisely.";d.classList.add('on');}
  else if(DEALER_SCREEN_LINES[id]){document.getElementById('dealerLine').textContent=bagPick('screen_'+id,DEALER_SCREEN_LINES[id]);d.classList.add('on');}
@@ -2503,7 +2504,7 @@ function end(title, txt){ clearSave();
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='1.05';
+const GAME_VERSION='1.06';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

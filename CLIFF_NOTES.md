@@ -2151,3 +2151,20 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
   (category+detail, all-smooth) pay +3 and log; return
   lands back on the draw beat; no re-fire.
 - Built on cbada9c (v1.04), head gated. Markers 1.05.
+
+## 1 Jan 2027 — Luna: v1.06 the mood dim is back (D.L.)
+
+- D.L. remembered the Dealer dimming the lights for
+  mood — and he was right: at v0.37/v0.38 the doorway
+  backdrop sat at brightness(.48) with a .6s fade. His
+  v0.41 "no dimming" ask was about the INTRO loading
+  dark; the fix set .dim to brightness(1) everywhere
+  and took the mood with it.
+- Reinstated exactly: #bgImg.dim back to brightness(.48).
+  The intro (s-outside) is exempted — it stays full
+  bright per his v0.41 ruling. The question screens
+  keep their stronger questionFade as before; inside
+  the club stays full bright, as originally built.
+- Verified headless per screen: intro bright, greeter
+  dimmed, login on the question fade, pick full bright.
+- Built on a7948f3 (v1.05), head gated. Markers 1.06.

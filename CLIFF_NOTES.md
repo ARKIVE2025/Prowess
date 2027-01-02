@@ -2230,3 +2230,33 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
   COMMIT pass -> Level 4, all 6 scenes answered -> SECOND DATE
   SET; save/reload resume mid-Level-4; guest + Ace refused.
   D.L. phone verdict pending.
+
+## 2 Jan 2027 — Cliff: BETA v1.08 question clarity + new Dealer poses + bartender scene (D.L.)
+
+- D.L. approved fix all 34 confusing questions from clarity audit
+  (129 audited): 12 must-fix + should-fix wording plain on first
+  read (Destiny business/partner, metaphor first questions, door
+  faith BIG/SMALL/NONE with NONE skip kept, kids living with you,
+  MEET/CONNECT/COMMIT plain rewrites, Muslim pillars, spiritual
+  plain answers). Scoring/anti-gaming preserved; Noah/Kenji/Grace
+  plausible-answer balance. COMMIT kidsFuture now plain yes/no/not
+  sure + honest "I don't want kids" answer scored by fit with the
+  date (freedom), not as careless. Not done (separate D.L. calls):
+  drink/smoke frequency, Groq no-new-question prompt line (backend
+  redeploy), Level 4 middle-score choices.
+- New Dealer look (D.L. approved image): black satin off-shoulder,
+  gold belt, high ponytail, no maroon. 7 poses same woman in
+  assets-16: welcome/dealing/pleased/unimpressed/optout/proud/
+  warning. setDealerPose swaps large scene + bubble by screen,
+  coach beat and answer score (good=pleased, bad=unimpressed),
+  crossfade, feather masks, date UI lock sizes untouched.
+- Bartender check-in is now a scene beat: pause, Dealer
+  acknowledges, everything dims/blurs, painted bartender
+  (assets-30) walks up large, all 6 buttons in overlay grid above
+  Dealer bar, Dealer line matches, then he leaves/undims back to
+  date. No buried SOMETHING ELSE.
+- Built on 8ddffb3 (v1.07), head gated. Markers/CACHE 1.08.
+  DOM click-through: door NONE skip + BIG PART, Destiny clear
+  question, answers pop L1/L2/L3, kidsFuture fit scoring, 7 poses
+  distinct + swap, bartender arrive/walk/6 buttons/thanks/leave.
+  D.L. phone verdict pending.

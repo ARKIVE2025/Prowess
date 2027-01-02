@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:1.07-->
+<!--PROWESS_VERSION:1.08-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -570,6 +570,34 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 .dnAns:disabled{opacity:.4}
 @media(max-width:430px){.dnStage{height:min(38vh,330px)}.dnStage img.dnDate{width:52%}.dnStage .dnTell{max-width:42%;font-size:12px}}
 @media (prefers-reduced-motion:reduce){.dnStage img.dnDate{transition:none}.dnStage .dnHearts{animation:none}}
+
+/* v1.08 Dealer reacts (D.L.): pose swaps by beat/response, feathered
+   masks already on liveDealer/greeterPose; crossfade only, no resize. */
+.liveDealer,.greeterPose,#dealer .av img{transition:opacity .28s ease}
+.dealerSwap{opacity:.15!important}
+/* v1.08 bartender scene beat (D.L.): dim+blur everything else,
+   bartender walks up large, buttons fully above the Dealer bar. */
+#btScene{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;
+ background:rgba(4,2,10,.72);backdrop-filter:blur(5px) brightness(.55);-webkit-backdrop-filter:blur(5px) brightness(.55);
+ opacity:0;transition:opacity .45s ease;padding:12px 12px 108px}
+#btScene.on{display:flex;opacity:1}
+#btCard{width:min(94vw,520px);max-height:calc(100dvh - 130px);overflow-y:auto;text-align:center;
+ background:linear-gradient(180deg,rgba(26,10,34,.96),rgba(12,5,18,.97));border:2px solid #e8c37a;border-radius:20px;
+ box-shadow:0 24px 60px rgba(0,0,0,.8);padding:10px 16px 16px}
+#btImg{height:min(34dvh,320px);width:auto;aspect-ratio:630/896;object-fit:contain;object-position:top center;
+ margin:0 auto -4px;filter:drop-shadow(0 18px 26px rgba(0,0,0,.7));
+ -webkit-mask-image:radial-gradient(ellipse 88% 92% at 50% 42%,#000 58%,rgba(0,0,0,.82) 74%,transparent 98%),linear-gradient(to bottom,#000 82%,transparent 99%);
+ -webkit-mask-composite:source-in;
+ mask-image:radial-gradient(ellipse 88% 92% at 50% 42%,#000 58%,rgba(0,0,0,.82) 74%,transparent 98%),linear-gradient(to bottom,#000 82%,transparent 99%);
+ mask-composite:intersect;transform:translateX(46vw);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.25,1),opacity .5s ease}
+#btScene.walked #btImg{transform:translateX(0);opacity:1}
+#btScene.leaving #btImg{transform:translateX(-46vw);opacity:0}
+#btName{color:#b91c1c;letter-spacing:.22em;font-weight:800;font-size:13px;margin:2px 0 4px}
+#btSpeech{background:#fdfdf8;color:#191007;border-radius:16px;padding:12px 14px;font-size:16px;line-height:1.45}
+#btBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#btBtns .btn{min-height:48px;width:100%}
+#btBtns .wide{grid-column:1/-1}
+#btText{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #8a6d2f;background:#14092e;color:#f5e9d0;font-size:16px;margin-top:12px}
 </style></head>
 <body>
 <div id="app">
@@ -757,6 +785,14 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
   <button class="btn" onclick="location.reload()">SHUFFLE &amp; PLAY AGAIN</button>
 </section>
 </div>
+<div id="btScene" role="dialog" aria-label="The bartender checks in">
+  <div id="btCard">
+    <img id="btImg" data-asset="bartenderPose" alt="The Bartender walks up to your table">
+    <p id="btName">THE BARTENDER</p>
+    <div id="btSpeech"></div>
+    <div id="btBtns"></div>
+  </div>
+</div>
 
 <script src="assets/assets-15.js"></script>
 <script>/* Paint the club scene the moment its file lands — do not wait for the full asset bundle. */
@@ -788,6 +824,7 @@ if(window.PROWESS_ASSETS&&window.PROWESS_ASSETS.clubfull){document.querySelector
 <script src="assets/assets-27.js"></script>
 <script src="assets/assets-28.js"></script>
 <script src="assets/assets-29.js"></script>
+<script src="assets/assets-30.js"></script>
 <script>
 /* Resolve split assets (assets/assets-N.js) before the game code runs. */
 window.PROWESS_ASSETS=window.PROWESS_ASSETS||{};
@@ -873,45 +910,45 @@ const DATE_VALUES={
 function valueFit(value){ const v=date&&DATE_VALUES[date.id]; if(!v||!value) return 1; return value===v.pref?2:value===v.anti?0:1; }
 function fitScore(base,value){ const f=valueFit(value); return f===2?Math.min(2,base+1):f===0?Math.max(0,base-1):base; }
 const FIRST_QUESTIONS={
-sophia:{q:"I light up rooms, baby — what do you bring to one?",a:["A plan for the whole night, start to finish.","Energy that matches yours — and eyes only on you.","A quiet corner and deep talk, away from the noise.","Good questions. I let the other person shine."],good:1,goodTxt:"Ooh, matching my energy AND focused? Sophia likes that combination."},
+sophia:{q:"I light up a room. What do you bring to a night out — energy, a plan, or deep talk?",a:["A plan for the whole night, start to finish.","Energy that matches yours — and eyes only on you.","A quiet corner and deep talk, away from the noise.","Good questions. I let the other person shine."],good:1,goodTxt:"Ooh, matching my energy AND focused? Sophia likes that combination."},
 emily:{q:"I'm fire and drive. What are you chasing right now?",a:["Peace. I've done enough chasing.","A goal I am building toward every single day.","Whatever the weekend brings.","Someone to slow me down."],good:1,goodTxt:"Fire recognizes fire. Emily's already leaning in."},
 jasmine:{q:"I keep it light and moving, like jazz. How do you like a night to flow?",a:["Planned out, reservations and all.","Wherever the music takes us — no script.","Home early, I protect my rest.","Deep conversation in a quiet booth."],good:1,goodTxt:"No script? That's Jazz's favorite kind of night."},
 mia:{q:"I prefer cozy over crowded. What does a good night look like to you?",a:["The loudest room in the city.","Books, art, and one real conversation.","A packed party with everybody I know.","Spontaneous — I decide at midnight."],good:1,goodTxt:"*smiles* like you just described her favorite evening."},
-aaliyah:{q:"I value authenticity. Tell me something real, not rehearsed.",a:["I have my whole life figured out.","I'm still becoming who I want to be — and I own that.","I never show weakness on a first date.","Whatever you want to hear, I can say it."],good:1,goodTxt:"Real over rehearsed. Aaliyah respects that more than polish."},
+aaliyah:{q:"I like people who are real, not fake. Which sounds most like you?",a:["I have my whole life figured out.","I'm still becoming who I want to be — and I own that.","I never show weakness on a first date.","Whatever you want to hear, I can say it."],good:1,goodTxt:"Real, not fake. Aaliyah respects that more than polish."},
 liam:{q:"I build and I lead. What are you building?",a:["Nothing yet — I take life as it comes.","A life with intention: career, home, legacy.","An escape from responsibility.","Whatever impresses the room."],good:1,goodTxt:"Intention. *nods* like a man who heard his own language."},
 jaden:{q:"I run on purpose and routine. What grounds you?",a:["Chaos — I thrive in it.","Family, service, and showing up steady.","Chasing the next thrill.","Other people's approval."],good:1,goodTxt:"Steady and purposeful. Jaden's guard drops a notch."},
 ethan:{q:"I like it easygoing and adventurous. What's your kind of weekend?",a:["Scheduled down to the hour.","Road trip, no destination, good company.","Same couch, same show, every time.","Working. Always working."],good:1,goodTxt:"No destination, good company — *grins* That's the vibe."},
 dante:{q:"I don't do fear. What's the bravest thing you've done for love?",a:["Played it safe, always.","Told the truth when lying was easier.","Bought the biggest gift I could afford.","Waited for them to come to me."],good:1,goodTxt:"Truth when lying was easier. Dante respects fearless honesty."},
-noah:{q:"I observe first. What have you noticed about me so far?",a:["Your outfit. Sharp.","You listen more than you talk — and miss nothing.","Honestly, I was checking my phone.","That you're out of my league."],good:1,goodTxt:"You actually see people. Noah's quiet confidence warms."},
+noah:{q:"I observe first. What have you noticed about me so far?",a:["Your outfit. Sharp.","You listen more than you talk — and miss nothing.","You seem calm — like nothing rattles you.","Your confidence. It fills the room."],good:1,goodTxt:"You actually see people. Noah's quiet confidence warms."},
 valentina:{q:"I live for the dance floor. Can you keep up with me?",a:["I watch from the table.","Try me — first song, I'm right beside you.","Dancing isn't really my thing.","Only if nobody's looking."],good:1,goodTxt:"Right beside her? Valentina's smirk says game on."},
-grace:{q:"I sing soul and protect my mornings. What does your Sunday look like?",a:["Sleeping off Saturday, every week.","Worship, family, and a slow start with purpose.","Brunch and errands, nothing special.","Work — Sundays too."],good:1,goodTxt:"Purpose on Sunday. Grace's laugh softens into something real."},
+grace:{q:"I sing soul and protect my mornings. What does your day of rest look like?",a:["Sleeping off Saturday, every week.","Worship and a slow start with purpose.","Brunch and errands, nothing special.","Work — my day of rest too."],good:1,goodTxt:"Worship and purpose. Grace's laugh softens into something real."},
 chloe:{q:"I come alive after dark. What's your best night story?",a:["I do not really go out.","One spontaneous night that turned legendary — I'll tell you over this drink.","Every night's the same, honestly.","I was home by nine."],good:1,goodTxt:"Legendary and spontaneous — Chloe is all in for that story."},
 priya:{q:"I value calm and meaning. What brings you peace?",a:["Noise and crowds.","Early mornings, quiet, and people who mean what they say.","Winning. Peace is for later.","My phone, mostly."],good:1,goodTxt:"Mean what you say. Priya's thoughtful eyes stay on you."},
-raven:{q:"I talk deep into the night. What's a question you wish people asked you?",a:["What I do for work.","What I'm still healing from — and what it taught me.","How much I make.","Nothing. Small talk is fine."],good:1,goodTxt:"Deep water. Raven's half-smile says you may swim here."},
-marcus:{q:"I built my life from the ground up. What does a man owe the woman beside him?",a:["Nice things and good times.","Leadership, provision, and faith at the center.","Space — lots of it.","Whatever she asks for."],good:1,goodTxt:"Faith at the center. Marcus sits up straighter — respect."},
+raven:{q:"I like deep talk, not small talk. What could we talk about all night?",a:["My work and where I'm headed.","What I'm still healing from — and what it taught me.","Money and success.","Nothing deep. Small talk is fine."],good:1,goodTxt:"Deep water. Raven's half-smile says you may swim here."},
+marcus:{q:"I built my life from the ground up, faith first. What do you need from the man beside you?",a:["Nice things and good times.","Leadership, provision, and faith at the center.","Space — lots of it.","Whatever she asks for."],good:1,goodTxt:"Faith at the center. Marcus sits up straighter — respect."},
 diego:{q:"I grin and the night goes anywhere. Where would you take it?",a:["Home. Early night for me.","Somewhere neither of us has been — let's find out together.","The same bar I always go to.","Wherever you say, I have no ideas."],good:1,goodTxt:"Together into the unknown — Diego's grin widens."},
 andre:{q:"I'm family-minded. What does home mean to you?",a:["Wherever I crash.","People who show up for each other, every time.","A place to escape people.","Just an address."],good:1,goodTxt:"Show up every time. Andre's gentleman smile deepens."},
 tyler:{q:"I'm happier outdoors. City lights or open sky?",a:["City, always — I need the buzz.","Open sky, early morning, somebody I like beside me.","Indoors with the curtains closed.","Doesn't matter, I never go out."],good:1,goodTxt:"Open sky and good company — Tyler tips his hat to that."},
-kenji:{q:"I say little and miss nothing. What do you notice first in a person?",a:["Their looks.","How they treat people who can't do anything for them.","Their car.","Their followers."],good:1,goodTxt:"Character over surface. Kenji's observant eyes approve."},
-nia:{q:"I read a room like a playlist. What's your song tonight?",a:["Something slow — I'm winding down.","Upbeat with a groove. I am here to move and connect.","Silence. I don't do music.","Whatever's trending."],good:1,goodTxt:"Groove and connection — Nia's gap-tooth smile flashes."},
-camille:{q:"I believe chemistry is a slow song. How do you court a woman?",a:["Fast — I don't waste time.","Unhurried. Attention, patience, and letting it build.","With grand gestures only.","I let her do the chasing."],good:1,goodTxt:"Unhurried attention. Camille melts a little — that's her tempo."},
-sasha:{q:"I think three moves ahead. What's your opening move with me?",a:["Flattery. Lots of it.","Respect your mind first — ask what you're building.","Play hard to get.","Impress you with what I own."],good:1,goodTxt:"Respect the mind. Sasha's dry wit turns warm — good move."},
-destiny:{q:"I built mine from nothing. Partner or project — which are you?",a:["I need someone to fix me up.","Partner. I bring my own, and I build with you.","I compete with my woman.","I coast — she can carry it."],good:1,goodTxt:"Partner, not project. Destiny's confidence meets yours."},
-rosa:{q:"I feed people I love. Who's at your table on Sundays?",a:["Nobody, I eat alone.","Family — and there's always one more chair.","Whoever pays.","I skip Sundays."],good:1,goodTxt:"One more chair. Rosa's whole heart just heard that."},
+kenji:{q:"I say little and miss nothing. What do you notice first in a person?",a:["Their energy — how they walk into a room.","How they treat people who can't do anything for them.","Their style and how they carry themselves.","How they talk — their voice and their words."],good:1,goodTxt:"Character over surface. Kenji's observant eyes approve."},
+nia:{q:"I DJ — I read a room fast. What's your energy tonight: upbeat, slow, or quiet?",a:["Something slow — I'm winding down.","Upbeat with a groove. I am here to move and connect.","Silence. I don't do music.","Whatever's trending."],good:1,goodTxt:"Groove and connection — Nia's gap-tooth smile flashes."},
+camille:{q:"I like romance slow, not rushed. How do you pursue a woman you like?",a:["Fast — I don't waste time.","Unhurried. Attention, patience, and letting it build.","With grand gestures only.","I let her do the chasing."],good:1,goodTxt:"Unhurried attention. Camille melts a little — that's her tempo."},
+sasha:{q:"I think ahead in everything. How do you start with a woman like me — flattery, or respect first?",a:["Flattery. Lots of it.","Respect your mind first — ask what you're building.","Play hard to get.","Impress you with what I own."],good:1,goodTxt:"Respect the mind. Sasha's dry wit turns warm — good move."},
+destiny:{q:"I built my business from nothing. I want a partner who builds with me, not a man I have to carry. Which are you?",a:["I need someone to fix me up.","Partner. I bring my own, and I build with you.","I compete with my woman.","I coast — she can carry it."],good:1,goodTxt:"A partner who builds. Destiny's confidence meets yours."},
+rosa:{q:"I cook for people I love. Who do you share your table with?",a:["Nobody, I eat alone.","Family — and there's always one more chair.","Whoever pays.","I rarely sit down to eat with anyone."],good:1,goodTxt:"One more chair. Rosa's whole heart just heard that."},
 imani:{q:"I stay calm in storms. What keeps you steady?",a:["Avoiding hard things.","Faith, family, and breathing before I react.","Other people handling it.","I don't stay steady, honestly."],good:1,goodTxt:"Faith and family. Imani's steady heart recognizes its own."},
-bianca:{q:"I live loud and honest. Can you handle a woman exactly as she is?",a:["I'd want her to tone it down.","Exactly as she is — that's the whole point.","Only in private.","Depends who's watching."],good:1,goodTxt:"Exactly as she is. Bianca's playful grin turns genuine."},
-tanya:{q:"I read a man in one drink. What does yours say about you?",a:["That I'm trying to impress you.","That I know what I like — and I tip well.","That I'll order whatever you order.","That I'm nervous and hiding it."],good:1,goodTxt:"Knows what he likes. *laughs* — she read you right."},
+bianca:{q:"I won't tone myself down for anybody. Can you accept a woman exactly as she is?",a:["I'd want her to tone it down.","Exactly as she is — that's the whole point.","Only in private.","Depends who's watching."],good:1,goodTxt:"Exactly as she is. Bianca's playful grin turns genuine."},
+tanya:{q:"I'm a bartender — I read people fast. What should I know about you in the first five minutes?",a:["That I'm trying to impress you.","That I know what I like, and I treat people well.","That I'll go along with whatever you want.","That I'm nervous and hiding it."],good:1,goodTxt:"Knows what he likes. *laughs* — she read you right."},
 hope:{q:"I run toward purpose. Where is your life headed?",a:["Nowhere in particular.","Forward — goals, discipline, and mornings that mean something.","In circles, lately.","Wherever someone takes me."],good:1,goodTxt:"Forward with discipline. Hope's bright eyes light up."},
-mei:{q:"I grow things slowly. How do you love — fast or rooted?",a:["Fast. Intensity or nothing.","Rooted. Patient, consistent, and deep over time.","Only when it's convenient.","I do not really do love."],good:1,goodTxt:"Rooted and patient. Mei's quiet hands relax — she believes you."},
-jordan:{q:"I play slow grooves. What tempo is your life right now?",a:["Frantic. Always rushing.","Grown and grounded — steady tempo, no games.","Stuck on repeat.","Whatever tempo she's playing."],good:1,goodTxt:"Steady, no games. *nods* like a man hearing his own song."},
+mei:{q:"I take love slow and steady. Do you fall fast, or build slow and stay?",a:["Fast. Intensity or nothing.","Slow and steady. Patient, consistent, and deep over time.","Only when it's convenient.","I do not really do love."],good:1,goodTxt:"Slow and steady. Mei's quiet hands relax — she believes you."},
+jordan:{q:"My life moves steady, no rush, no games. How does yours move right now?",a:["Frantic. Always rushing.","Steady and grounded — no rush, no games.","Stuck on repeat.","Whatever tempo she's playing."],good:1,goodTxt:"Steady, no games. *nods* — that's exactly how he moves too."},
 caleb:{q:"I design on purpose. What's the foundation of your life?",a:["Luck and timing.","Faith first — everything else gets built on that.","Money. Then maybe meaning.","I haven't thought about it."],good:1,goodTxt:"Faith first. Caleb's thoughtful face opens — same blueprint."},
 omar:{q:"I say what others only think. Say something true about tonight.",a:["Nice place. Good music.","I came hoping to meet someone real — and the night is delivering.","I'm just passing time.","You look good. That's enough, right?"],good:1,goodTxt:"Words with weight. Omar's expressive eyes hold yours."},
-deshawn:{q:"I build people up. How do you treat the woman beside you?",a:["I compete with her.","I push her to level up and celebrate her louder than anyone.","I keep her humble.","I focus on myself first."],good:1,goodTxt:"Celebrate her loudest. Deshawn's big grin says teammate found."},
-victor:{q:"I believe classic was better. What do you miss about old-school romance?",a:["Nothing — new is better.","Manners, intention, and a story for every song.","It was all too slow.","Romance is overrated."],good:1,goodTxt:"Manners and intention. Victor raises his glass to you."},
-silas:{q:"I've seen every road. What could make a man stay?",a:["Nothing. Freedom forever.","One person who feels like home.","A bigger paycheck.","Getting tired of the road."],good:1,goodTxt:"Feels like home. Silas's lopsided smile turns sincere."},
-kofi:{q:"I gather people round a story. What story shaped you?",a:["I do not really have one.","The people who raised me — their lessons still guide me.","A lucky break once.","Stories are for old folks."],good:1,goodTxt:"Roots and lessons. Kofi's wise smile welcomes you to the circle."},
-ren:{q:"I hunt high scores. What game are you trying to win in life?",a:["None. I just drift.","Building something fun with someone serious about it too.","Beating everybody else.","Looking like I'm winning."],good:1,goodTxt:"Fun and serious. Ren's playful grin approves that combo."},
-emeka:{q:"I commit like iron. When you choose, how do you choose?",a:["Quickly, and I change my mind often.","Slowly, with patience — then all the way.","Whoever chooses me first.","I avoid choosing."],good:1,goodTxt:"Slow, then all the way. Emeka's quiet strength recognizes itself."},
+deshawn:{q:"I build people up. What do you need from the man beside you?",a:["Someone who competes with me and keeps me sharp.","Push me to level up and celebrate me louder than anyone.","Keep me humble — don't let my head get big.","Focus on himself first; I'll handle me."],good:1,goodTxt:"Celebrate you loudest. Deshawn's big grin says teammate found."},
+victor:{q:"I love classic romance — manners, intention. What part of that do you like?",a:["Nothing — new is better.","Manners, intention, and a story for every song.","It was all too slow.","Romance is overrated."],good:1,goodTxt:"Manners and intention. Victor raises his glass to you."},
+silas:{q:"I've traveled everywhere. What would make you stay in one place — with one person?",a:["Nothing. Freedom forever.","One person who feels like home.","A bigger paycheck.","A place that finally feels like mine."],good:1,goodTxt:"Feels like home. Silas's lopsided smile turns sincere."},
+kofi:{q:"Stories raised me. Who or what shaped the person you are?",a:["I do not really have one.","The people who raised me — their lessons still guide me.","A lucky break once.","Stories are for old folks."],good:1,goodTxt:"Roots and lessons. Kofi's wise smile welcomes you to the circle."},
+ren:{q:"I love games, but I'm serious about the right person. What are you building in your life right now?",a:["None. I just drift.","Building something fun with someone serious about it too.","Beating everybody else.","Looking like I'm winning."],good:1,goodTxt:"Fun and serious. Ren's playful grin approves that combo."},
+emeka:{q:"When I commit to a woman, I commit fully. When you choose a partner, how do you choose?",a:["Quickly, and I change my mind often.","Slowly, with patience — then all the way.","Whoever chooses me first.","I avoid choosing."],good:1,goodTxt:"Slow, then all the way. Emeka's quiet strength recognizes itself."},
 hugo:{q:"I feed people I love. How do you show love?",a:["Words, mostly.","I show up, I provide, I put food on the table and mean it.","Grand gestures on holidays.","I keep it to myself."],good:1,goodTxt:"Show up and provide. Hugo's kind face beams — that's his language."}};
 DATE_VALUES.aceF={pref:'romance',anti:'stability'};DATE_VALUES.aceM={pref:'romance',anti:'stability'};
 FIRST_QUESTIONS.aceF={q:"Forget tomorrow, darling — what do you want from tonight?",a:["To know if this could be real.","You. This table, this night, no overthinking.","A slow start and honest talk.","To plan our first weekend together."],good:1,goodTxt:"Exactly the answer Vivienne wanted. *leans in* close — almost too easy."};
@@ -920,32 +957,32 @@ Object.keys(FIRST_QUESTIONS).forEach(id=>{FIRST_QUESTIONS[id].id='first-'+id;FIR
 /* Shuffled MEET pool: plausible trade-offs, scored by value fit with
    this date (pref leans in, anti pulls back, else neutral). */
 const MEET_POOL=[
-{id:'meet-quality',q:"What would you say is your best quality when it comes to dating?",a:[["I'm attentive — my partner feels valued and heard.",'peace'],["I plan adventures that keep things exciting.",'romance'],["I'm honest and loyal, even when it's uncomfortable.",'honesty'],["I'm steady — same man every day, no surprises.",'stability']],goodTxt:"That quality lands here. Keep going."},
+{id:'meet-quality',q:"What would you say is your best quality when it comes to dating?",a:[["I'm attentive — my partner feels valued and heard.",'peace'],["I plan adventures that keep things exciting.",'romance'],["I'm honest and loyal, even when it's uncomfortable.",'honesty'],["I'm steady — same person every day, no surprises.",'stability']],goodTxt:"That quality lands here. Keep going."},
 {id:'meet-notice',q:"What's the first thing you notice about someone when you meet them?",a:[["Their energy and how they carry themselves.",'honesty'],["Their smile and warmth.",'romance'],["How they treat the people around them.",'family'],["Their style and presentation.",'ambition']],goodTxt:"You notice what matters to them. Noted."},
 {id:'meet-weekend',q:"Pick a perfect Saturday together:",a:[["Slow morning, home cooking, family around.",'family'],["New city, no plan, see where it goes.",'freedom'],["Working on goals side by side, then dinner out.",'ambition'],["Quiet day, books, music, just us.",'peace']],goodTxt:"That Saturday sounds like their kind of day."},
 {id:'meet-talk',q:"How do you like conversation to go on a first date?",a:[["Light and laughing — keep it fun.",'romance'],["Real talk early. No small-talk games.",'honesty'],["Calm and unhurried, let it breathe.",'peace'],["Talk about faith and what we believe.",'faith']],goodTxt:"That's exactly how they like to talk."},
 {id:'meet-values',q:"What matters most in the person beside you?",a:[["Shared faith and values.",'faith'],["Ambition — building something together.",'ambition'],["Loyalty to family.",'family'],["Freedom to both be yourselves.",'freedom']],goodTxt:"Shared ground. That answer just raised the temperature."},
-{id:'meet-night',q:"The night is going well. What do you do?",a:[["Keep it going — one more spot, why end it?",'freedom'],["End it right, walk them out like a gentleman/lady.",'stability'],["Say plainly: I want to see you again.",'honesty'],["Slow dance before the song ends.",'romance']],goodTxt:"Right move at this table."},
-{id:'meet-home',q:"What does 'home' mean to you?",a:[["Peace. A place that exhales.",'peace'],["Family gathered, table full.",'family'],["A base we build our future from.",'stability'],["Wherever the road ends that night.",'freedom']],goodTxt:"Home means the same thing to them."},
+{id:'meet-night',q:"The night is going well. What do you do?",a:[["Keep it going — one more spot, why end it?",'freedom'],["End it right, walk them out with respect.",'stability'],["Say plainly: I want to see you again.",'honesty'],["Slow dance before the song ends.",'romance']],goodTxt:"Right move at this table."},
+{id:'meet-home',q:"What does 'home' mean to you?",a:[["Peace and quiet. A place to rest.",'peace'],["Family gathered, table full.",'family'],["A base we build our future from.",'stability'],["Wherever the road ends that night.",'freedom']],goodTxt:"Home means the same thing to them."},
 {id:'meet-drawn',q:"What usually draws you to someone?",a:[["Their drive — they know where they're going.",'ambition'],["Their spirit — faith you can feel.",'faith'],["Their warmth with people.",'family'],["Their spark — chemistry you can't fake.",'romance']],goodTxt:"And tonight, that spark is answering back."},
 {id:'meet-pace',q:"How fast do you move when you like someone?",a:[["Steady and sure. No rushing, no games.",'stability'],["Honest about it early — I say what I feel.",'honesty'],["Slow. Let trust grow roots.",'peace'],["I follow the chemistry where it leads.",'romance']],goodTxt:"That pace feels right to them."},
-{id:'meet-legacy',q:"What are you hoping this season of life builds?",a:[["A family and a name that means something.",'family'],["Freedom — options, travel, no chains.",'freedom'],["A business / career that provides.",'ambition'],["A faith that carries my house.",'faith']],goodTxt:"Building the same thing. That matters here."}];
+{id:'meet-legacy',q:"What are you building in your life right now?",a:[["A family and a name that means something.",'family'],["Freedom — options, travel, no chains.",'freedom'],["A business / career that provides.",'ambition'],["A faith that carries my house.",'faith']],goodTxt:"Building the same thing. That matters here."}];
 const GREAT_TXT=["They are really starting to take you serious.","*leans in* Okay — now you have my full attention.","That answer just changed the temperature at this table.","*smiles slow* Keep answering like that and I might stay.","You read me right. Twice. That is not luck.","*taps the felt* Yes. That is the energy I came for.","Careful — I am starting to believe you.","That is the second true thing you have said. I collect those.","*laughs, surprised* Where have you been hiding that answer?","Noted, and noted well. The night just got interesting."];MEET_POOL.forEach((Q,i)=>{Q.greatTxt=GREAT_TXT[i%GREAT_TXT.length];});
 const QVALUE={faithDaily:['faith','peace','freedom'],patterns:['honesty','stability','ambition'],disagree:['peace','stability','ambition'],honesty:['honesty','peace','ambition'],family:['family','stability','freedom'],values:['stability','honesty','ambition'],loyalty:['family','peace','freedom'],future:['peace','stability','ambition'],
-repair:['honesty','peace','ambition'],bills:['stability','family','freedom'],boundaries:['stability','peace','family'],kidsFuture:['family','stability','freedom'],faithPressure:['faith','family','freedom'],temptation:['honesty','peace','freedom'],hardSeason:['family','stability','ambition'],legacy:['faith','stability','romance']};
+repair:['honesty','peace','ambition'],bills:['stability','family','freedom'],boundaries:['stability','peace','family'],kidsFuture:['family','stability','freedom','freedom'],faithPressure:['faith','family','freedom'],temptation:['honesty','peace','freedom'],hardSeason:['family','stability','ambition'],legacy:['faith','stability','romance']};
 
 
 /* Level 2 CONNECT pool (v0.66): shared deep deck for all 40 dates,
    tailored at ask-time by date faith/lifestyle + player door answers.
    a = [text, score] score 2=lean in, 1=ok, 0=pull back/glass. */
 const DEEP_QUESTIONS=[
- {id:'faithDaily',q:"{door}What does faith look like in your daily life — not just on the holy day?",
+ {id:'faithDaily',q:"{door}How does faith — or what you believe — show up in your daily life, not just on worship days?",
   a:[["It's how I treat people when nobody's watching — prayer, patience, keeping my word.",2],["I believe, I just keep it private and personal.",1],["Honestly? I show up when life gets hard and hope that's enough.",0]],
   good:"That's the part I wanted to hear. Anybody can perform belief — living it is different.",
   ok:"Private is fine. Just don't make me guess where you stand when it matters.",
   bad:"So faith is your emergency contact? I need more than that beside me."},
- {id:'patterns',q:"What pattern from your past are you done repeating?",
-  a:[["Choosing potential over character — I look at who someone is now, not who I hope they'll become.",2],["Rushing. I move slower now and let people show me who they are.",1],["I do not really have patterns. My exes were the problem.",0]],
+ {id:'patterns',q:"What mistake in past relationships are you done making?",
+  a:[["Picking who I hope someone becomes instead of who they are now.",2],["Rushing. I move slower now and let people show me who they are.",1],["I do not really have patterns. My exes were the problem.",0]],
   good:"*leans in* You did the work. I can hear it — that's rare at this table.",
   ok:"Slower is good. Just don't make me wait forever to know where I stand.",
   bad:"Every ex was the problem? Then the common denominator just sat down across from me."},
@@ -954,17 +991,17 @@ const DEEP_QUESTIONS=[
   good:"That's a grown answer. Conflict doesn't scare me — how we handle it tells me everything.",
   ok:"Staying matters. We'll work on the rest if the respect is there.",
   bad:"You win, I lose — that's not a relationship, that's a scoreboard. Hard pass on that energy."},
- {id:'honesty',q:"Tell me something true about you that doesn't make the profile.",
+ {id:'honesty',q:"Tell me one true thing about you that people don't see at first.",
   a:[["I can shut down when I'm hurt. I'm working on saying it instead of going quiet.",2],["I'm more sensitive than I look. I just hide it well.",1],["What you see is what you get. I have no flaws to report.",0]],
   good:"Thank you for trusting me with the real answer. That's how people actually connect.",
   ok:"Hidden softness I can work with. Just let me see it sometimes.",
   bad:"No flaws? Then there's no person here to know. I date people, not billboards."},
- {id:'family',q:"{door}Where does family fit in the life you're building?",
+ {id:'family',q:"{door}How big a part does family play in your life?",
   a:[["Family is foundation — mine and, one day, ours. I show up for my people and I'd show up for yours.",2],["I love my family, but my partner and I make our own decisions.",1],["Family drama is not my thing. I keep everybody at a distance.",0]],
   good:"Foundation. That's the word. I don't build on sand either.",
   ok:"Boundaries with love — I can respect that balance.",
   bad:"Distance from everybody usually means distance from me too, eventually."},
- {id:'values',q:"Money gets tight for a season. What changes, and what never does?",
+ {id:'values',q:"If money got tight for a few months, what would you cut — and what would you never change?",
   a:[["The extras change. How I treat you, my word, and our plan never do.",2],["We cut back together and communicate. No secrets about money.",1],["I'd probably hide it until I fixed it. Pride, I guess.",0]],
   good:"*smiles slow* Character under pressure. That's the real attraction meter.",
   ok:"No secrets — hold that line and we can weather a season.",
@@ -974,7 +1011,7 @@ const DEEP_QUESTIONS=[
   good:"Calm and clear. Protected without a performance — yes. That's a partner.",
   ok:"After is better than never. Just make sure 'after' actually happens.",
   bad:"Laugh at my expense and you've chosen your side. It isn't mine."},
- {id:'future',q:"Five years from now, what does a good life look like — honestly, not the brochure?",
+ {id:'future',q:"Five years from now, what does a good life look like for you? Real answer, not the pretty one.",
   a:[["Peace at home, purpose in my work, and one person who knows the real me. Building, not just surviving.",2],["Stable, happy, maybe a home of our own. Nothing flashy.",1],["Rich and unbothered. Everything else is details.",0]],
   good:"Peace, purpose, and being known. You just described the life I am building too.",
   ok:"Simple and stable has its own beauty. I could see that.",
@@ -995,32 +1032,33 @@ const COMMIT_QUESTIONS=[
   good:"Open books, one team. Money breaks couples who hide — it bonds couples who plan.",
   ok:"Fair and talking is a start. Just know 'fair' gets tested when one of us earns less.",
   bad:"Separate money, separate lives. I've seen where that road ends."},
- {id:'boundaries',q:"Your family loves you — and has opinions about us. Where's the line when they push?",
+ {id:'boundaries',q:"If your family pushed against us, what would you do?",
   a:[["I honor my family, but our home makes its own decisions. I protect us without disrespecting them.",2],["I'd hear them out, then decide with you privately.",1],["Family comes first, always. You'd have to understand that.",0]],
   good:"Honor without surrender. That's a grown boundary — I can build inside that.",
   ok:"Deciding together is right. Just make sure 'privately' doesn't become 'eventually.'",
   bad:"If your family outranks your partner, there is no partner. There's a guest."},
- {id:'kidsFuture',q:"{door}Kids, timing, the shape of a family — where do you honestly stand, not where you think I want you?",
-  a:[["Honestly: I want a family built on purpose, and I'd plan the timing with you, not spring it on you.",2],["I'm open to it when life is stable. I'd rather build right than build fast.",1],["Kids, no kids — whatever happens, happens. I don't plan that stuff.",0]],
+ {id:'kidsFuture',q:"{door}Do you want kids one day? Be honest — yes, no, or not sure?",
+  a:[["Yes. I want a family built on purpose, and I'd plan the timing with you, not spring it on you.",2],["Not sure yet. I'm open to it when life is stable — I'd rather build right than build fast.",1],["No. I don't want kids — that's honest, not careless. I'd rather say it now than waste your time.",1],["Kids, no kids — whatever happens, happens. I don't plan that stuff.",0]],
+  altLines:{2:{2:"Honest and clear about it. I respect a person who knows their life and says it plain.",1:"Thank you for saying it plain instead of telling me what I want to hear. Honesty like that matters here.",0:"I hear you, and I respect the honesty — but I want a family one day. That answer changes things for me."}},
   good:"On purpose, together. That's how families are supposed to start.",
   ok:"Stable first is wisdom. Just don't let 'stable' become a moving target forever.",
   bad:"'Whatever happens' is how people end up raising kids with strangers. I plan my life."},
- {id:'faithPressure',q:"{door}Life hits hard — loss, pressure, a season where faith costs you something. What holds you?",
+ {id:'faithPressure',q:"{door}When life gets hard and faith is tested, what keeps you standing?",
   a:[["My faith holds me when feelings don't. I pray, I stay honest, and I don't walk away from either of us.",2],["I lean on the people I trust and take it one day at a time.",1],["Honestly, when it gets that hard, I check out until it passes.",0]],
   good:"*quiet* That's the answer I was listening for. Anybody believes in the sunshine.",
   ok:"Leaning on people is human. Just lean toward me too, not only away.",
   bad:"Checking out in the hard season means I carry it alone. I won't sign up for that."},
- {id:'temptation',q:"{why}We're solid — and somebody from your past slides back in, interested. What happens?",
+ {id:'temptation',q:"{why}We're solid — and an ex reaches out wanting you back. What happens?",
   a:[["Nothing to hide: I shut it down and I tell you it happened. Loyalty is what I do when you can't see me.",2],["I ignore it and keep my distance. No need to start drama over nothing.",1],["I'd hear them out. It's just talking — you'd have to trust me.",0]],
   good:"Shut down and told. That's loyalty with receipts — yes.",
   ok:"Distance is good. Telling me is better. Secrets grow in the dark.",
   bad:"'Just talking' is where it always starts. You just told me who you are."},
- {id:'hardSeason',q:"I lose my job. Or I get sick. Six hard months where I can't carry my half. Who are you then?",
+ {id:'hardSeason',q:"If I lost my job or got sick for six months and couldn't pay my half, what would you do?",
   a:[["I'm your partner, not your audience. I carry more, I don't keep score, and we come out of it together.",2],["I'd do my best to support you while we figure out a plan.",1],["I'd need you to get back on your feet fast. I can't carry two people.",0]],
   good:"No scorekeeping. That's not romance — that's covenant. I'm listening with my whole heart.",
   ok:"'My best' with a plan — I'll take honest over heroic.",
   bad:"Fast or else? Then love here is conditional on my income. Noted."},
- {id:'legacy',q:"{why}Last one. A home, a name, something that outlives us — what are we actually building?",
+ {id:'legacy',q:"{why}Last one. What kind of home and future are we building together?",
   a:[["A peaceful home, honest money, faith lived out loud, and kids — ours or mentored — who know they were loved on purpose.",2],["A stable home and a good life we can be proud of, step by step.",1],["Comfort. Nice things, no stress, enjoy it while it lasts.",0]],
   good:"*takes your hand across the table* Then we're building the same thing. I knew it at the door — I just needed to hear you say it.",
   ok:"Step by step builds houses. Vision builds homes. We'll work on the vision.",
@@ -1041,7 +1079,7 @@ christian:[
  {q:"In one line — what did Jesus' death on the cross accomplish, in Christian belief?",a:[["He took the penalty for sin so people could be reconciled to God",2],["It proved Rome was stronger than faith",0],["It ended the need to love anybody difficult",0]],teach:"Christians believe the cross reconciles people to God — forgiveness through Jesus, not through our record."}],
 muslim:[
  {q:"You said you're Muslim. What is the Shahada?",a:[["The declaration that there is no god but Allah and Muhammad is His Messenger",2],["The name of the month of fasting",0],["A charity given once a year",0]],teach:"The Shahada is the declaration of faith — the first of the Five Pillars."},
- {q:"How many Pillars of Islam are there, and can you name what they cover?",a:[["Five — declaration, prayer, charity, fasting and pilgrimage",2],["Three — prayer, fasting and kindness",0],["Seven — one for each day of the week",0]],teach:"Five Pillars: Shahada, Salah (prayer), Zakat (charity), Sawm (fasting) and Hajj (pilgrimage)."},
+ {q:"What are the Five Pillars of Islam?",a:[["Five — declaration, prayer, charity, fasting and pilgrimage",2],["Three — prayer, fasting and kindness",0],["Seven — one for each day of the week",0]],teach:"Five Pillars: Shahada, Salah (prayer), Zakat (charity), Sawm (fasting) and Hajj (pilgrimage)."},
  {q:"What is Ramadan?",a:[["The holy month of fasting from dawn to sunset",2],["A festival celebrating the end of winter",0],["The weekly day of congregational prayer",0]],teach:"Ramadan is the month of fasting from dawn to sunset, ending with Eid al-Fitr."},
  {q:"What is the Quran, in Muslim belief?",a:[["The word of God revealed to the Prophet Muhammad",2],["A collection of poetry by early scholars",0],["The biography of the first caliphs",0]],teach:"Muslims believe the Quran is God's word revealed to Muhammad over 23 years."},
  {q:"How many times a day is Salah, the ritual prayer, performed?",a:[["Five times a day",2],["Once, at sunrise",0],["Only on Fridays",0]],teach:"Salah is five daily prayers — dawn, noon, afternoon, sunset and night."},
@@ -1068,11 +1106,11 @@ buddhist:[
  {q:"What is dukkha?",a:[["Suffering and unsatisfactoriness woven through conditioned life",2],["A meditation posture",0],["The community of monks and nuns",0]],teach:"Dukkha is suffering/unsatisfactoriness — even pleasant things pass, and clinging hurts."},
  {q:"What is the sangha?",a:[["The community of practitioners who support the path",2],["A sacred text of the Buddha's words",0],["A festival of lanterns",0]],teach:"The sangha is the community — one of the Three Jewels with Buddha and Dharma."}],
 spiritual:[
- {q:"You said you're spiritual. What does your practice actually look like, week to week?",a:[["I pray/meditate and check myself against my values regularly",2],["I think about it when life gets loud",1],["Honestly, it's mostly a label I like",0]],teach:"A living practice has a rhythm — prayer, meditation, reflection. A label alone won't hold a home together."},
- {q:"When your values cost you something — money, pride, convenience — what happens?",a:[["I pay the cost. Values that fold under pressure aren't values",2],["I struggle, but I try to come back to them",1],["I adjust the values to fit the moment",0]],teach:"Spirituality is proven under pressure, not in comfort."},
- {q:"How do gratitude and forgiveness show up in your life?",a:[["Both are disciplines for me — I practice them on purpose",2],["I'm working on them; some days better than others",1],["Gratitude is fine. Forgiveness is for people who deserve it",0]],teach:"Gratitude and forgiveness are practices, not moods — that's where the growth is."},
+ {q:"You said you're spiritual. What does your practice actually look like, week to week?",a:[["I pray or meditate regularly, and I check how I'm living",2],["I think about it most when life gets hard",1],["Honestly, it's mostly a label I like",0]],teach:"A living practice has a rhythm — prayer, meditation, reflection. A label alone won't hold a home together."},
+ {q:"When your values cost you something — money, pride, convenience — what happens?",a:[["I keep my word and pay the cost, even when it's hard",2],["I slip sometimes, then I come back and make it right",1],["I bend the rule when it costs too much",0]],teach:"Spirituality is proven under pressure, not in comfort."},
+ {q:"How do gratitude and forgiveness show up in your life?",a:[["I practice both on purpose — they're part of my week",2],["I'm working on them; some days better than others",1],["Gratitude is fine. Forgiveness is for people who deserve it",0]],teach:"Gratitude and forgiveness are practices, not moods — that's where the growth is."},
  {q:"Who holds you accountable to the person you say you want to be?",a:[["I have people/community who can tell me the truth",2],["Mostly myself, honestly",1],["Nobody — my path is mine alone, no questions",0]],teach:"A path with no witnesses drifts. Community keeps a practice honest."},
- {q:"What do you believe your life is for?",a:[["Growth, love and leaving people better than I found them",2],["Finding peace and figuring it out as I go",1],["Getting mine before time runs out",0]],teach:"Purpose aimed beyond the self is the heartbeat of a spiritual life."},
+ {q:"What do you believe your life is for?",a:[["To grow, love my people well, and leave things better",2],["Finding peace and figuring it out as I go",1],["Getting mine before time runs out",0]],teach:"Purpose aimed beyond the self is the heartbeat of a spiritual life."},
  {q:"When you wrong someone, what does your spirituality require of you?",a:[["Own it, apologize, make it right — quickly",2],["Feel bad about it and try to do better",1],["Move on — dwelling helps nobody",0]],teach:"Repair is sacred work. Owning harm is where practice becomes character."}]
 };
 let faithTest=null;
@@ -1165,7 +1203,7 @@ function commitQuestionText(Q){
 const FAITH_NAMES={christian:'Christian',muslim:'Muslim',jewish:'Jewish',hindu:'Hindu',buddhist:'Buddhist',spiritual:'Spiritual',none:'no set faith'};
 function doorMemory(){
   const bits=[];
-  if(playerFaith) bits.push(playerFaith==='none'?'You told the Dealer faith isn\'t your thing. ':'You told the Dealer you\'re '+FAITH_NAMES[playerFaith]+(playerCentral==='central'?' and it\'s central to you':playerCentral==='personal'?' and it\'s personal':'')+'. ');
+  if(playerFaith) bits.push(playerFaith==='none'?'You told the Dealer faith isn\'t your thing. ':'You told the Dealer you\'re '+FAITH_NAMES[playerFaith]+(playerCentral==='central'?' and it\'s a big part of your daily life':playerCentral==='personal'?' and it\'s a small part of your daily life':'')+'. ');
   const ans=(RUN&&RUN.answers)||{};
   if(ans.kidsYes) bits.push('You said you have kids — I remember. ');
   if(ans.nightOwl) bits.push('Night owl, right? I was listening at the door. ');
@@ -1245,7 +1283,25 @@ const COACH={
  start2:["Level 2 · CONNECT. Lights lower, questions deeper. This is where chemistry becomes character.","CONNECT. The crowd hushes — now it's just truth.","Level 2, darling. Charm got you here. Character keeps you.","Lights down. {name} wants depth now."],
  start3:["Level 3 · COMMIT. Real life, real stakes. Answer like a partner, not a prospect.","COMMIT. No charm discount at this level.","Level 3, darling. {name} is picturing forever — or walking.","Real life enters. Answer like it costs something."],
  guestGate:["Guest cleared MEET. Sign in with Google to continue to CONNECT.","MEET cleared, darling. Google unlocks the rest of the night.","You earned CONNECT. Sign in to claim it."]};
-function dealerCoachVar(key){ dealerCoach(fmtLine(bagPick('coach_'+key,COACH[key]||COACH.ok))); }
+/* v1.08 Dealer reacts (D.L.): same woman, pose by beat/response —
+   welcome / dealing / pleased / unimpressed / optout / proud / warning.
+   Swaps large scene art + bubble portrait together, crossfade, sizes
+   and date UI lock untouched. */
+let _dealerPose='welcome';
+function setDealerPose(name){
+  const A=window.PROWESS_ASSETS||{};
+  const src=A['dealer_'+name]||A.dealerPose;
+  if(!src||_dealerPose===name) { _dealerPose=name; return; }
+  _dealerPose=name;
+  document.querySelectorAll('img[data-asset="dealerPose"],#dealer .av img').forEach(img=>{
+    img.classList.add('dealerSwap');
+    setTimeout(()=>{ img.src=src; img.classList.remove('dealerSwap'); },140);
+  });
+}
+const COACH_POSE={lean:'pleased',chipsWin:'pleased',ok:'dealing',ask:'dealing',draw1:'dealing',draw2:'dealing',draw3:'dealing',
+ pullGlass:'unimpressed',pullNoGlass:'unimpressed',chipsLoss:'unimpressed',buyback:'warning',reshuffle:'dealing',
+ bjSkip:'dealing',bjStart:'dealing',start2:'dealing',start3:'warning',guestGate:'welcome'};
+function dealerCoachVar(key){ if(COACH_POSE[key]) setDealerPose(COACH_POSE[key]); dealerCoach(fmtLine(bagPick('coach_'+key,COACH[key]||COACH.ok))); }
 const OUT_ALT={
  kidsYes:["I admire a parent. I'm just not ready to become one by Friday.","Your kids deserve someone all-in. That isn't me — not yet.","A ready-made family is a beautiful thing. It's just not my hand.","I won't compete with your children for your heart. They should win.","Honest answer? Kids change everything, and I'm not there."],
  smokeYes:["Smoke follows you home, and I won't live with it.","Health is my line in the sand. I don't move it for chemistry.","That smell in my hair, my clothes, my house? No thank you.","I quit making excuses for habits. Yours included.","Clean air, clear head — that's my standard."],
@@ -1305,12 +1361,12 @@ const CHIP_VERDICTS={ace:['the house kept the temptation stack','temptation paid
 const INSIGHT_LINES=["{n} nights at my table. I'm learning your type.","{n} hands played. Your pattern is showing, darling.","I keep the receipts, darling — {n} nights and counting.","The deck remembers {n} nights of your choices."];
 
 const LIFE = [
- {q:"Do you have kids?", btns:[["YES","kidsYes"],["NO",null]]},
+ {q:"Do you have kids living with you?", btns:[["YES","kidsYes"],["NO",null]]},
  {q:"Do You Smoke?", btns:[["YES","smokeYes"],["NO",null]]},
  {q:"Do You Drink Alcohol?", btns:[["YES","drinkYes"],["NO",null]]},
- {q:"Are you more of a night owl or an early riser?", btns:[["NIGHT OWL","nightOwl"],["EARLY RISER","earlyRiser"],["DOES NOT MATTER",null]]},
+ {q:"Are you more of a night owl or an early riser?", btns:[["NIGHT OWL","nightOwl"],["EARLY RISER","earlyRiser"],["NEITHER — I'M FLEXIBLE",null]]},
  {q:"What is your faith?", btns:[["CHRISTIAN","faith:christian"],["MUSLIM","faith:muslim"],["JEWISH","faith:jewish"],["HINDU","faith:hindu"],["BUDDHIST","faith:buddhist"],["SPIRITUAL","faith:spiritual"],["NONE","faith:none"]]},
- {q:"How central is faith in your life?", btns:[["CENTRAL","central:central"],["PERSONAL","central:personal"],["NOT RELIGIOUS","central:not"]]}
+ {q:"How big a part does faith play in your daily life?", btns:[["BIG PART","central:central"],["SMALL PART","central:personal"],["NONE","central:not"]]}
 ];
 const OUT_QUOTES = {
  kidsYes:{F:"I really don't want a ready made family. Thanks but no thanks", M:"I have enough already."},
@@ -1484,6 +1540,8 @@ function go(id){document.getElementById('app').dataset.screen=id;document.queryS
     const want=inside?A.a38:A.clubfull;
     if(want && bgEl.getAttribute('src')!==want) bgEl.src=want;
     bgEl.classList.toggle('dim', !inside && id!=='s-outside'); if(window.clubAudio) clubAudio(inside); }
+ const POSE_BY_SCREEN={'s-outside':'welcome','s-how':'welcome','s-login':'welcome','s-age':'welcome','s-exit':'warning','s-greet':'welcome','s-gender':'dealing','s-life':'dealing','s-out':'optout','s-pick':'dealing','s-mate':'proud','s-banned':'warning'};
+ if(POSE_BY_SCREEN[id]) setDealerPose(POSE_BY_SCREEN[id]);
  const d=document.getElementById('dealer');
  if(id==='s-pick' && typeof dealt!=='undefined' && dealt.length){document.getElementById('dealerLine').textContent="Shuffled and dealt. "+dealt.length+" card"+(dealt.length===1?"":"s")+" on the table, one pick. Choose wisely.";d.classList.add('on');}
  else if(DEALER_SCREEN_LINES[id]){document.getElementById('dealerLine').textContent=bagPick('screen_'+id,DEALER_SCREEN_LINES[id]);d.classList.add('on');}
@@ -1532,7 +1590,7 @@ function recomputeDoor(upto){
   }
 }
 function showLife(){
-  if(lifeIdx<LIFE.length && LIFE[lifeIdx].q.indexOf('How central')===0){
+  if(lifeIdx<LIFE.length && LIFE[lifeIdx].q.indexOf('How big a part')===0){
     recomputeDoor(lifeIdx);
     if(playerFaith==='none'){ lifeIdx++; }
   }
@@ -1550,7 +1608,7 @@ function backLife(){
   if(lifeIdx<=0){ go('s-gender'); return; }
   lifeIdx--;
   /* centrality is skipped when faith is none — step over it going back too */
-  if(LIFE[lifeIdx].q.indexOf('How central')===0){ recomputeDoor(lifeIdx); if(playerFaith==='none') lifeIdx--; }
+  if(LIFE[lifeIdx].q.indexOf('How big a part')===0){ recomputeDoor(lifeIdx); if(playerFaith==='none') lifeIdx--; }
   showLife();
 }
 function backFromOut(){
@@ -1700,7 +1758,7 @@ function drawGlasses(){
 function updateMeter(){ document.getElementById('mFill').style.width=attraction+'%'; const mp=document.getElementById('mPct'); if(mp) mp.textContent=attraction+'%'; }
 function updateLevelTag(){ const el=document.getElementById('levelTag'); if(el) el.textContent=dateLevel===4?'LEVEL 4 · THE DATE':dateLevel===3?'LEVEL 3 · COMMIT':dateLevel===2?'LEVEL 2 · CONNECT':'LEVEL 1 · MEET'; }
 function dealerCoach(txt){ const el=document.getElementById('dealerLine'); if(el) el.textContent=txt; }
-function reactCue(score,glassLost){
+function reactCue(score,glassLost){ setDealerPose(score===2?'pleased':score===0?'unimpressed':'dealing');
   const tc=document.getElementById('tableCard');
   if(tc){ tc.classList.remove('lean','pull'); void tc.offsetWidth; tc.classList.add(score===2?'lean':score===0?'pull':'lean'); if(score===1) tc.classList.remove('lean'); }
   /* v0.87: glasses shake only when a glass was actually lost —
@@ -1795,7 +1853,7 @@ const TABLE_EVENTS=[
   bad:'*files that away* The light dims a little.',
   memory:'the dance-floor moment'},
  {id:'strangerDrink',title:'A DRINK ARRIVES',risky:true,
-  text:'The bartender sets down a drink. "From the gentleman/lady at the bar — for your date."',
+  text:'The bartender sets down a drink. "From the person at the bar — for your date."',
   a:[["Laugh it off together. \"Can not blame them. You're with me though.\"",'romance'],
      ["Send it back politely, no scene, eyes on {name}.",'stability'],
      ["Check who sent it. Handle it personally.",'honesty']],
@@ -1917,33 +1975,53 @@ let btCategory=null;
 function maybeBartender(){
   if(bartenderSurveyDone||dateLevel!==1||answeredThisLevel()<1) return false;
   bartenderSurveyDone=true;
-  btAsk();
+  btArrive();
   return true;
 }
+/* Scene beat, not a popup (D.L. Jan 2): pause between questions,
+   Dealer acknowledges, everything dims, bartender walks up. */
+function btArrive(){
+  setDealerPose('dealing');
+  dealerCoach('Hold on, darling — the bartender is coming by your table. Hear him out.');
+  document.getElementById('dateSpeechBox').style.display='none';
+  document.getElementById('dateBody').innerHTML='<p class="note">🍸 A glass is set down beside you…</p>';
+  clinkSound(1);
+  setTimeout(()=>{
+    const sc=document.getElementById('btScene');
+    sc.classList.remove('leaving'); sc.classList.add('on');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>sc.classList.add('walked')));
+    setTimeout(btAsk,850);
+  },1100);
+}
+function btLeave(){
+  const sc=document.getElementById('btScene');
+  sc.classList.add('leaving');
+  dealerCoach('Back to your date, darling. The table is yours again.');
+  setDealerPose('dealing');
+  setTimeout(()=>{ sc.classList.remove('on','walked','leaving'); drawQCards(); },650);
+}
 function btAsk(){
-  document.getElementById('dateSpeechBox').style.display='block';
-  document.getElementById('spkName').textContent='THE BARTENDER';
-  document.getElementById('dateSpeech').textContent='Pardon the interruption — I keep this bar. While I am at the table: how’s the game treating you tonight? Anything feel off — a bug, a rough edge, a question that wasn’t fair — you tell me. Honest answers earn: chips on the house for the trouble.';
+  dealerCoach('The bartender has the floor, darling. Answer him honest.');
+  document.getElementById('btSpeech').textContent='Pardon the interruption — I keep this bar. While I am at the table: how’s the game treating you tonight? Anything feel off — a bug, a rough edge, a question that wasn’t fair — you tell me. Honest answers earn: chips on the house for the trouble.';
   const cats=[['smooth','ALL SMOOTH'],['bug','SOMETHING’S BUGGY'],['unfair','A QUESTION FELT UNFAIR'],['audio','SOUND / MUSIC'],['difficulty','TOO HARD / TOO EASY'],['other','SOMETHING ELSE']];
-  document.getElementById('dateBody').innerHTML='<p class="bjTag">\uD83C\uDF78 THE BARTENDER ASKS — HOW’S THE GAME?</p>'+
-   '<div class="bjBtns">'+cats.map(c=>'<button class="btn small" onclick="btPick(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div>';
+  document.getElementById('btBtns').innerHTML=cats.map(c=>'<button class="btn small" onclick="btPick(\''+c[0]+'\')">'+c[1]+'</button>').join('');
 }
 function btPick(cat){
   btCategory=cat;
   if(cat==='smooth'){ btDone(''); return; }
-  document.getElementById('dateSpeech').textContent='Say more — one line is plenty. Or skip the details; the word still counts.';
-  document.getElementById('dateBody').innerHTML='<p class="bjTag">\uD83C\uDF78 ONE LINE — WHAT HAPPENED?</p>'+
-   '<input id="btText" maxlength="140" onfocus="aiFocus()" onblur="aiBlur()" placeholder="Tell the bartender…" style="width:92%;padding:10px;border-radius:8px;border:1px solid #8a6d2f;background:#14092e;color:#f5e9d0;font-size:15px">'+
-   '<div class="bjBtns"><button class="btn small" onclick="btDone(document.getElementById(\'btText\').value)">SEND IT</button>'+
-   '<button class="btn small" onclick="btDone(\'\')">NO — THAT’S ALL</button></div>';
+  document.getElementById('btSpeech').textContent='Say more — one line is plenty. Or skip the details; the word still counts.';
+  document.getElementById('btBtns').innerHTML=
+   '<input id="btText" class="wide" maxlength="140" onfocus="aiFocus()" onblur="aiBlur()" placeholder="Tell the bartender…">'+
+   '<button class="btn small" onclick="btDone(document.getElementById(\'btText\').value)">SEND IT</button>'+
+   '<button class="btn small" onclick="btDone(\'\')">NO — THAT’S ALL</button>';
 }
 function btDone(text){
   const fb={category:btCategory,text:(text||'').slice(0,140),level:dateLevel,dateId:date?date.id:null,at:Date.now(),version:GAME_VERSION};
   if(RUN) RUN.feedback=fb;
   sendFeedback(fb);
   chips+=CHIP_RULES.bartenderReward; drawChips();
-  document.getElementById('dateSpeech').textContent='Appreciate it. That goes straight to the house — and these are on it. +'+CHIP_RULES.bartenderReward+' chips.';
-  document.getElementById('dateBody').innerHTML='<div class="bjBtns"><button class="btn small" onclick="drawQCards()">BACK TO YOUR DATE</button></div>';
+  document.getElementById('btSpeech').textContent='Appreciate it. That goes straight to the house — and these are on it. +'+CHIP_RULES.bartenderReward+' chips.';
+  document.getElementById('btBtns').innerHTML='<button class="btn small wide" onclick="btLeave()">BACK TO YOUR DATE</button>';
 }
 function sendFeedback(fb){
   try{
@@ -2350,7 +2428,7 @@ function answerCommit(i){
   else if(score===1){ attraction=Math.min(100,attraction+2); }
   else { attraction=Math.max(0,attraction-15); glasses--; drawGlasses(); }
   updateMeter(); reactCue(score,score===0);
-  const line=(score===2?Q.good:score===1?Q.ok:Q.bad)+reactTail(3,score)+dateFlavor(score,score===0);
+  const line=((Q.altLines&&Q.altLines[i]&&Q.altLines[i][score])||(score===2?Q.good:score===1?Q.ok:Q.bad))+reactTail(3,score)+dateFlavor(score,score===0);
   dealerCoachVar(score===2?'lean':score===1?'ok':'pullGlass');
   if(glasses<=0 && !bartenderUsed){
     bartenderUsed=true; glasses=1; drawGlasses();
@@ -2703,7 +2781,7 @@ function skipOut(){
   nextLife();
   document.getElementById('dealerLine').textContent="Fair enough. Not every goodbye needs a speech — keep your eyes on who's still at the table.";
 }
-function optOut(){
+function optOut(){ setDealerPose('optout');
   if(missedMate && !mateUsed && date && date.id!==missedMate.id){ showMateSave(); return; }
   say('“'+transitionLine('optOutSay')+'”', ()=> end("OPTED OUT", transitionLine('optOutEnd')), date.name.toUpperCase());
 }
@@ -2731,6 +2809,7 @@ function finish(){
   } else optOut();
 }
 function end(title, txt){ clearSave();
+  setDealerPose(/MATE|SECOND DATE/.test(title)?'proud':/DEALBREAKER/.test(title)?'warning':'optout');
   document.getElementById('endTitle').textContent=title;
   document.getElementById('endText').textContent=txt;
   document.getElementById('endReport').innerHTML=
@@ -2742,7 +2821,7 @@ function end(title, txt){ clearSave();
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='1.07';
+const GAME_VERSION='1.08';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;

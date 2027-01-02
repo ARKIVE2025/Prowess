@@ -15,14 +15,14 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 </script>
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="Five cards. One pick. Win your date. Answer honestly at the door, choose one date, and play three levels at the Dealer's table — MEET, CONNECT, COMMIT.">
+<meta name="description" content="Five cards. One pick. Win your date. Answer honestly at the door, choose one date, and play four levels — MEET, CONNECT, COMMIT, then THE DATE.">
 <!-- Share preview (v0.79, D.L. marketing): og:image interim = live icon-512.png;
      swap to share.jpg (1200x630, staged base64 in assets/reference/prowess-share/)
      once Luna lands the binary in repo root. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PROWESS">
 <meta property="og:title" content="PROWESS — A Dating Game of Cards and Chemistry">
-<meta property="og:description" content="Five cards. One pick. Win your date. Answer honestly at the door, choose one date, and play three levels at the Dealer's table — MEET, CONNECT, COMMIT.">
+<meta property="og:description" content="Five cards. One pick. Win your date. Answer honestly at the door, choose one date, and play four levels — MEET, CONNECT, COMMIT, then THE DATE.">
 <meta property="og:url" content="https://arkive2025.github.io/Prowess/">
 <meta property="og:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <meta property="og:image:width" content="512">
@@ -33,7 +33,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <meta name="twitter:description" content="Five cards. One pick. Win your date.">
 <meta name="twitter:image" content="https://arkive2025.github.io/Prowess/icon-512.png">
 <title>PROWESS — A Dating Game of Cards and Chemistry</title>
-<!--PROWESS_VERSION:1.06-->
+<!--PROWESS_VERSION:1.07-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -546,6 +546,30 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
 #s-date .ans:nth-of-type(4){animation-delay:.15s}
 @keyframes ansPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#s-date .qcard,#s-date .ans{animation:none}}
+
+/* v1.07 Level 4 THE DATE (D.L. approved sandbox): scene stage replaces
+   the table composition only at Level 4; Levels 1-3 UI LOCK untouched. */
+#app.level4 #s-date .liveDealer,#app.level4 #tableCard,#app.level4 #tableArc,#app.level4 #pmShield{display:none!important}
+#app.level4 #s-date{padding-top:92px}
+#app.level4 #s-date .speech{margin-top:8px}
+.dnHud{display:flex;gap:6px;justify-content:space-between;margin:4px auto 8px;width:min(94vw,560px)}
+.dnPill{background:rgba(18,4,31,.85);border:1px solid #c9a24d;border-radius:12px;padding:7px 8px;font-size:12.5px;flex:1;text-align:center;color:#ffe9bb}
+.dnBar{height:7px;background:#3a2358;border-radius:5px;margin-top:4px;overflow:hidden}.dnBar i{display:block;height:100%;background:linear-gradient(90deg,#ff5fa2,#ffd98a);transition:width .5s}
+.dnTag{text-align:center;color:#ffd98a;letter-spacing:3px;margin:6px 0;font-size:13px;text-shadow:0 2px 8px #000}
+.dnStage{position:relative;border:1px solid #c9a24d;border-radius:18px;overflow:hidden;background:#1d0b33;height:min(42vh,360px);width:min(94vw,560px);margin:0 auto}
+.dnStage img.dnBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.82)}
+.dnStage img.dnDate{position:absolute;right:12px;bottom:0;width:46%;height:94%;object-fit:cover;object-position:top;display:block;border:2px solid #ffd98a;border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 10px 35px #000;transition:transform .7s ease,filter .7s ease}
+.dnStage .dnTell{position:absolute;left:12px;bottom:12px;max-width:48%;background:rgba(10,2,20,.8);border:1px solid #c9a24d;border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.35;color:#ffe9bb;text-align:left}
+.dnStage.lean img.dnDate{transform:translateX(-18px) scale(1.06) rotate(-1deg);filter:brightness(1.12) saturate(1.15)}
+.dnStage.pull img.dnDate{transform:translateX(22px) scale(.94) rotate(1.5deg);filter:brightness(.72) saturate(.65)}
+.dnStage.ok img.dnDate{transform:translateY(4px) scale(1.01)}
+.dnStage .dnHearts{position:absolute;left:18px;top:14px;font-size:24px;animation:dnFloat 1.6s ease forwards}
+@keyframes dnFloat{from{opacity:0;transform:translateY(16px)}30%{opacity:1}to{opacity:.95;transform:translateY(-8px)}}
+.dnAns{width:min(94vw,560px)!important;text-align:left}
+.dnAns .dnCost{color:#ffd98a;font-size:13px}
+.dnAns:disabled{opacity:.4}
+@media(max-width:430px){.dnStage{height:min(38vh,330px)}.dnStage img.dnDate{width:52%}.dnStage .dnTell{max-width:42%;font-size:12px}}
+@media (prefers-reduced-motion:reduce){.dnStage img.dnDate{transition:none}.dnStage .dnHearts{animation:none}}
 </style></head>
 <body>
 <div id="app">
@@ -581,12 +605,12 @@ h1.logo{font-size:min(17vw,92px);letter-spacing:.12em;color:#ffd98a;text-shadow:
     <p>1. Confirm you're over 18, then choose who you're dating.</p>
     <p>2. Answer 4 lifestyle questions honestly. Every answer can cost you a date — their card flips and they're out.</p>
     <p>3. Five dates are dealt from the shuffled deck. Tap a card to read their profile. You get <b>one</b> pick. Choose wisely.</p>
-    <p>4. Date night has 3 levels: <b>Level 1 MEET</b>, <b>Level 2 CONNECT</b>, <b>Level 3 COMMIT</b>. Draw question cards and answer well — good answers raise the Attraction Meter, bad ones cost a champagne glass (you have 3). Clear Level 1 and the lights go lower: Level 2 asks the deeper questions. Clear that and Level 3 COMMIT tests real life — conflict, money, family, loyalty. Clear all three and you have earned a mate. <b>Same faith?</b> If your date shares the faith you claimed at the door, it will come up in conversation — the way it does between people who take it seriously.</p>
+    <p>4. Date night has 4 levels: <b>Level 1 MEET</b>, <b>Level 2 CONNECT</b>, <b>Level 3 COMMIT</b>, <b>Level 4 THE DATE</b>. Draw question cards and answer well — good answers raise the Attraction Meter, bad ones cost a champagne glass (you have 3). Clear Level 1 and the lights go lower: Level 2 asks the deeper questions. Clear that and Level 3 COMMIT tests real life — conflict, money, family, loyalty. Clear COMMIT (attraction 85+ with a glass left) and you leave the table for Level 4 THE DATE — six real moments out in the world. Behavior, not answers: your glasses become Patience, your chips become your Date Budget. Win a specific second date, or get a polite goodbye. <b>Same faith?</b> If your date shares the faith you claimed at the door, it will come up in conversation — the way it does between people who take it seriously.</p>
     <p>5. <b>Chips:</b> you start the date with 10 chips. Before each answer, bet 0, 1 or 3 on how well you read your date — lean-in wins double, pull-back loses the bet. 5 chips can buy back a glass, once per level. And watch the room: table events happen live between questions.</p>
     <p>6. <b>Blackjack:</b> once per level your date may ask if you play. Say yes and the Dealer deals one hand at your table — bet 1–3 chips or skip the hand; hit, stand, or double down. Never played? Your date will teach you the basics. Your date is watching how you play, not just whether you win.</p>
     <p>7. Lose all 3 glasses and the bartender gives you one more shot. Once. Win your date over before they opt out.</p>
     <p>8. The bartender may swing by your table and ask how the game itself is treating you. Answer honestly — chips on the house, and word reaches the Dealer.</p>
-    <p style="font-size:12px;opacity:.8">Accounts: guests play Level 1 MEET only. Sign in with Google for CONNECT + COMMIT and to save progress, chips and choices to your account for tracking. Guest choices stay on this device until you sign in. Pattern insights stay private to your account/device — the Dealer only mirrors, never steers your pick.</p>
+    <p style="font-size:12px;opacity:.8">Accounts: guests play Level 1 MEET only. Sign in with Google for CONNECT, COMMIT + THE DATE and to save progress, chips and choices to your account for tracking. Guest choices stay on this device until you sign in. Pattern insights stay private to your account/device — the Dealer only mirrors, never steers your pick.</p>
     <p style="font-size:12px;opacity:.85"><b>Data &amp; safety:</b> when you sign in, your choices are collected to study dating patterns — how good people are at choosing a mate. Typed answers are reviewed for abuse; abusive players are removed from the table. Guests stay on this device until sign-in. You can delete your data from the sign-in screen.</p>
     <p style="font-size:11px;opacity:.75">Club band: "Piano Hop Jazz Something" by Antti Luode (CC BY 3.0) and "Soul Music" by StudioKolomna (Pixabay Content License). Club ambience: "Cafe ambiance" by Marble Toast (CC0).</p>
   </div>
@@ -760,6 +784,10 @@ if(window.PROWESS_ASSETS&&window.PROWESS_ASSETS.clubfull){document.querySelector
 <script src="assets/assets-23.js"></script>
 <script src="assets/assets-24.js"></script>
 <script src="assets/assets-25.js"></script>
+<script src="assets/assets-26.js"></script>
+<script src="assets/assets-27.js"></script>
+<script src="assets/assets-28.js"></script>
+<script src="assets/assets-29.js"></script>
 <script>
 /* Resolve split assets (assets/assets-N.js) before the game code runs. */
 window.PROWESS_ASSETS=window.PROWESS_ASSETS||{};
@@ -1303,6 +1331,7 @@ let chips=10, currentBet=0, reshuffleUsed=false, chipBuybacks={}, eventDone={}, 
 let bjDone={}, bj=null, bjConsent=null;
 let aiHistory=[];
 let l3Order=[], l3Idx=0, l3Correct=0, l3Answered=0;
+let dn=null; /* v1.07 Level 4 THE DATE state */
 let missedMate=null, mateUsed=false, mateReason='';
 let playerFaith=null, playerCentral=null;
 let RUN=null, dealTime=0, lastTap=null, highlightedPick=null; /* v0.77: highlighted != chosen; only CHOOSE confirms */
@@ -1369,7 +1398,7 @@ function autosave(){
       pendingOut:pendingOut.map(cardState),dealt:dealt.map(c=>c.id),highlightedPick,chips,currentBet,reshuffleUsed,
       dateId:date?date.id:null,dateLevel,attraction,glasses,bartenderUsed,bartenderSurveyDone,correctCount,
       qOrder:qOrder.map(q=>q.id),qIdx,l2Order,l2Idx,l2Correct,l2Answered,l3Order,l3Idx,l3Correct,l3Answered,
-      faithTest:ft,aceHintsShown,chipBuybacks,eventDone,eventAt,eventMemory,bjDone,bjConsent,aiHistory,
+      faithTest:ft,dateNight:dn,aceHintsShown,chipBuybacks,eventDone,eventAt,eventMemory,bjDone,bjConsent,aiHistory,
       missedMate:cardState(missedMate),mateUsed,mateReason,playerFaith,playerCentral,
       pendingConnect:!!(typeof pendingConnect!=='undefined'&&pendingConnect),RUN:JSON.parse(JSON.stringify(RUN))};
     localStorage.setItem(saveKey(),JSON.stringify(data));
@@ -1408,7 +1437,7 @@ function resumeSaved(){
     qOrder=(d.qOrder||[]).map(id=>id===(FIRST_QUESTIONS[date&&date.id]||{}).id?FIRST_QUESTIONS[date.id]:MEET_POOL.find(q=>q.id===id)).filter(Boolean);
     qIdx=d.qIdx||0; l2Order=d.l2Order||[]; l2Idx=d.l2Idx||0; l2Correct=d.l2Correct||0; l2Answered=d.l2Answered||0;
     l3Order=d.l3Order||[]; l3Idx=d.l3Idx||0; l3Correct=d.l3Correct||0; l3Answered=d.l3Answered||0;
-    aceHintsShown=d.aceHintsShown||[]; chipBuybacks=d.chipBuybacks||{}; eventDone=d.eventDone||{};
+    dn=d.dateNight||null; aceHintsShown=d.aceHintsShown||[]; chipBuybacks=d.chipBuybacks||{}; eventDone=d.eventDone||{};
     eventAt=d.eventAt||{}; eventMemory=d.eventMemory||[]; bjDone=d.bjDone||{}; bj=null; bjConsent=d.bjConsent||null; aiHistory=d.aiHistory||[];
     missedMate=d.missedMate?applyCardState(findCard(d.missedMate.id),d.missedMate):null;
     mateUsed=!!d.mateUsed; mateReason=d.mateReason||''; playerFaith=d.playerFaith; playerCentral=d.playerCentral;
@@ -1417,7 +1446,7 @@ function resumeSaved(){
       faithTest.queue=(d.faithTest.queue||[]).map(q=>(FAITH_POOLS[faithTest.faith]||[]).find(x=>x.q===q)).filter(Boolean);
       faithTest.current=null; if(RUN) RUN.faithTest=faithTest; }
     document.getElementById('app').classList.toggle('level2',dateLevel===2);
-    document.getElementById('app').classList.toggle('level3',dateLevel===3); updateLevelTag();
+    document.getElementById('app').classList.toggle('level3',dateLevel===3); document.getElementById('app').classList.toggle('level4',dateLevel===4); updateLevelTag();
     if(d.screen==='s-life'){ showLife(); }
     else if(d.screen==='s-out'){ renderOutSave(); }
     else if(d.screen==='s-pick'){ renderPickSave(); }
@@ -1427,6 +1456,7 @@ function resumeSaved(){
       const tc=document.getElementById('tableCard'); tc.src=date.card; tc.style.aspectRatio=date.new?'293/502':'2/3';
       drawGlasses(); updateMeter(); go('s-date');
       if(d.pendingConnect&&!window.__prowessUser){ pendingConnect=true; document.getElementById('loginGate').classList.add('on'); }
+      else if(dateLevel===4&&dn) dnRender();
       else drawQCards(); /* answers pop via tap/600ms failsafe */
     } else showLife();
     dealerCoach('Welcome back, darling. Right where you left the table.');
@@ -1651,9 +1681,9 @@ function chooseDate(id){
 function startDate(id){
   date=findCard(id); aceHintsShown=[]; initFaithTest(); attraction=0; glasses=3; bartenderUsed=false; bartenderSurveyDone=false; correctCount=0; aiHistory=[];
   dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0; chipsReset(); scheduleEvent(1);
-  l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0;
-  document.getElementById('app').classList.remove('level2','level3'); updateLevelTag();
-  if(RUN){ RUN.levelReached=1; RUN.l2Answers=[]; RUN.l3Answers=[]; RUN.bets=[]; RUN.buybacks=[]; RUN.events=[]; RUN.blackjack=[]; }
+  l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0; dn=null;
+  document.getElementById('app').classList.remove('level2','level3','level4'); updateLevelTag();
+  if(RUN){ RUN.levelReached=1; RUN.dateNight=null; RUN.l2Answers=[]; RUN.l3Answers=[]; RUN.bets=[]; RUN.buybacks=[]; RUN.events=[]; RUN.blackjack=[]; }
   qOrder=[FIRST_QUESTIONS[date.id], shuffle(MEET_POOL.slice())[0]]; qIdx=0;
   if(RUN){ RUN.meetQuestions=qOrder.map(Q=>Q.id); RUN.l1Answers=[]; }
   document.getElementById('dateFace').src=date.face;
@@ -1668,7 +1698,7 @@ function drawGlasses(){
   document.getElementById('glasses').innerHTML=[0,1,2].map(i=>`<img src="${window.PROWESS_ASSETS.a37}" class="${i<glasses?'':'lost'}">`).join('');
 }
 function updateMeter(){ document.getElementById('mFill').style.width=attraction+'%'; const mp=document.getElementById('mPct'); if(mp) mp.textContent=attraction+'%'; }
-function updateLevelTag(){ const el=document.getElementById('levelTag'); if(el) el.textContent=dateLevel===3?'LEVEL 3 · COMMIT':dateLevel===2?'LEVEL 2 · CONNECT':'LEVEL 1 · MEET'; }
+function updateLevelTag(){ const el=document.getElementById('levelTag'); if(el) el.textContent=dateLevel===4?'LEVEL 4 · THE DATE':dateLevel===3?'LEVEL 3 · COMMIT':dateLevel===2?'LEVEL 2 · CONNECT':'LEVEL 1 · MEET'; }
 function dealerCoach(txt){ const el=document.getElementById('dealerLine'); if(el) el.textContent=txt; }
 function reactCue(score,glassLost){
   const tc=document.getElementById('tableCard');
@@ -1697,7 +1727,7 @@ function clinkSound(score){
    deliberately extensible — CHIP_RULES + chipsReset/placeBet/settleBet/
    buyGlass/chipVerdict are the API surface for D.L.'s bigger chips
    plan later; do not hardcode amounts elsewhere. */
-const CHIP_RULES={start:10,bets:[0,1,3],buybackCost:5,bonusPerChip:2,eventWin:2,eventLoss:2,bjBets:[1,2,3],bjAttractionCap:5,bartenderReward:3};
+const CHIP_RULES={start:10,bets:[0,1,3],buybackCost:5,bonusPerChip:2,eventWin:2,eventLoss:2,bjBets:[1,2,3],bjAttractionCap:5,bartenderReward:3,dateNightCosts:{bottle:4,billCover:3,billSplit:2,secondDatePlan:1}};
 function chipsReset(){ /* balance carries from pick (reshuffle cost stays paid) */ currentBet=0; chipBuybacks={}; eventDone={}; eventAt={}; eventMemory=[]; bjDone={}; bj=null; bjConsent=null; drawChips(); }
 function drawChips(){ const el=document.getElementById('chipCount'); if(el) el.textContent=chips; }
 function placeBet(n){ if(n>chips+currentBet) return;
@@ -2107,7 +2137,7 @@ function bjSettle(){
 function bjFinish(){ const b=document.getElementById('bjContinue'); if(b) b.disabled=true; bj=null; bjMode(false); drawQCards(); }
 
 function setDateBeat(beat){ const el=document.getElementById('s-date'); if(el) el.classList.toggle('answering',beat==='answer'); }
-function drawQCards(){ setDateBeat('draw');
+function drawQCards(){ if(dateLevel===4&&dn){ dnRender(); return; } setDateBeat('draw');
   dealerCoachVar('draw'+dateLevel);
   const deep=dateLevel===2, commit=dateLevel===3;
   /* v0.96: clear stale question — bubble showed last question while
@@ -2128,7 +2158,7 @@ function drawQCards(){ setDateBeat('draw');
   },600);
 }
 let _drawTok=0;
-function ask(){ _drawTok++; setDateBeat('answer'); const _sc=document.getElementById('s-date'); if(_sc) _sc.scrollTop=0; window.scrollTo(0,0);
+function ask(){ if(dateLevel===4&&dn){ dnRender(); return; } _drawTok++; setDateBeat('answer'); const _sc=document.getElementById('s-date'); if(_sc) _sc.scrollTop=0; window.scrollTo(0,0);
   if(faithDue()){ askFaith(); return; }
   dealerCoachVar('ask');
   if(dateLevel===3){
@@ -2347,6 +2377,210 @@ function startLevel3(){
   if(faithPending(3)){ say('One faith question remains, darling. '+date.name+' saved the deepest for COMMIT.',()=>drawQCards(),'THE DEALER'); return; }
   drawQCards();
 }
+
+/* ===== v1.07 Level 4 THE DATE (D.L. Jan 1, approved test sandbox) =====
+   Pass COMMIT (>=85, glasses remain) -> leave the table, actual date.
+   Ace never (revealed at COMMIT), guest never (stops at MEET).
+   6 of 8 scenes in fixed arc: ARRIVE + 4 drawn middle + SECOND DATE.
+   Attraction carries, glasses become Patience, chips become Date
+   Budget (bottle/bill/plan cost chips, CHIP_RULES.dateNightCosts).
+   Choices shuffled, scored by fit with THIS date's DATE_VALUES plus
+   faith/lifestyle callbacks. Pull loses patience. Win SECOND DATE
+   SET (specific plan), lose polite GOODBYE with reason. Dealer
+   narrates. RUN.dateNight logs every scene choice for admin sync. */
+function canEnterLevel4(){ return !!(date && !date.ace && window.__prowessUser && attraction>=85 && glasses>0); }
+const DN_TELLS=[
+ 'Body language: shoulders open, eyes searching the door for you.',
+ 'Body language: menu held close — watching whether you rush or settle.',
+ 'Body language: glass turning slowly, leaning toward real talk.',
+ 'Body language: eyes flick to the phone, then back to you. Test moment.',
+ 'Body language: hands still. How you handle money tells a story.',
+ 'Body language: steps closer under the awning, reading your care.',
+ 'Body language: lingering at the door — not rushing inside.',
+ 'Body language: waiting, hopeful but guarded. Specific beats vague.'];
+const DN_SCENES=[
+{t:'1 · ARRIVE',q:function(){return 'You reach the restaurant. '+date.name+' is waiting, watching how you walk in.';},c:[
+ {x:'Arrive early, phone away, specific compliment: "That color was made for you."',base:2,val:'romance',r:'*smiles for real* "You noticed. Most people just say I look nice."'},
+ {x:'"Hey, you look good." Then check your phone once.',base:1,val:'freedom',r:'"Thanks." *glances at your phone*'},
+ {x:'Walk in 15 minutes late, no text. "Traffic, you know?"',base:0,val:'freedom',r:'"Traffic. Right. I almost left."'}]},
+{t:'2 · THE TABLE',q:function(){return 'The host leads you in. Menus down, server waiting.';},c:[
+ {x:'Pull the chair, ask what {name} loves, respect any food or faith limits.',base:2,val:'faith',r:'*settles in* "Careful and curious. I like that."'},
+ {x:'Order for both of you — confident, your favorites.',base:1,val:'ambition',r:'"Bold. What if I hate it?"'},
+ {x:'Order the most expensive bottle to impress.',base:1,val:'ambition',costKey:'bottle',r:'"That is… a lot. Are you trying to buy the night?"'}]},
+{t:'3 · CONVERSATION',q:function(){return 'Food arrives. The talk gets real — past, faith, life.';},c:[
+ {x:'Ask a follow-up and actually listen. Remember a door answer and bring it back.',base:2,val:'honesty',callback:true,r:'*leans in* "You remembered that? Nobody remembers."'},
+ {x:'Talk about your ex — just to be honest about everything.',base:0,val:'honesty',r:'"I am sitting right here. Why is your ex at our table?"'},
+ {x:'Keep it light and funny, dodge every deep question.',base:1,val:'romance',r:'*laughs, then studies you* "Funny. But who are you?"'}]},
+{t:'4 · INTERRUPTION',q:function(){return 'Your phone buzzes. Then again. An ex. '+date.name+' sees the name.';},c:[
+ {x:'Silence it, face down. "That chapter is closed. I am here with you."',base:2,val:'stability',r:'*relaxes* "Boundaries. That is attractive."'},
+ {x:'Quick reply under the table, hope it goes unnoticed.',base:0,val:'freedom',r:'"I noticed. I always notice."'},
+ {x:'Answer it — "This will only take a second."',base:0,val:'freedom',r:'*sits back* "Take your time. I will take mine leaving."'}]},
+{t:'5 · THE BILL',q:function(){return 'The check lands between you. Budget chips on the line.';},c:[
+ {x:'Quietly cover it. "I invited you. I have got this."',base:2,val:'family',costKey:'billCover',r:'"Thank you. No show, just handled. I respect that."'},
+ {x:'Ask honestly: "Split it, or my treat tonight?"',base:1,val:'honesty',costKey:'billSplit',r:'"Asking instead of assuming. Okay."'},
+ {x:'Push it over. "You have got this one, right?"',base:0,val:'ambition',r:'"Wow. First date and I am the bank?"'}]},
+{t:'6 · THE WALK',q:function(){return 'Outside, rain starts. The car is two blocks away.';},c:[
+ {x:'Jacket over {name}\'s shoulders, walk {name} to the car, wait till safe inside.',base:2,val:'stability',r:'*close under the jacket* "Safe feels good."'},
+ {x:'Run for your car, wave: "Text me when you get home!"',base:0,val:'freedom',r:'*soaked, watching you run* "Unbelievable."'},
+ {x:'Grab {name}\'s hand without reading the signals.',base:1,val:'romance',r:'*pulls back a little* "Slow down. Ask with your eyes first."'}]},
+{t:'7 · GOODBYE',q:function(){return 'At the door. The night hangs on one read.';},c:[
+ {x:'Read the lean-in. Soft hug, "I had a real good time," text tonight.',base:2,val:'romance',r:'*holds the hug a second longer* "Text me. I mean it."'},
+ {x:'Go straight for the kiss, no signal check.',base:0,val:'romance',r:'*turns a cheek* "That was not an invitation."'},
+ {x:'Handshake and "Well, see you around maybe."',base:1,val:'peace',r:'"A handshake? …Okay then."'}]},
+{t:'8 · SECOND DATE',q:function(){return 'Before you part, '+date.name+' waits. This is your move.';},c:[
+ {x:'Specific plan: "Saturday, that jazz spot you mentioned. 7 o\'clock. I will book it."',base:2,val:'romance',costKey:'secondDatePlan',r:'*grinning* "You listened AND you planned. Yes."'},
+ {x:'"We should hang out again sometime."',base:1,val:'peace',r:'"Sometime usually means never."'},
+ {x:'"Come back to my place tonight instead."',base:0,val:'freedom',r:'"And there it is. Goodnight."'}]}];
+function dnCost(c){ return c.costKey?CHIP_RULES.dateNightCosts[c.costKey]:0; }
+function dnSyncRun(){
+  if(!RUN||!dn) return;
+  RUN.dateNight={scenes:dn.scenes.slice(),log:dn.log.slice(),attraction:attraction,
+    patience:Math.max(glasses,0),budget:chips,outcome:dn.outcome||null};
+  RUN.levelReached=4;
+}
+function dnHud(){
+  return '<div class="dnHud"><div class="dnPill">ATTRACTION '+attraction+'%<div class="dnBar"><i style="width:'+attraction+'%"></i></div></div>'
+    +'<div class="dnPill">PATIENCE '+'🥂'.repeat(Math.max(glasses,0))+'·'.repeat(Math.max(0,3-glasses))+'</div>'
+    +'<div class="dnPill">BUDGET 🪙 '+chips+'</div></div>';
+}
+function dnStage(sceneIdx,tell,tier){
+  const art=(window.PROWESS_ASSETS||{})['dnScene'+sceneIdx]||'';
+  return '<div class="dnStage '+(tier||'ok')+'"><img class="dnBg" src="'+art+'" alt="">'
+    +'<img class="dnDate" src="'+date.card+'" alt="'+date.name+'">'
+    +(tier==='lean'?'<div class="dnHearts">💗 ✨</div>':'')
+    +'<div class="dnTell">'+tell+'</div></div>';
+}
+function dnSay(txt,who){
+  const sb=document.getElementById('dateSpeechBox');
+  sb.style.display='block';
+  document.getElementById('spkName').textContent=who||date.name.toUpperCase();
+  document.getElementById('dateSpeech').textContent=txt;
+}
+function dnDealer(txt){
+  dealerCoach(txt);
+  const d=document.getElementById('dealer'); if(d) d.classList.add('on');
+}
+function dnCallback(){
+  const last=dn.log[dn.log.length-1]; if(!last) return '';
+  if(last.tier==='lean') return 'Still warm from '+last.scene.toLowerCase()+' — '+date.name+' noticed how you moved.';
+  if(last.tier==='pull') return date.name+' has not forgotten '+last.scene.toLowerCase()+'. Trust needs repair.';
+  return date.name+' is still deciding after '+last.scene.toLowerCase()+'.';
+}
+function startLevel4(){
+  if(!canEnterLevel4()){ end("MATE — SECOND DATE", transitionLine('mateEnd')); return; }
+  dateLevel=4;
+  const mid=shuffle([1,2,3,4,5,6]).slice(0,4).sort(function(a,b){return a-b;});
+  dn={scenes:[0].concat(mid,[7]),i:0,log:[],lastTier:'ok',phase:'intro',last:null,outcome:null};
+  document.getElementById('app').classList.add('level4');
+  document.getElementById('app').classList.remove('level2','level3');
+  updateLevelTag(); drawGlasses(); drawChips(); updateMeter();
+  try{ const band=document.getElementById('clubBand'), amb=document.getElementById('clubAmb');
+    if(band&&!band.paused) fadeTo(band,0.08,2500);
+    if(amb&&!amb.paused) fadeTo(amb,0.04,2500); }catch(e){}
+  dnSyncRun(); dnRender(); go('s-date'); autosave();
+}
+function dnRender(){
+  if(!dn||!date) return;
+  setDateBeat('draw');
+  const sc=document.getElementById('s-date'); if(sc) sc.scrollTop=0;
+  if(dn.phase==='intro'){
+    dnSay('You passed my questions. Now show me who you are out here.');
+    dnDealer('Level 4 · THE DATE. Six moments, behavior not answers. Patience is your glasses now, chips are your budget.');
+    document.getElementById('dateBody').innerHTML=dnHud()
+      +'<div class="dnTag">LEVEL 4 · THE DATE</div>'+dnStage(0,DN_TELLS[0],'ok')
+      +'<button class="btn" onclick="dnBegin()">START THE DATE</button>';
+  } else if(dn.phase==='scene'){
+    const sceneIdx=dn.scenes[dn.i], scene=DN_SCENES[sceneIdx];
+    const cb=dnCallback();
+    dnSay(scene.q()+(cb?' '+cb:''));
+    dnDealer('Scene '+(dn.i+1)+' of '+dn.scenes.length+' — '+scene.t.split('· ')[1]+'. Read '+date.name+', darling. Behavior talks.');
+    document.getElementById('dateBody').innerHTML=dnHud()
+      +'<div class="dnTag">'+scene.t+' · '+(dn.i+1)+' OF '+dn.scenes.length+'</div>'
+      +dnStage(sceneIdx,DN_TELLS[sceneIdx],dn.lastTier||'ok')
+      +shuffle(scene.c.map(function(c,j){return j;})).map(function(j){
+          const c=scene.c[j], cost=dnCost(c);
+          return '<button class="ans dnAns" '+(cost&&chips<cost?'disabled':'')+' onclick="dnChoose('+j+')">'
+             +c.x.split('{name}').join(date.name)+(cost?' <span class="dnCost">— 🪙 '+cost+'</span>':'')+'</button>';
+        }).join('');
+  } else if(dn.phase==='react'&&dn.last){
+    const L=dn.last;
+    dnSay(L.reaction);
+    dnDealer(L.dealer);
+    document.getElementById('dateBody').innerHTML=dnHud()
+      +'<div class="dnTag">'+DN_SCENES[L.sceneIdx].t+'</div>'
+      +dnStage(L.sceneIdx,L.eye,L.tier)
+      +'<button class="btn" onclick="dnContinue()">'+((dn.i>=dn.scenes.length||glasses<=0)?'SEE HOW IT ENDS':'CONTINUE')+'</button>';
+  } else if(dn.phase==='end'){
+    const win=dn.outcome==='SECOND DATE SET';
+    dnSay(win?'"Saturday, 7 p.m. — the spot I mentioned. Booked. Do not be late."'
+             :'"Thanks for tonight." '+date.name+' smiled politely. '+(dn.reason||'No second date — the behavior did not match the answers.'));
+    dnDealer(win?'Answers got you here. Behavior won the second date. That is prowess.'
+                :'You can talk the game. Dating is where you lost it. Run it back.');
+    document.getElementById('dateBody').innerHTML=dnHud()
+      +'<div class="dnTag">'+(win?'💘 SECOND DATE SET':'GOODBYE')+'</div>'
+      +dnStage(win?7:6,win?'Body language: smiling, already planning Saturday.':'Body language: polite distance. The night is closed.',win?'lean':'pull')
+      +'<button class="btn" onclick="dnFinish()">SEE YOUR REPORT</button>';
+  }
+  autosave();
+}
+function dnBegin(){ dn.phase='scene'; dnRender(); }
+function dnChoose(j){
+  if(!dn||dn.phase!=='scene') return;
+  const sceneIdx=dn.scenes[dn.i], scene=DN_SCENES[sceneIdx], c=scene.c[j];
+  const cost=dnCost(c);
+  if(cost>chips) return;
+  if(cost){ chips-=cost; drawChips(-cost); }
+  let score=fitScore(c.base,c.val);
+  /* faith/lifestyle callback: shared faith remembered at the table */
+  let callbackNote='';
+  if(c.callback&&playerFaith&&date.faith===playerFaith&&playerFaith!=='none'){
+    attraction=Math.min(100,attraction+3);
+    callbackNote='shared-faith';
+  } else if(c.callback){ callbackNote='door-answer'; }
+  if(c.val==='faith'&&playerFaith&&date.faith===playerFaith&&playerFaith!=='none'&&score<2) score=2;
+  const tier=score===2?'lean':score===1?'ok':'pull';
+  const delta=tier==='lean'?8:tier==='ok'?3:-12;
+  attraction=Math.max(0,Math.min(100,attraction+delta));
+  if(tier==='pull'){ glasses--; drawGlasses(); }
+  updateMeter(); reactCue(score,tier==='pull');
+  dn.log.push({scene:scene.t,choice:c.x.split('{name}').join(date.name),tier:tier,score:score,cost:cost,
+    attraction:attraction,patience:Math.max(glasses,0),budget:chips,callback:callbackNote||undefined});
+  dn.lastTier=tier; dn.i++;
+  dn.last={sceneIdx:sceneIdx,tier:tier,reaction:c.r,
+    eye:tier==='lean'?'Eye contact holds. Leaning in — closer than before.'
+       :tier==='pull'?'Eye contact breaks. Pulling back, guard up.'
+       :'Eye contact steady. Still reading you.',
+    dealer:tier==='lean'?'That landed. '+date.name+' is feeling you.'
+       :tier==='pull'?'Careful — patience shook. '+date.name+' felt that.'
+       :'Steady. '+date.name+' is still reading you.'};
+  dn.phase='react';
+  dnSyncRun(); dnRender();
+}
+function dnContinue(){
+  if(!dn) return;
+  if(glasses<=0){ dnEnd(false,'Patience gone — '+date.name+' called it a night early.'); return; }
+  if(dn.i>=dn.scenes.length){
+    const last=dn.log[dn.log.length-1];
+    if(attraction>=80&&last&&last.tier!=='pull') dnEnd(true);
+    else dnEnd(false,last&&last.tier==='pull'
+      ?'That last move closed the door. No second date.'
+      :'Close, but the behavior did not match the answers. No second date.');
+    return;
+  }
+  dn.phase='scene'; dnRender();
+}
+function dnEnd(win,reason){
+  dn.outcome=win?'SECOND DATE SET':'GOODBYE';
+  dn.reason=reason||null; dn.phase='end';
+  dnSyncRun(); dnRender();
+}
+function dnFinish(){
+  const win=dn&&dn.outcome==='SECOND DATE SET';
+  dnSyncRun();
+  if(win) end('SECOND DATE SET','Saturday, 7 p.m. — the spot '+date.name+' mentioned, booked. Answers got you to the table; behavior won the second date. That is prowess.');
+  else end('GOODBYE',date.name+' smiled politely. "Thanks for tonight." '+(dn&&dn.reason?dn.reason:'No second date — the behavior did not match the answers.'));
+}
+
 function finishLevel2(){
   if(attraction>=70 && glasses>0){
     say(transitionLine('clear2'), ()=> startLevel3(), 'THE DEALER');
@@ -2356,9 +2590,13 @@ function finishLevel2(){
 }
 function finishLevel3(){
   if(attraction>=85 && glasses>0){
-    say('“'+transitionLine('mateSay')+'”',
-      ()=> end("MATE — SECOND DATE", transitionLine('mateEnd')),
-      date.name.toUpperCase());
+    if(canEnterLevel4()){
+      say('“'+transitionLine('mateSay')+'”', ()=> startLevel4(), date.name.toUpperCase());
+    } else {
+      say('“'+transitionLine('mateSay')+'”',
+        ()=> end("MATE — SECOND DATE", transitionLine('mateEnd')),
+        date.name.toUpperCase());
+    }
   } else {
     const reason=l3Correct===0?'commitment answers never landed':attraction<70?'the real-life answers pulled us apart':'we were close, but close is not commitment';
     say('“'+transitionLine('walkedSay',reason)+'”',
@@ -2496,15 +2734,15 @@ function end(title, txt){ clearSave();
   document.getElementById('endTitle').textContent=title;
   document.getElementById('endText').textContent=txt;
   document.getElementById('endReport').innerHTML=
-    `<b>PROWESS REPORT</b><br>Attraction: ${attraction}% · Glasses left: ${Math.max(glasses,0)}/3 · Chips: ${chips} — ${chipVerdict()}<br>${eventMemory.length?'Table moment remembered: '+eventMemory[eventMemory.length-1]+'<br>':''}${(RUN&&RUN.blackjack&&RUN.blackjack.length)?'Blackjack: '+RUN.blackjack.map(h=>h.result+(h.net?' ('+(h.net>0?'+':'')+h.net+')':'')).join(' · ')+'<br>':''}Level reached: ${dateLevel===3?'3 · COMMIT':dateLevel===2?'2 · CONNECT':'1 · MEET'}<br>Right answers: ${correctCount}/${qOrder.length||2}${dateLevel>=2?' · Deep answers landed: '+l2Correct+'/'+l2Answered:''}${dateLevel===3?' · Commit answers landed: '+l3Correct+'/'+l3Answered:''}'+faithReport()+' · Bartender save: ${bartenderUsed?'used':'unused'}` + (mateUsed&&missedMate ? `<br>The one that almost got away: ${missedMate.name} — first walked away over your ${mateReason}.` : '') + (date&&date.ace&&aceHintsShown.length?'<br><b>Hints you missed:</b><br>• '+aceHintsShown.join('<br>• '):'') + dealerInsight() + `<br><span style="opacity:.65;font-size:.85em">The Dealer remembers your choices on this device to deal you a better hand.</span>`;
+    `<b>PROWESS REPORT</b><br>Attraction: ${attraction}% · Glasses left: ${Math.max(glasses,0)}/3 · Chips: ${chips} — ${chipVerdict()}<br>${eventMemory.length?'Table moment remembered: '+eventMemory[eventMemory.length-1]+'<br>':''}${(RUN&&RUN.blackjack&&RUN.blackjack.length)?'Blackjack: '+RUN.blackjack.map(h=>h.result+(h.net?' ('+(h.net>0?'+':'')+h.net+')':'')).join(' · ')+'<br>':''}Level reached: ${dateLevel===4?'4 · THE DATE':dateLevel===3?'3 · COMMIT':dateLevel===2?'2 · CONNECT':'1 · MEET'}${(RUN&&RUN.dateNight&&RUN.dateNight.log&&RUN.dateNight.log.length)?'<br>THE DATE: '+RUN.dateNight.log.map(l=>l.scene+': '+l.tier).join(' · '):''}<br>Right answers: ${correctCount}/${qOrder.length||2}${dateLevel>=2?' · Deep answers landed: '+l2Correct+'/'+l2Answered:''}${dateLevel>=3?' · Commit answers landed: '+l3Correct+'/'+l3Answered:''}'+faithReport()+' · Bartender save: ${bartenderUsed?'used':'unused'}` + (mateUsed&&missedMate ? `<br>The one that almost got away: ${missedMate.name} — first walked away over your ${mateReason}.` : '') + (date&&date.ace&&aceHintsShown.length?'<br><b>Hints you missed:</b><br>• '+aceHintsShown.join('<br>• '):'') + dealerInsight() + `<br><span style="opacity:.65;font-size:.85em">The Dealer remembers your choices on this device to deal you a better hand.</span>`;
   if(RUN){ RUN.outcome=title; RUN.chipsEnd=chips; RUN.attraction=attraction; RUN.mateUsed=mateUsed; RUN.levelReached=dateLevel; RUN.l2Correct=l2Correct; RUN.l3Correct=l3Correct; saveRun(); }
-  document.getElementById('app').classList.remove('level2','level3');
+  document.getElementById('app').classList.remove('level2','level3','level4');
   try{ const band=document.getElementById('clubBand'), amb=document.getElementById('clubAmb'); if(band&&!band.paused) fadeTo(band,0.20,2000); if(amb&&!amb.paused) fadeTo(amb,0.13,2000); }catch(e){}
   go('s-end');
 }
 /* One-tap update: checks the live page for a newer version; the bar never
    interrupts play — one tap runs it with visible progress. */
-const GAME_VERSION='1.06';
+const GAME_VERSION='1.07';
 /* Visible intro version label — reads GAME_VERSION so it can never go stale (D.L. Dec 31). */
 (function(){var el=document.getElementById('verLabel'); if(el) el.textContent='BETA v'+GAME_VERSION;})();
 let updVersion=null, updBusy=false;
@@ -2639,7 +2877,7 @@ function enterClub(){
      to the 18+ gate, never back through the login screen. */
   if(window.__prowessUser) go('s-age'); else go('s-login');
 }
-function resetRun(){ doorLocked=false; lifeAnswers=[]; lifeIdx=0; date=null; attraction=0; glasses=3; bartenderUsed=false; qOrder=[]; qIdx=0; correctCount=0; dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0; l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0; missedMate=null; mateUsed=false; mateReason=''; document.getElementById('app').classList.remove('level2','level3'); updateLevelTag(); }
+function resetRun(){ doorLocked=false; lifeAnswers=[]; lifeIdx=0; date=null; attraction=0; glasses=3; bartenderUsed=false; qOrder=[]; qIdx=0; correctCount=0; dateLevel=1; l2Order=[]; l2Idx=0; l2Correct=0; l2Answered=0; l3Order=[]; l3Idx=0; l3Correct=0; l3Answered=0; dn=null; missedMate=null; mateUsed=false; mateReason=''; document.getElementById('app').classList.remove('level2','level3','level4'); updateLevelTag(); }
 function openMenu(){ document.getElementById('menuOverlay').classList.add('on'); }
 function closeMenu(){ document.getElementById('menuOverlay').classList.remove('on'); }
 function doRestart(){ closeMenu(); clearSave(); resetRun(); go('s-greet'); }
@@ -2785,7 +3023,7 @@ window.syncRunToCloud=function(run){var u=window.__prowessUser;if(!u||!run)retur
   doc.faith=(typeof playerFaith!=='undefined'?playerFaith:null);
   doc.centrality=(typeof playerCentral!=='undefined'?playerCentral:null);
   doc.hand=doc.dealt||[];doc.level=doc.levelReached||1;doc.chips=doc.chipsEnd;
-  doc.ace=!!(doc.aceDealt||doc.acePicked);doc.flagged=!!doc.flagged;
+  doc.ace=!!(doc.aceDealt||doc.acePicked);doc.dateNight=doc.dateNight||null;doc.flagged=!!doc.flagged;
   doc.version=(typeof GAME_VERSION!=='undefined'?GAME_VERSION:null);
   doc.startedAt=doc.t||Date.now();doc.finishedAt=Date.now();
   return db.collection('prowessRuns').doc(u.uid+'_'+(doc.t||Date.now())).set(doc,{merge:true})

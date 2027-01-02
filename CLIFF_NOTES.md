@@ -2198,3 +2198,35 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
   ruleset 4ef42650, verified by API read-back. The
   bartender's notebook in the Ledger now reads its
   own collection. Admin handover complete.
+
+## 1 Jan 2027 — Cliff: BETA v1.07 Level 4 THE DATE integrated (D.L.)
+
+- D.L. approved the test sandbox; Luna v1.03-v1.06 preserved
+  untouched (faith secret wording, bartender +3, Dealer bar AI
+  fix, mood dim intro exempt, Groq whole cast L2/3, admin/rules,
+  music rotation, save). Built on cbda424 (notes head over v1.06).
+- Pass COMMIT (>=85, glasses remain) -> Level 4 THE DATE. Ace
+  never (revealed at COMMIT), guest never (stops at MEET);
+  canEnterLevel4() guards all three.
+- 6 of 8 scenes, fixed arc: ARRIVE + 4 drawn middle (TABLE /
+  CONVERSATION / INTERRUPTION / BILL / WALK / GOODBYE) + SECOND
+  DATE. Choices shuffled, scored by DATE_VALUES fit + faith/
+  lifestyle callbacks (shared-faith remembered, door answer).
+- Meters: attraction carries, glasses -> Patience (pull loses
+  one), chips -> Date Budget (bottle 4 / bill cover 3 / split 2 /
+  second-date plan 1, CHIP_RULES.dateNightCosts; unaffordable
+  choices disabled). Scene art (8 approved painted backdrops)
+  split assets-26..29.js, precached; date large on stage with
+  lean/pull/ok reaction, body-language tells, eye-contact
+  reaction, previous-scene callback. Dealer narrates every beat.
+- Win SECOND DATE SET (specific Saturday 7 p.m. plan, attraction
+  >=80, patience left, final move not a pull); lose polite
+  GOODBYE with reason (patience gone / last move / behavior did
+  not match answers).
+- RUN.dateNight logs scenes + every choice/tier/cost/meters into
+  saveRun + admin sync (prowessRuns). Crash save/restore carries
+  Level 4 state (phase/scene/log) — resume lands mid-date.
+- Markers/CACHE 1.07 together. DOM click-through verified:
+  COMMIT pass -> Level 4, all 6 scenes answered -> SECOND DATE
+  SET; save/reload resume mid-Level-4; guest + Ace refused.
+  D.L. phone verdict pending.

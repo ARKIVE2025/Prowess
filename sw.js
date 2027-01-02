@@ -4,7 +4,7 @@
    index/navigation is NETWORK-FIRST so the in-game one-tap
    update check always sees the fresh live version; the cache
    is only an offline fallback. */
-const CACHE = 'prowess-v1.06';
+const CACHE = 'prowess-v1.07';
 const PRECACHE = [
   './',
   './index.html',
@@ -30,7 +30,17 @@ const PRECACHE = [
   './assets/assets-16.js',
   './assets/assets-17.js',
   './assets/assets-19.js',
-  './assets/assets-20.js'
+  './assets/assets-18.js',
+  './assets/assets-20.js',
+  './assets/assets-21.js',
+  './assets/assets-22.js',
+  './assets/assets-23.js',
+  './assets/assets-24.js',
+  './assets/assets-25.js',
+  './assets/assets-26.js',
+  './assets/assets-27.js',
+  './assets/assets-28.js',
+  './assets/assets-29.js'
 ];
 
 self.addEventListener('install', (event) => {

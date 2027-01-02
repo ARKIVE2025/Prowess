@@ -2275,3 +2275,5 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
 - Fixes: sign-in line adds THE DATE; table event sets answering
   beat (date card visible, answers clear) + Dealer line matches.
 - Markers/CACHE 1.09. Built on 580aa35 (v1.08).
+
+- v1.10 Dealer placement fix (D.L. screenshot): resume Welcome Back portrait contained in card (was unstyled natural size overflowing), all Dealer frames max-width/object-position audited. Markers/CACHE 1.10.

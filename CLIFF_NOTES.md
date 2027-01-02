@@ -2277,3 +2277,17 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
 - Markers/CACHE 1.09. Built on 580aa35 (v1.08).
 
 - v1.10 Dealer placement fix (D.L. screenshot): resume Welcome Back portrait contained in card (was unstyled natural size overflowing), all Dealer frames max-width/object-position audited. Markers/CACHE 1.10.
+
+## 2 Jan 2027 — Cliff: BETA v1.11 comic Level 4 (D.L.)
+
+- D.L. approved design + build/push: Level 4 questions eliminated.
+  Cutscene table->date (Dealer "Table's done. Now lead." -> club
+  door -> ride), then 6 comic beats Arrive/Table/Phone/Bill/Rain/
+  Goodbye. Player picks actions, date responds in panel lean/pull
+  + short line, repair action after a pull, patience/budget,
+  SECOND DATE SET / polite goodbye reason.
+- All 40 dates: DATE_VALUES fit scoring per card (pref/anti),
+  existing card art large in panels + dnScene backdrops.
+  RUN.dateNight logs actions; save/resume mid-date (old saves
+  normalized); DEV jump Level 4 beats updated.
+- Markers/CACHE 1.11. Built on 83de850 (v1.10).

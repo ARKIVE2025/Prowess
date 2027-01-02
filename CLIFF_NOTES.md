@@ -2373,3 +2373,37 @@ and build/source a similar computer.
 Once you understand this reference direction, confirm directly to
 D.L. in your chat, then delete this entire entry only. Leave every
 other note untouched.
+
+## 2 Jan 2027 — Cliff: PASS TO LUNA — suit reference (DELETE AFTER UNDERSTOOD)
+
+Luna — D.L. sent this as the suit reference for the Unity Android
+hero test:
+
+- Reference: https://sketchfab.com/3d-models/arkham-knight-old-suit-textured-and-rigged-fddf7223bf53414da9eee9c1cdea5bb4
+
+Page facts checked by Cliff:
+
+- Downloadable free model by Light.k.
+- Fully textured and rigged.
+- License shown: CC Attribution. Credit Light.k if the model is
+  used, and verify the exact license before download/use.
+- 120.3k triangles / 63.1k vertices. That is heavy for the phone
+  test, so optimize, decimate, or build LODs before judging
+  performance. Do not ship the raw mesh unchanged if it hurts frame
+  rate, load time, or heat.
+
+Direction:
+
+- Use this as the suit look/proportion reference for the cave
+  suit-up scene: armored chest, cowl, cape, gloves, belt, boots.
+- Separate or stage the pieces for the POV suit-up process where
+  possible: armor, gloves, belt, cowl, cape.
+- No names or logos in the game. Remove/replace any emblem or logo
+  treatment. Similarities only, fan-made disclosure on the start
+  screen.
+- CC Attribution covers the model creator's license only; it does
+  not grant rights in the underlying character design.
+
+Once you understand this reference direction, confirm directly to
+D.L. in your chat, then delete this entire entry only. Leave every
+other note untouched.

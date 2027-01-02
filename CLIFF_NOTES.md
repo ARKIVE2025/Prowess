@@ -2315,3 +2315,26 @@ Notes-only push from Cliff, no game change, markers stay 1.02.
   bill receipt slides Beat 4; light sweep other beats; date inset
   breathing, lean/pull alive; answers pop. Transform/opacity only,
   reduced-motion kills all. Markers/CACHE 1.13. Built on 9ae84ec.
+
+## 2 Jan 2027 — Cliff: BETA v1.14 looping cartoon club background (D.L.)
+- D.L. approved test loop ("Approve loop — wire in and push"): 10s
+  painted cartoon club (bartender polishing, couples slow-dancing,
+  jazz band, patrons, chandelier/neon pulse, smoke), seamless loop,
+  540x960. Split asset assets-31.js key clubLoop (data URI, runtime-
+  cached by SW, not precached).
+- Inside-club screens only (s-pick/s-date/s-mate/s-end): #clubLoop
+  video muted/loop/playsinline over a38 still (poster/fallback),
+  brightness(.82) for UI readability. Door/outside unchanged —
+  intro video + entrance staging untouched, loop paused/hidden there.
+- Dim, questionFade readability, and Level 4 beat tints apply to
+  the loop exactly as bgImg. Pause on hidden/pagehide, resume only
+  inside. Reduced-motion: loop never loads, still poster only.
+- Markers/CACHE 1.14. Built on v1.13 (head 0508469 notes-only over
+  d021e64). DOM verified: loop on/playing pick/date/mate/end, off
+  outside/door, dim+questionFade door, Level 4 tint rules, reduced-
+  motion no src, zero boot errors. Phone verdict pending.
+- Same push, D.L. Jan 2: Dealer images still had backgrounds —
+  removed. All 7 poses + dealerFace segmented (u2net_human_seg,
+  alpha matting), transparent WebP in assets-16, clean hair/card/
+  earring edges verified on checker contact sheet. Ellipse feather
+  masks removed for Dealer (bottom fade only); bartender mask kept.

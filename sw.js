@@ -4,7 +4,9 @@
    index/navigation is NETWORK-FIRST so the in-game one-tap
    update check always sees the fresh live version; the cache
    is only an offline fallback. */
-const CACHE = 'prowess-v1.13';
+const CACHE = 'prowess-v1.14';
+/* assets-31.js (club loop video) is runtime-cached on first
+   inside-club load, not precached, to keep install light. */
 const PRECACHE = [
   './',
   './index.html',

@@ -17,6 +17,7 @@ Open items only. Remove when done; phone verdict stays until D.L. confirms.
 - [ ] Chips bigger plan — awaiting D.L.; keep CHIP_RULES extensible
 
 ## Phone verdicts owed (D.L.)
+- [ ] BETA v1.14 club loop background: inside screens living cartoon loop, door/outside unchanged, readability
 - [ ] BETA v1.07 Level 4 THE DATE: pass COMMIT, play 6 scenes, second-date win + goodbye, close/reopen mid-date resume
 - [ ] BETA v1.02 admin: sign in admin.html, run appears (incl. RUN.dateNight), ban test
 - [ ] BETA v1.00 crash save/restore: close mid-date, reopen, RESUME restores beat
